@@ -1,9 +1,10 @@
 import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { Next } from "../docs/Next.tsx";
 import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
+import { PageLink } from "../PageLink.tsx";
 import { Reference } from "../Reference.tsx";
+import { titleOf } from "../sections.ts";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
@@ -24,7 +25,7 @@ export default function ObservatoryPage() {
 						built
 					</div>
 				</div>
-				<h1>The observatory</h1>
+				<h1>{titleOf(urls.observatory())}</h1>
 				<p>
 					An observatory is the place an engineer watches an agentic system
 					from. When agents write most of the code, an engineer cannot read
@@ -120,9 +121,8 @@ export default function ObservatoryPage() {
 						</p>
 						<p>
 							A long change in the code becomes a short list of what the system
-							now does differently.{" "}
-							<Link to={urls.reading()}>Reading what an agent wrote</Link>{" "}
-							follows one branch, with what each command printed.
+							now does differently. <PageLink to={urls.reading()} /> follows one
+							branch, with what each command printed.
 						</p>
 						<div className="ref">
 							<span className="label">Reference</span>
@@ -145,15 +145,14 @@ export default function ObservatoryPage() {
 							or ended there, a run kept as a new case of an eval, and an eval
 							run or accepted, each asking first. It does not reach a deployed
 							project, whose database is given no public address:{" "}
-							<Link to={urls.docwatching()}>Watching a running project</Link>{" "}
-							says what is used there.
+							<PageLink to={urls.docwatching()} /> says what is used there.
 						</p>
 						<div className="ref">
 							<span className="label">Reference</span>
 							<Reference path="packages/cli/reference/commands/view.md" />
 						</div>
 					</section>
-					<Next after={urls.observatory()} />
+					<Next />
 				</div>
 			</div>
 		</main>

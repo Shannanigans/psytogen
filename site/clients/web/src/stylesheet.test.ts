@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { KINDS } from "./docs/excerpt.ts";
 
-const CSS = readFileSync(
-	new URL("./site.css", import.meta.url),
-	"utf8",
-).replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = ["./site.css", "./shell.css"]
+	.map((sheet) => readFileSync(new URL(sheet, import.meta.url), "utf8"))
+	.join("\n")
+	.replace(/\/\*[\s\S]*?\*\//g, "");
 
 const RULES = [...CSS.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(
 	([, selector = "", body = ""]) => ({
@@ -29,7 +29,7 @@ describe("the masthead keeps its place", () => {
 		expect(root?.declarations["scrollbar-gutter"]).toBe("stable");
 	});
 
-	test("the current page's link differs from the others in colour and the reticle alone", () => {
+	test("the current page's link differs from the others in nothing that moves them", () => {
 		const current = RULES.filter(({ selector }) =>
 			selector.includes("aria-current"),
 		);
@@ -37,14 +37,7 @@ describe("the masthead keeps its place", () => {
 		for (const { selector, declarations } of current)
 			for (const property of Object.keys(declarations))
 				expect(
-					[
-						"color",
-						"outline",
-						"background-image",
-						"background-repeat",
-						"background-size",
-						"background-position",
-					],
+					["color", "font-weight", "box-shadow"],
 					`${selector} sets ${property}`,
 				).toContain(property);
 	});

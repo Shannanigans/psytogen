@@ -7,7 +7,6 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { LIVE_SECTIONS } from "../docs/LivePage.tsx";
 import { LIVE_PAGES } from "../docs/pages.ts";
-import { SAMPLES as PRINTED } from "../docs/samples.ts";
 import DocbackupsPage from "./DocbackupsPage.tsx";
 import DocchangingPage from "./DocchangingPage.tsx";
 import DocdeployingPage from "./DocdeployingPage.tsx";
@@ -15,13 +14,11 @@ import DocpersonalPage from "./DocpersonalPage.tsx";
 import DocsigninPage from "./DocsigninPage.tsx";
 import DocwatchingPage from "./DocwatchingPage.tsx";
 import GivesPage from "./GivesPage.tsx";
-import HomePage from "./HomePage.tsx";
 import ObservatoryPage from "./ObservatoryPage.tsx";
 import ReadingPage from "./ReadingPage.tsx";
 import StartPage from "./StartPage.tsx";
 import YoursPage from "./YoursPage.tsx";
 
-const { changeDiff: CHANGE_DIFF } = PRINTED;
 const MOST_WORDS = 550;
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SAMPLES = join(HERE, "..", "docs", "samples");
@@ -56,14 +53,7 @@ const PAGES = LIVE_PAGES.map((page, at) => ({
 	html: htmlOf(COMPONENTS[at] as ComponentType),
 }));
 
-const GUIDES = [
-	HomePage,
-	ObservatoryPage,
-	GivesPage,
-	ReadingPage,
-	YoursPage,
-	StartPage,
-];
+const GUIDES = [ObservatoryPage, GivesPage, ReadingPage, YoursPage, StartPage];
 
 const shown = [...PAGES.map(({ html }) => html), ...GUIDES.map(htmlOf)].flatMap(
 	(html) =>
@@ -98,13 +88,11 @@ describe.each(PAGES)("$path", ({ title, html }) => {
 	});
 });
 
-test("each sample is shown whole and once, but the diff two pages show, and holds no path of the machine it was run on and no address but that machine's", () => {
+test("each sample is shown whole and once, and holds no path of the machine it was run on and no address but that machine's", () => {
 	const samples = readdirSync(SAMPLES).map((file) =>
 		readFileSync(join(SAMPLES, file), "utf8").trimEnd(),
 	);
-	expect(shown.toSorted()).toEqual(
-		[...samples, CHANGE_DIFF.trimEnd()].toSorted(),
-	);
+	expect(shown.toSorted()).toEqual(samples.toSorted());
 	for (const sample of samples) {
 		expect(sample).not.toMatch(/\/(Users|home)\//);
 		expect(sample).not.toMatch(/https?:\/\/(?!(?:127\.0\.0\.1|localhost):)/);

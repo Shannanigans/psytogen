@@ -1,0 +1,299 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: no element is matched by both of two such rules */
+.docs {
+	height: calc(100svh - var(--notice) - var(--nav) - var(--bar));
+	min-height: 560px;
+	display: grid;
+	grid-template-columns: 304px minmax(0, 1fr);
+	grid-template-rows: minmax(0, 52fr) minmax(0, 48fr);
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.docs .pane {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	border-right: 1px solid var(--seam);
+	background: var(--pane);
+}
+
+.docs .pane:focus-within .ph {
+	box-shadow: inset 0 2px var(--blue);
+}
+
+.docs .p-cmd {
+	grid-row: 1 / 3;
+}
+
+.docs .p-doc {
+	border-top: 1px solid var(--seam2);
+}
+
+.docs .ph {
+	height: 44px;
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 18px;
+	border-bottom: 1px solid var(--seam);
+}
+
+.docs .ph h2 {
+	font: 700 12px var(--mono);
+	text-shadow: none;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.docs .ph span {
+	font-size: 12px;
+	color: var(--dim);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.docs .scroll {
+	flex: 1;
+	overflow: auto;
+	overscroll-behavior: contain;
+	position: relative;
+	scrollbar-width: thin;
+	scrollbar-color: var(--seam2) transparent;
+	outline: none;
+}
+
+.docs .gh {
+	padding: 16px 18px 6px;
+	font-size: 11px;
+	position: relative;
+	z-index: 1;
+}
+
+.docs .row {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	height: 28px;
+	padding: 0 18px;
+	cursor: pointer;
+	white-space: nowrap;
+	gap: 9px;
+	color: var(--text);
+}
+
+.docs .row .nm {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.docs .row .mk {
+	margin-left: auto;
+	font-size: 11px;
+	color: var(--low);
+	flex: none;
+}
+
+.docs .cmds .row::before {
+	content: "";
+	width: 7px;
+	height: 12px;
+	flex: none;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.docs .row.w {
+	color: var(--blue-t);
+	background: var(--blue-w);
+	font-weight: 600;
+}
+
+.docs .row.w .mk {
+	color: var(--blue-t);
+}
+
+.docs .cmds .row:is(.w, .sel)::before {
+	background: var(--blue);
+}
+
+.docs .row.rd {
+	color: var(--bright);
+}
+
+.docs .row.rd .mk {
+	color: var(--dim);
+}
+
+.docs .cmds .row.rd::before {
+	background: var(--low);
+}
+
+.docs .tree.on .row:not(.w, .rd, .sel) {
+	color: var(--low);
+}
+
+.docs .row.sel,
+.docs .row.sel .mk {
+	color: var(--inv-t);
+	font-weight: 700;
+}
+
+.docs .row.sel {
+	background: var(--inv);
+}
+
+.docs .tree .row {
+	height: 24px;
+	padding-left: calc(18px + var(--d) * 18px);
+}
+
+.docs .tree .row i {
+	font-style: normal;
+	width: 9px;
+	flex: none;
+}
+
+.docs .tree .row.dir {
+	font-weight: 600;
+}
+
+.docs .tree .row.rd {
+	box-shadow: inset 2px 0 var(--sedge);
+}
+
+.docs .tree .row.w {
+	box-shadow: inset 3px 0 var(--blue);
+}
+
+.docs .foot {
+	flex: none;
+	border-top: 1px solid var(--seam);
+	padding: 8px 18px;
+	font-size: 12px;
+	color: var(--dim);
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
+	min-height: 37px;
+}
+
+.docs .foot p {
+	max-width: none;
+}
+
+.docs .foot b {
+	color: var(--bright);
+	font-weight: 600;
+}
+
+.docs .foot .key {
+	display: flex;
+	gap: 16px;
+	white-space: nowrap;
+}
+
+.docs .foot em {
+	font-style: normal;
+	color: var(--blue-t);
+	font-weight: 700;
+}
+
+.doc {
+	padding: 20px 24px 40px;
+}
+
+.doc .run {
+	color: var(--bright);
+	font-weight: 700;
+	font-size: 15px;
+	margin-bottom: 16px;
+	overflow-wrap: anywhere;
+}
+
+.doc .run::before {
+	content: "$ ";
+	color: var(--low);
+}
+
+.doc h3 {
+	font: 700 12px var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--bright);
+	margin: 26px 0 10px;
+}
+
+.doc pre {
+	margin: 0 0 13px;
+	font: 400 12.5px / 1.6 var(--mono);
+	overflow-x: auto;
+	border-left: 3px solid var(--seam2);
+	padding: 2px 0 2px 16px;
+}
+
+.doc :is(p, ul) {
+	max-width: 84ch;
+	margin-bottom: 13px;
+	line-height: 1.68;
+	overflow-wrap: anywhere;
+}
+
+.doc ul {
+	padding-left: 2ch;
+	list-style: "- ";
+}
+
+.doc code {
+	color: var(--bright);
+	font: inherit;
+	font-weight: 600;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+@media (max-width: 1100px) {
+	.docs {
+		display: block;
+		height: auto;
+	}
+
+	.docs .pane {
+		border: 0;
+		border-bottom: 1px solid var(--seam2);
+	}
+
+	.docs .p-cmd .scroll {
+		flex: none;
+		height: 286px;
+	}
+
+	.docs .p-tree .scroll {
+		flex: none;
+		height: 390px;
+	}
+
+	.docs .foot {
+		flex-wrap: wrap;
+		gap: 4px 20px;
+	}
+
+	.docs .foot p {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.doc {
+		padding: 18px 16px 40px;
+	}
+
+	.doc pre {
+		font-size: 11px;
+		padding-left: 12px;
+	}
+}

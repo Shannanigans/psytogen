@@ -14,10 +14,20 @@ import {
 	useRouteError,
 } from "react-router";
 import "./site.css";
+import "./shell.css";
+import "./hero/hero.css";
+import "./explorer/explorer.css";
 import "virtual:site-tokens.css";
 import { useNonce } from "./context.ts";
-import { Navigation } from "./Navigation.tsx";
+import { Ground } from "./Ground.tsx";
+import { Keys } from "./keys/Keys.tsx";
+import { DocumentationRail, Navigation } from "./Navigation.tsx";
+import { PageLink } from "./PageLink.tsx";
+import { sectionAt } from "./sections.ts";
 import { THEME_SCRIPT } from "./Theme.tsx";
+
+export const EXPERIMENTAL =
+	"Psytogen is experimental: what these pages describe may change.";
 
 export function headers({ errorHeaders }: HeadersArgs): Record<string, string> {
 	const wait = errorHeaders?.get("Retry-After");
@@ -27,6 +37,7 @@ export function headers({ errorHeaders }: HeadersArgs): Record<string, string> {
 /** `suppressHydrationWarning`: the head's script names the theme on the root before React takes it over. */
 export function Layout({ children }: { children: ReactNode }) {
 	const nonce = useNonce() || undefined;
+	const documentation = sectionAt(useLocation().pathname) !== undefined;
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -42,14 +53,25 @@ export function Layout({ children }: { children: ReactNode }) {
 				<Links nonce={nonce} />
 			</head>
 			<body>
+				<Ground />
+				<p className="notice">{EXPERIMENTAL}</p>
 				<Navigation />
-				{children}
-				<footer className="colophon">
-					<div className="wrap label">
-						<span>Psytogen</span>
-						<span>This site is a project Psytogen wrote</span>
+				{documentation ? (
+					<div className="with-rail">
+						<DocumentationRail />
+						{children}
 					</div>
+				) : (
+					children
+				)}
+				<footer className="colophon">
+					<nav aria-label="More pages">
+						<PageLink to={urls.start()} />
+						<PageLink to={urls.future()} />
+						<PageLink to={urls.privacy()} />
+					</nav>
 				</footer>
+				<Keys />
 				<ScrollRestoration nonce={nonce} />
 				<Scripts nonce={nonce} />
 			</body>

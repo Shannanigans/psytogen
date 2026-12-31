@@ -1,11 +1,11 @@
 import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { Code } from "../docs/Code.tsx";
 import { DurableFlowsDiagram } from "../docs/diagrams/DurableFlowsDiagram.tsx";
 import { Next } from "../docs/Next.tsx";
 import { docPage } from "../docs/pages.ts";
 import { SHOWN } from "../docs/shown.ts";
 import { Word } from "../docs/Word.tsx";
+import { PageLink } from "../PageLink.tsx";
 import { Reference } from "../Reference.tsx";
 import { pageMeta } from "../seo/site.ts";
 
@@ -133,7 +133,7 @@ export default function DocflowsPage() {
 								started flow is only carried on by its own version's code: under
 								another it is left waiting, until <code>psytogen migrate</code>{" "}
 								carries it across with its answers.{" "}
-								<Link to={urls.docchanging()}>Changing a flow</Link> says how.
+								<PageLink to={urls.docchanging()} /> says how.
 							</li>
 						</ol>
 					</section>
@@ -190,7 +190,7 @@ export default function DocflowsPage() {
 							<Reference path="packages/cli/reference/commands/end.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

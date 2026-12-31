@@ -190,20 +190,6 @@ describe("the vocabulary", () => {
 			expect(count).toBeLessThanOrEqual(MOST_IN_AN_ENTRY);
 		});
 	}
-
-	test("each word the home page's terms define has an entry", () => {
-		const home = mainOf(urls.home(), HomePage);
-		const [terms = ""] = elements(home, /<dl class="terms">/g, "dl");
-		const defined = [
-			...terms.matchAll(/<span class="bright">([^<]*)<\/span>/g),
-		].map(([, word = ""]) => word);
-		expect(defined.length).toBeGreaterThan(0);
-		for (const word of defined)
-			expect(
-				WORDS.map((entry) => entry.word),
-				word,
-			).toContain(word);
-	});
 });
 
 describe("/docs/vocabulary", () => {

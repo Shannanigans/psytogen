@@ -4,6 +4,7 @@ import { Next } from "../docs/Next.tsx";
 import { Word } from "../docs/Word.tsx";
 import { FeatureRows } from "../FeatureRows.tsx";
 import { CODING_AGENT, GROUPS } from "../features.ts";
+import { titleOf } from "../sections.ts";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
@@ -24,7 +25,7 @@ export default function HarnessPage() {
 						built
 					</div>
 				</div>
-				<h1>The harness</h1>
+				<h1>{titleOf(urls.harness())}</h1>
 				<p>
 					A harness is what an agent works inside: everything around the model
 					that makes its work dependable. Psytogen has two. One is for the
@@ -152,7 +153,7 @@ export default function HarnessPage() {
 						</p>
 						<FeatureRows features={GROUPS.data} linked />
 					</section>
-					<Next after={urls.harness()} />
+					<Next />
 				</div>
 			</div>
 		</main>

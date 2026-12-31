@@ -185,7 +185,7 @@ export default function DocagentsPage() {
 							<Reference path="packages/cli/reference/commands/add-agent-type.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

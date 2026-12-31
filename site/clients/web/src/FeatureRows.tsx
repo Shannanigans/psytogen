@@ -32,25 +32,31 @@ export function FeatureRows({
 	return (
 		<dl className="features">
 			{features.map((feature) => {
-				const [first, second] = linked ? (feature.docs ?? []) : [];
+				const docs = linked ? (feature.docs ?? []) : [];
+				const own = docs.find((path) => docPage(path).title === feature.name);
+				const others = docs.filter((path) => path !== own);
 				return (
 					<div className="feature" key={feature.name}>
 						<dt>
-							{first === undefined ? (
+							{own === undefined ? (
 								feature.name
 							) : (
-								<Link to={first}>{feature.name}</Link>
+								<Link to={own}>{feature.name}</Link>
 							)}
 						</dt>
 						<dd>
 							<Says text={feature.says} />
-							{second === undefined ? null : (
-								<>
+							{others.length > 0 && (
+								<span className="also">
 									{" "}
-									<span className="also">
-										Also: <Link to={second}>{docPage(second).title}</Link>
-									</span>
-								</>
+									See{" "}
+									{others.map((path, i) => (
+										<Fragment key={path}>
+											{i > 0 && ", "}
+											<Link to={path}>{docPage(path).title}</Link>
+										</Fragment>
+									))}
+								</span>
 							)}
 						</dd>
 					</div>

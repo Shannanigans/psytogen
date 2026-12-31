@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { GUIDES, type Guide } from "./guides.ts";
+import { Next } from "./Next.tsx";
 
 export function GuideRows({ but }: { but?: Guide["path"] }) {
 	return (
@@ -67,6 +68,7 @@ export function GuidePage({
 						<div className="label">The other pages</div>
 						<GuideRows but={path} />
 					</section>
+					<Next />
 				</div>
 			</div>
 		</main>

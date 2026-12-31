@@ -32,3 +32,4 @@
 0.14.0+3997941c83c8 add page yours --path /fixed-and-yours --render static
 0.14.0+3997941c83c8 add page start --path /start --render static
 0.14.0+3997941c83c8 add deploy --target railway
+0.14.0+3997941c83c8 add page docroot --path /docs/root --render static

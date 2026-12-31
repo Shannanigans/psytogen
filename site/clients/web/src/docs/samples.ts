@@ -5,7 +5,6 @@ import backupRestore from "./samples/backup-restore.txt?raw";
 import branchCheck from "./samples/branch-check.txt?raw";
 import branchFiles from "./samples/branch-files.txt?raw";
 import branchSentBack from "./samples/branch-sent-back.txt?raw";
-import change from "./samples/change.txt?raw";
 import changeDiff from "./samples/change-diff.txt?raw";
 import checkFails from "./samples/check-fails.txt?raw";
 import confirmMail from "./samples/confirm-mail.txt?raw";
@@ -13,7 +12,6 @@ import drift from "./samples/drift.txt?raw";
 import exported from "./samples/exported.txt?raw";
 import health from "./samples/health.txt?raw";
 import inThePause from "./samples/in-the-pause.txt?raw";
-import mapAround from "./samples/map-around.txt?raw";
 import migrateDry from "./samples/migrate-dry.txt?raw";
 import oneCommit from "./samples/one-commit.txt?raw";
 import planStops from "./samples/plan-stops.txt?raw";
@@ -37,7 +35,6 @@ export const SAMPLES = {
 	branchCheck,
 	branchFiles,
 	branchSentBack,
-	change,
 	changeDiff,
 	checkFails,
 	confirmMail,
@@ -45,7 +42,6 @@ export const SAMPLES = {
 	exported,
 	health,
 	inThePause,
-	mapAround,
 	migrateDry,
 	oneCommit,
 	planStops,

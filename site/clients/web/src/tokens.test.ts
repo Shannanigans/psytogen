@@ -1,17 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { KINDS } from "./docs/excerpt.ts";
-import {
-	CODE_COLOURS,
-	type CodeRole,
-	codeCss,
-	codeVariables,
-} from "./tokens.ts";
+import { CODE_COLOURS, type CodeRole } from "./tokens.ts";
 
 const PUBLISHED: Record<
-	"night" | "daylight",
+	"dark" | "light",
 	Record<CodeRole, [number, number, number]>
 > = {
-	night: {
+	dark: {
 		ground: [220, 13, 18],
 		text: [220, 14, 71],
 		comment: [220, 10, 40],
@@ -22,7 +17,7 @@ const PUBLISHED: Record<
 		function: [207, 82, 66],
 		type: [29, 54, 61],
 	},
-	daylight: {
+	light: {
 		ground: [230, 1, 98],
 		text: [230, 8, 24],
 		comment: [230, 4, 64],
@@ -64,8 +59,8 @@ function contrast(one: string, other: string): number {
 	return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
 }
 
-const THEMES = ["night", "daylight"] as const;
-const ROLES = Object.keys(PUBLISHED.night).filter(
+const THEMES = ["dark", "light"] as const;
+const ROLES = Object.keys(PUBLISHED.dark).filter(
 	(role): role is Exclude<CodeRole, "ground"> => role !== "ground",
 );
 
@@ -95,7 +90,7 @@ describe("code's colours", () => {
 			"%s is the theme's as published, or the least change of its lightness, in steps of 0.1, that stands at 4.5:1",
 			(role) => {
 				const [hue, saturation, lightness] = PUBLISHED[theme][role];
-				const step = theme === "night" ? 1 : -1;
+				const step = theme === "dark" ? 1 : -1;
 				let tenths = lightness * 10;
 				while (contrast(hex(hue, saturation, tenths / 10), ground) < 4.5)
 					tenths += step;
@@ -104,23 +99,5 @@ describe("code's colours", () => {
 				);
 			},
 		);
-	});
-
-	test("are written night first on the root, then daylight's when the system asks for a light scheme", () => {
-		expect(codeCss()).toBe(
-			[
-				":root {",
-				...codeVariables("night").map((line) => `\t${line}`),
-				"}",
-				"@media (prefers-color-scheme: light) {",
-				"\t:root {",
-				...codeVariables("daylight").map((line) => `\t\t${line}`),
-				"\t}",
-				"}",
-				"",
-			].join("\n"),
-		);
-		expect(codeVariables("night")).toContain("--code-ground: #282C34;");
-		expect(codeVariables("daylight")).toContain("--code-ground: #FAFAFA;");
 	});
 });

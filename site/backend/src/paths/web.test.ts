@@ -27,5 +27,6 @@ test("every page's path", () => {
 	expect(urls.reading()).toBe("/reading-a-branch");
 	expect(urls.yours()).toBe("/fixed-and-yours");
 	expect(urls.start()).toBe("/start");
+	expect(urls.docroot()).toBe("/docs/root");
 	// psytogen:page-urls
 });

@@ -31,5 +31,6 @@ export default [
 	route(urls.reading(), "./pages/ReadingPage.tsx"),
 	route(urls.yours(), "./pages/YoursPage.tsx"),
 	route(urls.start(), "./pages/StartPage.tsx"),
+	route(urls.docroot(), "./pages/DocrootPage.tsx"),
 	// psytogen:page-routes
 ] satisfies RouteConfig;

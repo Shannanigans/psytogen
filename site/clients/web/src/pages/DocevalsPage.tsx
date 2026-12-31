@@ -168,7 +168,7 @@ export default function DocevalsPage() {
 							<Reference path="packages/cli/reference/topics/scripts.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

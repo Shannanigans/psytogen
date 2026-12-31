@@ -31,7 +31,7 @@ tables, long jobs, agents and pages are read from the code and drawn on one map.
 
 ## One change, read two ways
 
-This change lets a shop's agent refund an order by itself. It is two lines in two files:
+This change lets an agent refund an order by itself. It is two lines in two files:
 
 ```diff
 -	agentTool(orderRefund, roleOf, { approval: true }),
@@ -97,8 +97,8 @@ written by commands like those below, but for the refund, which was written by h
 You need Node 24, pnpm 11 and Docker, which runs the project's own Postgres:
 
 ```sh
-pnpm dlx @psytogen/cli@0.14.0 new shop --client web --kind spa --base /
-cd shop
+pnpm dlx @psytogen/cli@0.14.0 new my-dispatch-app --client web --kind spa --base /
+cd my-dispatch-app
 cp .env.example .env
 docker compose up -d --wait
 ```
@@ -122,7 +122,7 @@ Now see what a change means before you commit it. Commit what you have first:
 ```sh
 git init
 git add -A
-git commit -m "A new shop"
+git commit -m "A new project"
 ```
 
 As written, anyone may create an order. In `backend/src/modules/Order/rule.ts`, let only somebody signed in,
@@ -164,12 +164,12 @@ cd psytogen
 pnpm install
 pnpm release 0.14.0
 cd ..
-node psytogen/packages/cli/dist/main.js new shop --client web --kind spa --base / \
+node psytogen/packages/cli/dist/main.js new my-dispatch-app --client web --kind spa --base / \
   --psytogen psytogen/releases/0.14.0
 ```
 
 They are then in its `vendor/psytogen/`, to be committed, and it needs the checkout no more. Next, start it
-as above, from `cd shop`; every command there is the same.
+as above, from `cd my-dispatch-app`; every command there is the same.
 
 ## What is new and untried
 

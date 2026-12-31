@@ -5,7 +5,6 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test, vi } from "vitest";
 import { handleError, keepErrorsPrivate } from "./entry.server.tsx";
-import { EXPERIMENTAL } from "./Navigation.tsx";
 import * as DocagentsRoute from "./pages/DocagentsPage.tsx";
 import * as DocbackupsRoute from "./pages/DocbackupsPage.tsx";
 import * as DocchangingRoute from "./pages/DocchangingPage.tsx";
@@ -16,6 +15,7 @@ import * as DocflowsRoute from "./pages/DocflowsPage.tsx";
 import * as DocmodelsRoute from "./pages/DocmodelsPage.tsx";
 import * as DocpersonalRoute from "./pages/DocpersonalPage.tsx";
 import * as DocreadmodelRoute from "./pages/DocreadmodelPage.tsx";
+import * as DocrootRoute from "./pages/DocrootPage.tsx";
 import * as DocsigninRoute from "./pages/DocsigninPage.tsx";
 import * as DocsRoute from "./pages/DocsPage.tsx";
 import * as DocthreadsRoute from "./pages/DocthreadsPage.tsx";
@@ -35,7 +35,7 @@ import * as ReadingRoute from "./pages/ReadingPage.tsx";
 import * as StartRoute from "./pages/StartPage.tsx";
 import * as YoursRoute from "./pages/YoursPage.tsx";
 // psytogen:page-imports
-import { Layout } from "./root.tsx";
+import { EXPERIMENTAL, Layout } from "./root.tsx";
 import routes from "./routes.ts";
 import { PRIVATE } from "./seo/site.ts";
 import { THEME_SCRIPT } from "./Theme.tsx";
@@ -48,6 +48,7 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.observatory()]: ObservatoryRoute.default,
 	[urls.future()]: FutureRoute.default,
 	[urls.docs()]: DocsRoute.default,
+	[urls.docroot()]: DocrootRoute.default,
 	[urls.docevents()]: DoceventsRoute.default,
 	[urls.docreadmodel()]: DocreadmodelRoute.default,
 	[urls.docflows()]: DocflowsRoute.default,
@@ -143,7 +144,7 @@ test.each(Object.entries(PAGES))(
 test("the home page renders its heading", () => {
 	const Stub = createRoutesStub([{ path: urls.home(), Component: HomePage }]);
 	expect(renderToString(<Stub initialEntries={[urls.home()]} />)).toContain(
-		"<h1>See what a change opens and what it writes before you read its code.</h1>",
+		"<h1><span>Agents get harnesses, </span><span>engineers get observatories.</span></h1>",
 	);
 });
 
@@ -198,7 +199,7 @@ test("an error answer is kept by no cache unless a route set one", () => {
 test("the harness page renders its heading", () => {
 	const Component = HarnessRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>The harness</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Harness: coding agents</h1>");
 });
 
 test("the harness page's meta and headers", () => {
@@ -211,7 +212,7 @@ test("the harness page's meta and headers", () => {
 test("the observatory page renders its heading", () => {
 	const Component = ObservatoryRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>The observatory</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Observatory: engineer</h1>");
 });
 
 test("the observatory page's meta and headers", () => {
@@ -224,9 +225,7 @@ test("the observatory page's meta and headers", () => {
 test("the future page renders its heading", () => {
 	const Component = FutureRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain(
-		"<h1>Where the observatory goes next</h1>",
-	);
+	expect(renderToString(<Stub />)).toContain("<h1>What comes next</h1>");
 });
 
 test("the future page's meta and headers", () => {
@@ -237,13 +236,13 @@ test("the future page's meta and headers", () => {
 test("the documentation's first page renders its heading", () => {
 	const Component = DocsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>How Psytogen works</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Features supported</h1>");
 });
 
 test("the documentation's first page's meta", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: how it works" });
+	expect(tags).toContainEqual({ title: "Psytogen: features supported" });
 });
 test("the event store page renders its heading", () => {
 	const Component = DoceventsRoute.default;
@@ -289,16 +288,16 @@ test("the waits page's meta", () => {
 	const tags = DocwaitsRoute.meta({ location });
 	expect(tags).toContainEqual({ title: "Psytogen: waits" });
 });
-test("the agents and subagents page renders its heading", () => {
+test("the agents and delegates page renders its heading", () => {
 	const Component = DocagentsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Agents and subagents</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Agents and delegates</h1>");
 });
 
-test("the agents and subagents page's meta", () => {
+test("the agents and delegates page's meta", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocagentsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: agents and subagents" });
+	expect(tags).toContainEqual({ title: "Psytogen: agents and delegates" });
 });
 test("the threads page renders its heading", () => {
 	const Component = DocthreadsRoute.default;
@@ -347,71 +346,69 @@ test("the vocabulary page's meta", () => {
 test("the docchanging page renders its heading", () => {
 	const Component = DocchangingRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Changing a flow</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Flow migration</h1>");
 });
 
 test("the docchanging page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocchangingRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: changing a flow" });
+	expect(tags).toContainEqual({ title: "Psytogen: flow migration" });
 });
 test("the docsignin page renders its heading", () => {
 	const Component = DocsigninRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Signing in</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Auth</h1>");
 });
 
 test("the docsignin page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocsigninRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: signing in" });
+	expect(tags).toContainEqual({ title: "Psytogen: auth" });
 });
 test("the docpersonal page renders its heading", () => {
 	const Component = DocpersonalRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>A person&#x27;s data</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>GDPR support</h1>");
 });
 
 test("the docpersonal page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocpersonalRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: a person's data" });
+	expect(tags).toContainEqual({ title: "Psytogen: GDPR support" });
 });
 test("the docdeploying page renders its heading", () => {
 	const Component = DocdeployingRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Deploying</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Deployment</h1>");
 });
 
 test("the docdeploying page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocdeployingRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: deploying" });
+	expect(tags).toContainEqual({ title: "Psytogen: deployment" });
 });
 test("the docbackups page renders its heading", () => {
 	const Component = DocbackupsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Copies and restores</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Backups</h1>");
 });
 
 test("the docbackups page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocbackupsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: copies and restores" });
+	expect(tags).toContainEqual({ title: "Psytogen: backups" });
 });
 test("the docwatching page renders its heading", () => {
 	const Component = DocwatchingRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain(
-		"<h1>Watching a running project</h1>",
-	);
+	expect(renderToString(<Stub />)).toContain("<h1>Telemetry</h1>");
 });
 
 test("the docwatching page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocwatchingRoute.meta({ location });
 	expect(tags).toContainEqual({
-		title: "Psytogen: watching a running project",
+		title: "Psytogen: telemetry",
 	});
 });
 test("the privacy page shows its policy in force, a paragraph each, and the form that takes an address off", async () => {
@@ -435,15 +432,13 @@ test("the privacy page's meta and headers", () => {
 test("the gives page renders its heading", () => {
 	const Component = GivesRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain(
-		"<h1>What consolidation gives</h1>",
-	);
+	expect(renderToString(<Stub />)).toContain("<h1>Consolidation benefits</h1>");
 });
 
 test("the gives page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = GivesRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: what consolidation gives" });
+	expect(tags).toContainEqual({ title: "Psytogen: consolidation benefits" });
 });
 test("the reading page renders its heading", () => {
 	const Component = ReadingRoute.default;
@@ -485,5 +480,18 @@ test("the start page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = StartRoute.meta({ location });
 	expect(tags).toContainEqual({ title: "Psytogen: start a project" });
+});
+test("the docroot page renders its heading", () => {
+	const Component = DocrootRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain('<h1 class="unseen">Root</h1>');
+});
+
+test("the docroot page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = DocrootRoute.meta({ location });
+	expect(tags).toContainEqual({
+		title: "Psytogen: every command and the files it writes",
+	});
 });
 // psytogen:page-tests

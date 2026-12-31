@@ -6,7 +6,7 @@ import { Word } from "../docs/Word.tsx";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
-	"Psytogen: what consolidation gives",
+	"Psytogen: consolidation benefits",
 	"Six things that follow when every layer of a project knows the others: one commit, questions across layers, erasure and deploys, one journal, one shape, one recipe.",
 );
 

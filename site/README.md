@@ -66,6 +66,14 @@ removed here, `docker compose restart app` gives them theirs back.
 Once `pnpm psytogen add eval` has written one, `pnpm evals` runs each eval against
 its committed result, when asked; with none it finds no file and fails.
 
+## What the pages print
+
+`clients/web/src/printed/` holds the home page's map and diff, the files each
+command writes and each command's reference. No line of it is written by hand:
+`node scripts/print.mjs` runs the command line this site has installed in new
+projects of its own, which it deletes, and writes it again. Run it when the
+version of Psytogen's packages changes.
+
 ## Psytogen's packages
 
 The project's packages of Psytogen are at one exact version, the seven

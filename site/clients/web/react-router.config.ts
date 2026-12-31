@@ -29,6 +29,7 @@ export default {
 		urls.reading(),
 		urls.yours(),
 		urls.start(),
+		urls.docroot(),
 		// psytogen:prerender
 	],
 } satisfies Config;

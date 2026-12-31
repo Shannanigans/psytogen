@@ -1,17 +1,14 @@
 import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { LivePage } from "../docs/LivePage.tsx";
 import { docPage } from "../docs/pages.ts";
 import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
+import { PageLink } from "../PageLink.tsx";
 import { pageMeta } from "../seo/site.ts";
 
 const PAGE = docPage(urls.docpersonal());
 
-export const meta = pageMeta(
-	`Psytogen: ${PAGE.title.toLowerCase()}`,
-	PAGE.says,
-);
+export const meta = pageMeta(`Psytogen: ${PAGE.title}`, PAGE.says);
 
 export default function DocpersonalPage() {
 	return (
@@ -106,8 +103,7 @@ export default function DocpersonalPage() {
 					service such as the email provider keeps. An always-on agent that many
 					people share keeps its own memory of what it was told. Acceptances are
 					kept, as proof. Backups hold the person until they expire, and a
-					restore erases them again: see{" "}
-					<Link to={urls.docbackups()}>Copies and restores</Link>.
+					restore erases them again: see <PageLink to={urls.docbackups()} />.
 				</p>
 			}
 			reference={[

@@ -151,4 +151,10 @@ export const webStartPage = definePage({
 	reads: [],
 	tools: [],
 });
+export const webDocrootPage = definePage({
+	name: "docroot",
+	client: "web",
+	reads: [],
+	tools: [],
+});
 // psytogen:pages

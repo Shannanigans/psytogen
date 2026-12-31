@@ -1,6 +1,8 @@
 import { urls } from "@site/backend/paths/web";
 import { Link } from "react-router";
 import { Word } from "../docs/Word.tsx";
+import { PageLink } from "../PageLink.tsx";
+import { titleOf } from "../sections.ts";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
@@ -42,7 +44,7 @@ export default function FuturePage() {
 						not built
 					</div>
 				</div>
-				<h1>Where the observatory goes next</h1>
+				<h1>{titleOf(urls.future())}</h1>
 				<p>
 					Nothing on this page is built. Today the{" "}
 					<Word id="observatory">observatory</Word> looks at one project at a
@@ -171,8 +173,7 @@ export default function FuturePage() {
 							can be told from what does not. None of this is built.
 						</p>
 						<p className="aside">
-							What is built is under{" "}
-							<Link to={urls.docs()}>How Psytogen works</Link>.
+							What is built is under <PageLink to={urls.docs()} />.
 						</p>
 					</section>
 				</div>

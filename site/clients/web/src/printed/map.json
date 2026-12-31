@@ -1,0 +1,2708 @@
+{
+	"project": "my-dispatch-app",
+	"version": "0.14.0",
+	"commands": [
+		"new my-dispatch-app --client web --kind spa --base /",
+		"add module Order",
+		"add entity Order",
+		"add flow Order.fulfil",
+		"check",
+		"view",
+		"diff HEAD :worktree --format text"
+	],
+	"check": [
+		"reader: fastify-trpc",
+		"deviations: 0",
+		"unresolved: 0",
+		"unread text: 0",
+		"undeclared in unmanaged code: 0",
+		"access unread: 0",
+		"imports into unmanaged code: 0",
+		"excused writes: 0",
+		"writes from unmanaged code: 0",
+		"callers written in code: 0",
+		"files taking the database client: 0",
+		"read models unwritten: 0",
+		"fact versions unrecorded: 0",
+		"coverage: 137/137 = 1.0000",
+		"coverage, opted-out files not counted: 137/137 = 1.0000"
+	],
+	"change": {
+		"file": "backend/src/modules/Order/rule.ts",
+		"lines": [
+			"-export const mayCreate = rule(anyone);",
+			"+export const mayCreate = rule(signedIn);"
+		]
+	},
+	"diff": {
+		"command": "diff HEAD :worktree --format text",
+		"lines": [
+			"~ modules.Order.services.fulfilStart.admits: \"anyone\" -> \"signed-in\"",
+			"~ modules.Order.services.make.admits: \"anyone\" -> \"signed-in\"",
+			"differences: 2 · added 0 · removed 0 · changed 2",
+			"sightings: added 0 · removed 0 · deviations 0 → 0"
+		]
+	},
+	"counts": {
+		"parts": 73,
+		"connectors": 202
+	},
+	"bounds": {
+		"x": 0,
+		"y": 0,
+		"w": 1742,
+		"h": 1311
+	},
+	"ground": [
+		["band-bg even", 188, 1165, 1166, 104],
+		["band-bg odd", 188, 879, 1166, 286],
+		["band-bg even", 188, 531, 1166, 348],
+		["band-bg odd", 188, 219, 1166, 312],
+		["lane-sep", 407, 183, 407, 1271],
+		["lane-sep", 785, 183, 785, 1271],
+		["lane-sep", 999, 183, 999, 1271],
+		["box box-client box-platform", 200, 177, 200, 1100],
+		["box box-type", 216, 547, 168, 178],
+		["box box-type", 216, 737, 168, 126],
+		["box box-type", 216, 235, 168, 48],
+		["box box-type", 216, 295, 168, 48],
+		["box box-type", 216, 355, 168, 72],
+		["box box-access", 223, 376, 154, 44],
+		["box box-type", 430, 235, 332, 72],
+		["box box-access", 437, 256, 318, 44],
+		["box box-type", 430, 319, 332, 72],
+		["box box-access", 437, 340, 154, 44],
+		["box box-type", 808, 235, 168, 280],
+		["box box-access", 815, 256, 154, 44],
+		["box box-access", 815, 308, 154, 44],
+		["box box-access", 815, 360, 154, 70],
+		["box box-access", 815, 438, 154, 70],
+		["box box-client selectable", 188, 26, 486, 103],
+		["box box-callers", 700, 26, 158, 77],
+		["box box-system selectable", 1418, 219, 158, 71],
+		["box box-system selectable", 1418, 312, 158, 71],
+		["fence", 188, 173, 1166, 1108]
+	],
+	"plates": [
+		["client-bar", 188, 26, 486, 38],
+		["client-bar", 200, 177, 200, 40],
+		["fence-plate", 200, 1273, 302, 18]
+	],
+	"titles": [
+		["box-title", 224, 561, "Providers"],
+		["box-count", 376, 561, "6", "end"],
+		["box-title", 224, 751, "Wiring"],
+		["box-count", 376, 751, "4", "end"],
+		["box-title", 224, 249, "Router · Entry p…"],
+		["box-count", 376, 249, "1", "end"],
+		["box-title", 224, 309, "Paths · Entry po…"],
+		["box-count", 376, 309, "1", "end"],
+		["box-title", 224, 369, "Server · HTTP"],
+		["box-count", 376, 369, "1", "end"],
+		["acc-title", 230, 388, "anyone"],
+		["acc-count", 370, 388, "1", "end"],
+		["box-title", 438, 249, "HTTP"],
+		["box-count", 754, 249, "2", "end"],
+		["acc-title", 444, 268, "anyone"],
+		["acc-count", 748, 268, "2", "end"],
+		["box-title", 438, 333, "tRPC"],
+		["box-count", 754, 333, "1", "end"],
+		["acc-title", 444, 352, "signed-in"],
+		["acc-count", 584, 352, "1", "end"],
+		["box-title", 816, 249, "tRPC"],
+		["box-count", 968, 249, "6", "end"],
+		["acc-title", 822, 268, "anyone admits custo…"],
+		["acc-count", 962, 268, "1", "end"],
+		["acc-title", 822, 320, "signed-in"],
+		["acc-count", 962, 320, "1", "end"],
+		["acc-title", 822, 372, "signed-in admits ow…"],
+		["acc-count", 962, 372, "2", "end"],
+		["acc-title", 822, 450, "signed-in admits st…"],
+		["acc-count", 962, 450, "2", "end"],
+		["client-title", 198, 43, "web"],
+		["client-sub", 198, 57, "spa · /"],
+		["box-title", 710, 43, "Other callers"],
+		["client-sub", 710, 57, "without a client"],
+		["system-title", 1428, 235, "the mail port's"],
+		["system-title", 1428, 248, "adapters"],
+		["system-title", 1428, 328, "the metrics and"],
+		["system-title", 1428, 341, "traces collector"],
+		["band-name", 14, 1191, "Storage"],
+		["band-sub", 14, 1207, "11 · the deepest"],
+		["band-sub2", 14, 1220, "tables and entities"],
+		["band-name", 14, 905, "Repositories"],
+		["band-sub", 14, 921, "35 · depth 1"],
+		["band-sub2", 14, 934, "functions touching tables"],
+		["band-name", 14, 557, "Services"],
+		["band-sub", 14, 573, "25 · depth 2"],
+		["band-sub2", 14, 586, "services, flows, ports"],
+		["band-name", 14, 245, "Surfaces"],
+		["band-sub", 14, 261, "12 · the edge"],
+		["band-sub2", 14, 274, "how callers reach it"],
+		["client-title", 216, 194, "Platform"],
+		["client-sub", 216, 209, "the server's own"],
+		["lane-name", 430, 197, "Auth"],
+		["lane-sub", 430, 211, "33 parts"],
+		["lane-name", 808, 197, "Order"],
+		["lane-sub", 808, 211, "19 parts"],
+		["lane-name", 1022, 197, "Journal"],
+		["lane-sub", 1022, 211, "18 parts"],
+		["fence-name", 208, 1286, "my-dispatch-app · backend · the project"],
+		["out-head", 188, 16, "Outside the project"],
+		["out-head", 1418, 199, "Outside systems the gateways reach"]
+	],
+	"cards": [
+		{
+			"kind": "page",
+			"title": "Page",
+			"x": 197,
+			"y": 72,
+			"w": 140,
+			"h": 20,
+			"label": "/",
+			"tag": "signed-in",
+			"name": "/",
+			"says": "signed-in",
+			"lights": [],
+			"along": []
+		},
+		{
+			"kind": "page",
+			"title": "Page",
+			"x": 197,
+			"y": 98,
+			"w": 140,
+			"h": 20,
+			"label": "/sign-in",
+			"tag": "anyone",
+			"name": "/sign-in",
+			"says": "anyone",
+			"lights": [68, 70, 79],
+			"along": [19, 20, 198]
+		},
+		{
+			"kind": "page",
+			"title": "Page",
+			"x": 361,
+			"y": 72,
+			"w": 140,
+			"h": 20,
+			"label": "/sign-up",
+			"tag": "anyone",
+			"name": "/sign-up",
+			"says": "anyone",
+			"lights": [68, 70, 79],
+			"along": [21, 22, 199]
+		},
+		{
+			"kind": "page",
+			"title": "Page",
+			"x": 361,
+			"y": 98,
+			"w": 140,
+			"h": 20,
+			"label": "/verify-email",
+			"tag": "anyo…",
+			"name": "/verify-email",
+			"says": "anyone",
+			"lights": [68, 70, 79],
+			"along": [23, 24, 200]
+		},
+		{
+			"kind": "page",
+			"title": "Page",
+			"x": 525,
+			"y": 72,
+			"w": 140,
+			"h": 20,
+			"label": "/reset-password",
+			"tag": "an…",
+			"name": "/reset-password",
+			"says": "anyone",
+			"lights": [68, 70, 79],
+			"along": [25, 26, 201]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 1022,
+			"y": 1181,
+			"w": 140,
+			"h": 20,
+			"label": "facts",
+			"tag": "facts",
+			"name": "facts",
+			"says": "facts",
+			"module": "Journal",
+			"lights": [
+				15, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 59, 77, 58, 61, 72, 73, 56,
+				60, 76, 47, 48, 49, 50, 57, 75, 62, 74, 63, 64
+			],
+			"along": [
+				16, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 81, 8, 78, 82, 3, 4, 75, 12,
+				7, 74, 85, 80, 79, 66, 67, 68, 69, 77, 6, 76, 86, 5, 83, 87, 88, 14, 13,
+				84, 89
+			]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 1022,
+			"y": 1207,
+			"w": 140,
+			"h": 20,
+			"label": "instances",
+			"tag": "stateful",
+			"name": "instances",
+			"says": "stateful",
+			"module": "Journal",
+			"lights": [],
+			"along": []
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 1022,
+			"y": 1233,
+			"w": 140,
+			"h": 20,
+			"label": "open_requests",
+			"tag": "stat…",
+			"name": "open_requests",
+			"says": "stateful",
+			"module": "Journal",
+			"lights": [],
+			"along": []
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 1186,
+			"y": 1207,
+			"w": 140,
+			"h": 20,
+			"label": "person_streams",
+			"tag": "sta…",
+			"name": "person_streams",
+			"says": "stateful",
+			"module": "Journal",
+			"lights": [],
+			"along": []
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 1186,
+			"y": 1181,
+			"w": 140,
+			"h": 20,
+			"label": "person_marks",
+			"tag": "state…",
+			"name": "person_marks",
+			"says": "stateful",
+			"module": "Journal",
+			"lights": [],
+			"along": []
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 594,
+			"y": 1181,
+			"w": 140,
+			"h": 20,
+			"label": "user",
+			"tag": "stateful",
+			"name": "user",
+			"says": "stateful",
+			"module": "Auth",
+			"lights": [
+				11, 12, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33, 34, 35, 64, 61,
+				72, 53, 71, 52
+			],
+			"along": [
+				17, 18, 27, 28, 29, 31, 34, 35, 36, 40, 42, 43, 48, 50, 54, 55, 90, 13,
+				3, 72, 2, 71
+			]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 430,
+			"y": 1233,
+			"w": 140,
+			"h": 20,
+			"label": "session",
+			"tag": "stateful",
+			"name": "session",
+			"says": "stateful",
+			"module": "Auth",
+			"lights": [10, 19, 24, 33, 34, 51],
+			"along": [17, 30, 38, 49, 53, 70]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 430,
+			"y": 1181,
+			"w": 140,
+			"h": 20,
+			"label": "account",
+			"tag": "stateful",
+			"name": "account",
+			"says": "stateful",
+			"module": "Auth",
+			"lights": [10, 21, 28, 34],
+			"along": [18, 33, 44, 51]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 594,
+			"y": 1207,
+			"w": 140,
+			"h": 20,
+			"label": "verification",
+			"tag": "state…",
+			"name": "verification",
+			"says": "stateful",
+			"module": "Auth",
+			"lights": [24, 51],
+			"along": [39, 70]
+		},
+		{
+			"kind": "table",
+			"title": "Table",
+			"depth": "storage",
+			"x": 430,
+			"y": 1207,
+			"w": 140,
+			"h": 20,
+			"label": "apiKey",
+			"tag": "stateful",
+			"name": "apiKey",
+			"says": "stateful",
+			"module": "Auth",
+			"lights": [20, 24, 26, 29, 30, 31, 34, 51],
+			"along": [32, 37, 41, 45, 46, 47, 52, 70]
+		},
+		{
+			"kind": "entity",
+			"title": "Entity",
+			"depth": "storage",
+			"x": 808,
+			"y": 1181,
+			"w": 140,
+			"h": 20,
+			"label": "Order",
+			"tag": "entity",
+			"name": "Order",
+			"says": "entity",
+			"module": "Order",
+			"lights": [5, 47, 48, 49, 50, 57, 75, 62, 74, 61, 63, 64, 72],
+			"along": [
+				16, 66, 67, 68, 69, 77, 6, 76, 86, 5, 83, 87, 88, 14, 13, 3, 84, 89
+			]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 921,
+			"w": 140,
+			"h": 20,
+			"label": "activeToday",
+			"tag": "",
+			"name": "activeToday",
+			"module": "Auth",
+			"lights": [10, 52],
+			"along": [27, 71]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 921,
+			"w": 140,
+			"h": 20,
+			"label": "isQuiet",
+			"tag": "",
+			"name": "isQuiet",
+			"module": "Auth",
+			"lights": [10],
+			"along": [28]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 999,
+			"w": 140,
+			"h": 20,
+			"label": "quietSince",
+			"tag": "",
+			"name": "quietSince",
+			"module": "Auth",
+			"lights": [10],
+			"along": [29]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 895,
+			"w": 140,
+			"h": 20,
+			"label": "accountOf",
+			"tag": "",
+			"name": "accountOf",
+			"module": "Auth",
+			"lights": [11, 10, 86, 64, 88],
+			"along": [30, 31, 93, 126, 167]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 947,
+			"w": 140,
+			"h": 20,
+			"label": "addKey",
+			"tag": "",
+			"name": "addKey",
+			"module": "Auth",
+			"lights": [14, 86, 64, 88],
+			"along": [32, 94, 127, 168]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 973,
+			"w": 140,
+			"h": 20,
+			"label": "addUser",
+			"tag": "",
+			"name": "addUser",
+			"module": "Auth",
+			"lights": [12, 10, 86, 64, 88],
+			"along": [33, 34, 95, 128, 169]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 999,
+			"w": 140,
+			"h": 20,
+			"label": "callerStatement",
+			"tag": "",
+			"name": "callerStatement",
+			"module": "Auth",
+			"lights": [10, 86, 64, 88],
+			"along": [35, 96, 129, 170]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 1025,
+			"w": 140,
+			"h": 20,
+			"label": "emailOf",
+			"tag": "",
+			"name": "emailOf",
+			"module": "Auth",
+			"lights": [10, 86, 53, 64, 88, 71],
+			"along": [36, 97, 72, 130, 171, 2]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 1051,
+			"w": 140,
+			"h": 20,
+			"label": "endAccessOf",
+			"tag": "",
+			"name": "endAccessOf",
+			"module": "Auth",
+			"lights": [14, 11, 13, 86, 51, 64, 88],
+			"along": [37, 38, 39, 98, 70, 131, 172]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 1077,
+			"w": 140,
+			"h": 20,
+			"label": "fromTable",
+			"tag": "",
+			"name": "fromTable",
+			"module": "Auth",
+			"lights": [10, 86, 64, 88],
+			"along": [40, 99, 132, 173]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 1103,
+			"w": 140,
+			"h": 20,
+			"label": "holderOf",
+			"tag": "",
+			"name": "holderOf",
+			"module": "Auth",
+			"lights": [14, 10, 86, 64, 88],
+			"along": [41, 42, 100, 133, 174]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 430,
+			"y": 1129,
+			"w": 140,
+			"h": 20,
+			"label": "holdersOf",
+			"tag": "",
+			"name": "holdersOf",
+			"module": "Auth",
+			"lights": [10, 86, 64, 88],
+			"along": [43, 101, 134, 175]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 895,
+			"w": 140,
+			"h": 20,
+			"label": "holdsPassword",
+			"tag": "",
+			"name": "holdsPassword",
+			"module": "Auth",
+			"lights": [12, 86, 64, 88],
+			"along": [44, 102, 135, 176]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 947,
+			"w": 140,
+			"h": 20,
+			"label": "keyOwnerOf",
+			"tag": "",
+			"name": "keyOwnerOf",
+			"module": "Auth",
+			"lights": [14, 86, 64, 88],
+			"along": [45, 103, 136, 177]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 973,
+			"w": 140,
+			"h": 20,
+			"label": "keysOf",
+			"tag": "",
+			"name": "keysOf",
+			"module": "Auth",
+			"lights": [14, 86, 64, 88],
+			"along": [46, 104, 137, 178]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 1025,
+			"w": 140,
+			"h": 20,
+			"label": "removeKey",
+			"tag": "",
+			"name": "removeKey",
+			"module": "Auth",
+			"lights": [14, 86, 64, 88],
+			"along": [47, 105, 138, 179]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 1051,
+			"w": 140,
+			"h": 20,
+			"label": "roleOf",
+			"tag": "",
+			"name": "roleOf",
+			"module": "Auth",
+			"lights": [10, 86, 64, 88],
+			"along": [48, 106, 139, 180]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 1077,
+			"w": 140,
+			"h": 20,
+			"label": "setRoleOf",
+			"tag": "",
+			"name": "setRoleOf",
+			"module": "Auth",
+			"lights": [11, 10, 86, 64, 88],
+			"along": [49, 50, 107, 140, 181]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 1103,
+			"w": 140,
+			"h": 20,
+			"label": "unprovedOf",
+			"tag": "",
+			"name": "unprovedOf",
+			"module": "Auth",
+			"lights": [12, 14, 11, 10, 86, 64, 88],
+			"along": [51, 52, 53, 54, 108, 141, 182]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 594,
+			"y": 1129,
+			"w": 140,
+			"h": 20,
+			"label": "userOf",
+			"tag": "",
+			"name": "userOf",
+			"module": "Auth",
+			"lights": [10, 86, 64, 88],
+			"along": [55, 109, 142, 183]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1186,
+			"y": 921,
+			"w": 140,
+			"h": 20,
+			"label": "starterAt",
+			"tag": "",
+			"name": "starterAt",
+			"module": "Journal",
+			"lights": [5, 84, 85, 58, 73],
+			"along": [56, 112, 114, 79, 4]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1186,
+			"y": 999,
+			"w": 140,
+			"h": 20,
+			"label": "watchFlow",
+			"tag": "",
+			"name": "watchFlow",
+			"module": "Journal",
+			"lights": [5, 84, 85, 58, 73],
+			"along": [57, 113, 115, 80, 4]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 895,
+			"w": 140,
+			"h": 20,
+			"label": "agentHolding",
+			"tag": "",
+			"name": "agentHolding",
+			"module": "Journal",
+			"lights": [5, 84],
+			"along": [58, 117]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 921,
+			"w": 140,
+			"h": 20,
+			"label": "agentRun",
+			"tag": "",
+			"name": "agentRun",
+			"module": "Journal",
+			"lights": [5, 84],
+			"along": [59, 118]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 947,
+			"w": 140,
+			"h": 20,
+			"label": "begin",
+			"tag": "",
+			"name": "begin",
+			"module": "Journal",
+			"lights": [5, 84, 61, 72],
+			"along": [60, 119, 85, 3]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 973,
+			"w": 140,
+			"h": 20,
+			"label": "endOf",
+			"tag": "",
+			"name": "endOf",
+			"module": "Journal",
+			"lights": [5, 84],
+			"along": [61, 120]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 999,
+			"w": 140,
+			"h": 20,
+			"label": "healthNow",
+			"tag": "",
+			"name": "healthNow",
+			"module": "Journal",
+			"lights": [84, 55, 78, 69],
+			"along": [121, 73, 10, 9]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1022,
+			"y": 1025,
+			"w": 140,
+			"h": 20,
+			"label": "holding",
+			"tag": "",
+			"name": "holding",
+			"module": "Journal",
+			"lights": [5, 84, 56, 60, 76],
+			"along": [62, 122, 74, 12, 7]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1186,
+			"y": 895,
+			"w": 140,
+			"h": 20,
+			"label": "send",
+			"tag": "",
+			"name": "send",
+			"module": "Journal",
+			"lights": [5, 84, 56, 60, 76],
+			"along": [63, 123, 75, 12, 7]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1186,
+			"y": 947,
+			"w": 140,
+			"h": 20,
+			"label": "starterOf",
+			"tag": "",
+			"name": "starterOf",
+			"module": "Journal",
+			"lights": [5, 84, 58, 61, 72, 73],
+			"along": [64, 124, 78, 82, 3, 4]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 1186,
+			"y": 973,
+			"w": 140,
+			"h": 20,
+			"label": "startsBy",
+			"tag": "",
+			"name": "startsBy",
+			"module": "Journal",
+			"lights": [5, 84, 59, 77],
+			"along": [65, 125, 81, 8]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 808,
+			"y": 895,
+			"w": 140,
+			"h": 20,
+			"label": "append",
+			"tag": "",
+			"name": "append",
+			"module": "Order",
+			"lights": [15, 5, 61, 63, 64, 72],
+			"along": [66, 16, 84, 89, 14, 13, 3]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 808,
+			"y": 921,
+			"w": 140,
+			"h": 20,
+			"label": "load",
+			"tag": "",
+			"name": "load",
+			"module": "Order",
+			"lights": [15, 5, 61, 62, 63, 64, 72, 74],
+			"along": [67, 16, 83, 87, 88, 14, 13, 3, 5]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 808,
+			"y": 947,
+			"w": 140,
+			"h": 20,
+			"label": "ownerOf",
+			"tag": "",
+			"name": "ownerOf",
+			"module": "Order",
+			"lights": [15, 5, 57, 62, 74, 75],
+			"along": [68, 16, 76, 86, 5, 6]
+		},
+		{
+			"kind": "repository",
+			"title": "Repository function",
+			"depth": "repositories",
+			"x": 808,
+			"y": 973,
+			"w": 140,
+			"h": 20,
+			"label": "watch",
+			"tag": "",
+			"name": "watch",
+			"module": "Order",
+			"lights": [15, 5, 57, 75],
+			"along": [69, 16, 77, 6]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 430,
+			"y": 547,
+			"w": 140,
+			"h": 20,
+			"label": "endAccess",
+			"tag": "admits an…",
+			"name": "endAccess",
+			"says": "admits anyone",
+			"module": "Auth",
+			"lights": [24, 14, 11, 13],
+			"along": [70, 37, 38, 39]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 430,
+			"y": 573,
+			"w": 140,
+			"h": 20,
+			"label": "markActive",
+			"tag": "admits s…",
+			"name": "markActive",
+			"says": "admits signed-in",
+			"module": "Auth",
+			"lights": [16, 10],
+			"along": [71, 27]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 430,
+			"y": 599,
+			"w": 140,
+			"h": 20,
+			"label": "me",
+			"tag": "admits sig…",
+			"name": "me",
+			"says": "admits signed-in",
+			"module": "Auth",
+			"lights": [23, 10, 71],
+			"along": [72, 36, 2]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 594,
+			"y": 547,
+			"w": 140,
+			"h": 20,
+			"label": "sendMail",
+			"tag": "admits any…",
+			"name": "sendMail",
+			"says": "admits anyone",
+			"module": "Auth",
+			"lights": [66],
+			"along": [11]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 1022,
+			"y": 547,
+			"w": 140,
+			"h": 20,
+			"label": "health",
+			"tag": "admits any…",
+			"name": "health",
+			"says": "admits anyone",
+			"module": "Journal",
+			"lights": [42, 78, 88, 69],
+			"along": [73, 10, 161, 9]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 1186,
+			"y": 547,
+			"w": 140,
+			"h": 20,
+			"label": "signal",
+			"tag": "admits cus…",
+			"name": "signal",
+			"says": "admits custom rule",
+			"module": "Journal",
+			"lights": [43, 44, 5, 60, 76],
+			"along": [74, 75, 63, 62, 12, 155, 7]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 573,
+			"w": 140,
+			"h": 20,
+			"label": "follow",
+			"tag": "admits own…",
+			"name": "follow",
+			"says": "admits owner or role:admin",
+			"module": "Order",
+			"lights": [49, 50, 15, 5, 75],
+			"along": [76, 77, 69, 16, 68, 6]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 599,
+			"w": 140,
+			"h": 20,
+			"label": "fulfilFollow",
+			"tag": "admit…",
+			"name": "fulfilFollow",
+			"says": "admits starter or role:admin",
+			"module": "Order",
+			"lights": [45, 36, 37, 5, 73],
+			"along": [78, 79, 80, 57, 56, 64, 4]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 625,
+			"w": 140,
+			"h": 20,
+			"label": "fulfilList",
+			"tag": "admits s…",
+			"name": "fulfilList",
+			"says": "admits starter or role:admin",
+			"module": "Order",
+			"lights": [46, 5, 77],
+			"along": [81, 65, 8]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 651,
+			"w": 140,
+			"h": 20,
+			"label": "fulfilSignal",
+			"tag": "admit…",
+			"name": "fulfilSignal",
+			"says": "admits custom rule",
+			"module": "Order",
+			"lights": [56, 43, 44, 5, 76],
+			"along": [12, 155, 74, 75, 63, 62, 7]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 677,
+			"w": 140,
+			"h": 20,
+			"label": "fulfilStart",
+			"tag": "admits…",
+			"name": "fulfilStart",
+			"says": "admits anyone",
+			"module": "Order",
+			"after": "admits signed-in",
+			"lights": [64, 45, 48, 47, 40, 5, 15, 63, 10, 72],
+			"along": [13, 82, 83, 84, 85, 60, 66, 16, 67, 64, 14, 90, 88, 89, 3]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 703,
+			"w": 140,
+			"h": 20,
+			"label": "get",
+			"tag": "admits own…",
+			"name": "get",
+			"says": "admits owner or role:admin",
+			"module": "Order",
+			"lights": [49, 48, 15, 5, 74],
+			"along": [86, 87, 67, 16, 68, 5]
+		},
+		{
+			"kind": "service",
+			"title": "Service",
+			"depth": "services",
+			"x": 808,
+			"y": 729,
+			"w": 140,
+			"h": 20,
+			"label": "make",
+			"tag": "admits any…",
+			"name": "make",
+			"says": "admits anyone",
+			"module": "Order",
+			"after": "admits signed-in",
+			"lights": [48, 47, 15, 5, 64, 61, 72],
+			"along": [88, 89, 66, 16, 67, 14, 13, 3]
+		},
+		{
+			"kind": "flow",
+			"title": "Flow",
+			"depth": "services",
+			"x": 808,
+			"y": 547,
+			"w": 140,
+			"h": 20,
+			"label": "Order.fulfil",
+			"tag": "versi…",
+			"name": "Order.fulfil",
+			"says": "version 1",
+			"module": "Order",
+			"lights": [
+				63, 10, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+				35, 48, 47, 15, 5, 61, 72
+			],
+			"along": [
+				14, 90, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138,
+				139, 140, 141, 142, 88, 89, 66, 16, 67, 13, 3
+			]
+		},
+		{
+			"kind": "port",
+			"title": "Port",
+			"depth": "services",
+			"x": 594,
+			"y": 573,
+			"w": 140,
+			"h": 20,
+			"label": "mail",
+			"tag": "AUTH_MAIL",
+			"name": "mail",
+			"says": "AUTH_MAIL",
+			"module": "Auth",
+			"lights": [66],
+			"along": [15]
+		},
+		{
+			"kind": "gateway",
+			"title": "Gateway",
+			"x": 1427,
+			"y": 259,
+			"w": 140,
+			"h": 20,
+			"label": "mail",
+			"tag": "Auth",
+			"name": "mail",
+			"says": "Auth",
+			"module": "Auth",
+			"lights": [83, 54, 65],
+			"along": [92, 11, 15]
+		},
+		{
+			"kind": "gateway",
+			"title": "Gateway",
+			"x": 1427,
+			"y": 352,
+			"w": 140,
+			"h": 20,
+			"label": "telemetry",
+			"tag": "Journal",
+			"name": "telemetry",
+			"says": "Journal",
+			"module": "Journal",
+			"lights": [83, 88],
+			"along": [116, 184]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 444,
+			"y": 273,
+			"w": 140,
+			"h": 20,
+			"label": "GET /api/auth/*",
+			"tag": "",
+			"name": "GET /api/auth/*",
+			"module": "Auth",
+			"lights": [69, 1, 2, 3, 4],
+			"along": [0, 19, 21, 23, 25]
+		},
+		{
+			"kind": "caller",
+			"title": "Outside caller",
+			"x": 709,
+			"y": 72,
+			"w": 140,
+			"h": 20,
+			"label": "anyone over HTTP",
+			"tag": "",
+			"name": "anyone over HTTP",
+			"lights": [68, 70, 78, 55, 42],
+			"along": [0, 1, 9, 10, 73]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 608,
+			"y": 273,
+			"w": 140,
+			"h": 20,
+			"label": "POST /api/auth/*",
+			"tag": "",
+			"name": "POST /api/auth/*",
+			"module": "Auth",
+			"lights": [69, 1, 2, 3, 4],
+			"along": [1, 20, 22, 24, 26]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 444,
+			"y": 357,
+			"w": 140,
+			"h": 20,
+			"label": "auth.me",
+			"tag": "",
+			"name": "auth.me",
+			"module": "Auth",
+			"lights": [53, 84, 86, 23, 10, 89],
+			"along": [2, 110, 111, 72, 36, 188]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 325,
+			"w": 140,
+			"h": 20,
+			"label": "order.fulfilStart",
+			"tag": "",
+			"name": "order.fulfilStart",
+			"module": "Order",
+			"lights": [61, 84, 86, 64, 45, 48, 47, 40, 5, 15, 63, 10, 89],
+			"along": [
+				3, 143, 149, 13, 82, 83, 84, 85, 60, 66, 16, 67, 64, 14, 90, 88, 89, 189
+			]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 455,
+			"w": 140,
+			"h": 20,
+			"label": "order.fulfilFollow",
+			"tag": "",
+			"name": "order.fulfilFollow",
+			"module": "Order",
+			"lights": [58, 84, 86, 45, 36, 37, 5, 89],
+			"along": [4, 144, 150, 78, 79, 80, 57, 56, 64, 190]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 403,
+			"w": 140,
+			"h": 20,
+			"label": "order.get",
+			"tag": "",
+			"name": "order.get",
+			"module": "Order",
+			"lights": [62, 84, 86, 49, 48, 15, 5, 89],
+			"along": [5, 145, 151, 86, 87, 67, 16, 68, 191]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 377,
+			"w": 140,
+			"h": 20,
+			"label": "order.follow",
+			"tag": "",
+			"name": "order.follow",
+			"module": "Order",
+			"lights": [57, 84, 86, 49, 50, 15, 5, 89],
+			"along": [6, 146, 152, 76, 77, 69, 16, 68, 192]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 273,
+			"w": 140,
+			"h": 20,
+			"label": "order.fulfilSignal",
+			"tag": "",
+			"name": "order.fulfilSignal",
+			"module": "Order",
+			"lights": [60, 84, 86, 56, 43, 44, 5, 89],
+			"along": [7, 147, 153, 12, 74, 75, 63, 62, 193]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 822,
+			"y": 481,
+			"w": 140,
+			"h": 20,
+			"label": "order.fulfilList",
+			"tag": "",
+			"name": "order.fulfilList",
+			"module": "Order",
+			"lights": [59, 84, 86, 46, 5, 89],
+			"along": [8, 148, 154, 81, 65, 194]
+		},
+		{
+			"kind": "surface",
+			"title": "Surface",
+			"depth": "surfaces",
+			"x": 230,
+			"y": 393,
+			"w": 140,
+			"h": 20,
+			"label": "GET /health",
+			"tag": "",
+			"name": "GET /health",
+			"module": "Server",
+			"lights": [55, 42, 69],
+			"along": [10, 73, 9]
+		},
+		{
+			"kind": "entry-point",
+			"title": "Entry point",
+			"depth": "surfaces",
+			"x": 223,
+			"y": 316,
+			"w": 140,
+			"h": 20,
+			"label": "@my-dispatch-app/b…",
+			"tag": "",
+			"name": "@my-dispatch-app/backend/paths/web",
+			"says": "1 file",
+			"module": "Paths",
+			"lights": [85, 1, 2, 3, 4],
+			"along": [158, 198, 199, 200, 201]
+		},
+		{
+			"kind": "entry-point",
+			"title": "Entry point",
+			"depth": "surfaces",
+			"x": 223,
+			"y": 256,
+			"w": 140,
+			"h": 20,
+			"label": "@my-dispatch-app/b…",
+			"tag": "",
+			"name": "@my-dispatch-app/backend/router",
+			"says": "1 file",
+			"module": "Router",
+			"lights": [89],
+			"along": [91]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 568,
+			"w": 140,
+			"h": 20,
+			"label": "Csp",
+			"tag": "",
+			"name": "Csp",
+			"module": "Csp",
+			"lights": [88],
+			"along": [187]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 594,
+			"w": 140,
+			"h": 20,
+			"label": "Database",
+			"tag": "",
+			"name": "Database",
+			"module": "Database",
+			"lights": [83, 88],
+			"along": [156, 185]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 620,
+			"w": 140,
+			"h": 20,
+			"label": "Env",
+			"tag": "",
+			"name": "Env",
+			"module": "Env",
+			"lights": [66, 67, 82, 86, 87, 88, 90],
+			"along": [92, 116, 156, 159, 160, 162, 196]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 646,
+			"w": 140,
+			"h": 20,
+			"label": "Offers",
+			"tag": "",
+			"name": "Offers",
+			"module": "Offers",
+			"lights": [
+				86, 71, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 72, 73, 74, 75, 76,
+				77, 88, 90
+			],
+			"along": [
+				157, 110, 112, 113, 117, 118, 119, 120, 121, 122, 123, 124, 125, 143,
+				144, 145, 146, 147, 148, 163, 197
+			]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 672,
+			"w": 140,
+			"h": 20,
+			"label": "Pages",
+			"tag": "",
+			"name": "Pages",
+			"module": "Pages",
+			"lights": [79, 36, 37],
+			"along": [158, 114, 115]
+		},
+		{
+			"kind": "provider",
+			"title": "Provider",
+			"depth": "services",
+			"x": 223,
+			"y": 698,
+			"w": 140,
+			"h": 20,
+			"label": "Procedures",
+			"tag": "",
+			"name": "Procedures",
+			"module": "Procedures",
+			"lights": [
+				83, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+				71, 72, 73, 74, 75, 76, 77, 84, 88, 89
+			],
+			"along": [
+				159, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107,
+				108, 109, 111, 149, 150, 151, 152, 153, 154, 157, 164, 195
+			]
+		},
+		{
+			"kind": "wiring",
+			"title": "Wiring",
+			"depth": "services",
+			"x": 223,
+			"y": 810,
+			"w": 140,
+			"h": 20,
+			"label": "WebClient",
+			"tag": "",
+			"name": "WebClient",
+			"module": "WebClient",
+			"lights": [83, 88],
+			"along": [160, 165]
+		},
+		{
+			"kind": "wiring",
+			"title": "Wiring",
+			"depth": "services",
+			"x": 223,
+			"y": 758,
+			"w": 140,
+			"h": 20,
+			"label": "Server",
+			"tag": "",
+			"name": "Server",
+			"module": "Server",
+			"lights": [
+				55, 83, 84, 86, 87, 89, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+				31, 32, 33, 34, 35, 67, 82, 90, 81
+			],
+			"along": [
+				161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
+				175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187
+			]
+		},
+		{
+			"kind": "wiring",
+			"title": "Wiring",
+			"depth": "services",
+			"x": 223,
+			"y": 784,
+			"w": 140,
+			"h": 20,
+			"label": "Trpc",
+			"tag": "",
+			"name": "Trpc",
+			"module": "Trpc",
+			"lights": [71, 72, 73, 74, 75, 76, 77, 86, 80, 88],
+			"along": [188, 189, 190, 191, 192, 193, 194, 195, 91, 166]
+		},
+		{
+			"kind": "wiring",
+			"title": "Wiring",
+			"depth": "services",
+			"x": 223,
+			"y": 836,
+			"w": 140,
+			"h": 20,
+			"label": "Worker",
+			"tag": "",
+			"name": "Worker",
+			"module": "Worker",
+			"lights": [83, 84, 88],
+			"along": [196, 197, 186]
+		}
+	],
+	"connectors": [
+		{
+			"from": 69,
+			"to": 68,
+			"path": "M717.5 92L717.5 237.5L572.5 237.5L572.5 273"
+		},
+		{
+			"from": 69,
+			"to": 70,
+			"path": "M717.5 92L717.5 237.5L707.5 237.5L707.5 273"
+		},
+		{
+			"from": 71,
+			"to": 53,
+			"path": "M444 367.5L407.5 367.5L407.5 607.5L430 607.5"
+		},
+		{
+			"from": 72,
+			"to": 61,
+			"path": "M822 337.5L787.5 337.5L787.5 687.5L808 687.5"
+		},
+		{
+			"from": 73,
+			"to": 58,
+			"path": "M822 467.5L787.5 467.5L787.5 607.5L808 607.5"
+		},
+		{
+			"from": 74,
+			"to": 62,
+			"path": "M822 412.5L787.5 412.5L787.5 712.5L808 712.5"
+		},
+		{
+			"from": 75,
+			"to": 57,
+			"path": "M822 387.5L787.5 387.5L787.5 582.5L808 582.5"
+		},
+		{
+			"from": 76,
+			"to": 60,
+			"path": "M822 282.5L787.5 282.5L787.5 662.5L808 662.5"
+		},
+		{
+			"from": 77,
+			"to": 59,
+			"path": "M822 492.5L787.5 492.5L787.5 637.5L808 637.5"
+		},
+		{
+			"from": 69,
+			"to": 78,
+			"path": "M717.5 92L717.5 157.5L407.5 157.5L407.5 402.5L370 402.5"
+		},
+		{
+			"from": 78,
+			"to": 55,
+			"path": "M370 402.5L787.5 402.5L787.5 522.5L1032.5 522.5L1032.5 547"
+		},
+		{
+			"from": 54,
+			"to": 66,
+			"path": "M722.5 547L722.5 522.5L1397.5 522.5L1397.5 267.5L1427 267.5"
+		},
+		{
+			"from": 60,
+			"to": 56,
+			"path": "M948 662.5L1197.5 662.5L1197.5 567"
+		},
+		{
+			"from": 61,
+			"to": 64,
+			"path": "M808 687.5L787.5 687.5L787.5 557.5L808 557.5"
+		},
+		{
+			"from": 64,
+			"to": 63,
+			"path": "M808 557.5L787.5 557.5L787.5 737.5L808 737.5"
+		},
+		{
+			"from": 65,
+			"to": 66,
+			"path": "M734 582.5L787.5 582.5L787.5 522.5L1397.5 522.5L1397.5 267.5L1427 267.5"
+		},
+		{
+			"from": 15,
+			"to": 5,
+			"path": "M948 1192.5L1022 1192.5"
+		},
+		{
+			"from": 10,
+			"to": 11,
+			"path": "M594 1192.5L582.5 1192.5L582.5 1242.5L570 1242.5"
+		},
+		{
+			"from": 10,
+			"to": 12,
+			"path": "M594 1192.5L570 1192.5"
+		},
+		{
+			"from": 1,
+			"to": 68,
+			"path": "M327.5 118L327.5 157.5L407.5 157.5L407.5 282.5L444 282.5"
+		},
+		{
+			"from": 1,
+			"to": 70,
+			"path": "M327.5 118L327.5 157.5L617.5 157.5L617.5 273"
+		},
+		{
+			"from": 2,
+			"to": 68,
+			"path": "M501 82.5L512.5 82.5L512.5 157.5L617.5 157.5L617.5 237.5L572.5 237.5L572.5 273"
+		},
+		{
+			"from": 2,
+			"to": 70,
+			"path": "M501 82.5L512.5 82.5L512.5 157.5L617.5 157.5L617.5 273"
+		},
+		{
+			"from": 3,
+			"to": 68,
+			"path": "M402.5 118L402.5 157.5L407.5 157.5L407.5 282.5L444 282.5"
+		},
+		{
+			"from": 3,
+			"to": 70,
+			"path": "M492.5 118L492.5 157.5L617.5 157.5L617.5 273"
+		},
+		{
+			"from": 4,
+			"to": 68,
+			"path": "M627.5 92L627.5 237.5L572.5 237.5L572.5 273"
+		},
+		{
+			"from": 4,
+			"to": 70,
+			"path": "M627.5 92L627.5 237.5L617.5 237.5L617.5 273"
+		},
+		{
+			"from": 16,
+			"to": 10,
+			"path": "M570 932.5L582.5 932.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 17,
+			"to": 10,
+			"path": "M734 932.5L757.5 932.5L757.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 18,
+			"to": 10,
+			"path": "M734 1007.5L757.5 1007.5L757.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 19,
+			"to": 11,
+			"path": "M430 907.5L407.5 907.5L407.5 1242.5L430 1242.5"
+		},
+		{
+			"from": 19,
+			"to": 10,
+			"path": "M570 907.5L582.5 907.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 20,
+			"to": 14,
+			"path": "M430 957.5L407.5 957.5L407.5 1217.5L430 1217.5"
+		},
+		{
+			"from": 21,
+			"to": 12,
+			"path": "M430 982.5L407.5 982.5L407.5 1192.5L430 1192.5"
+		},
+		{
+			"from": 21,
+			"to": 10,
+			"path": "M570 982.5L582.5 982.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 22,
+			"to": 10,
+			"path": "M570 1007.5L582.5 1007.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 23,
+			"to": 10,
+			"path": "M570 1037.5L582.5 1037.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 24,
+			"to": 14,
+			"path": "M430 1062.5L407.5 1062.5L407.5 1217.5L430 1217.5"
+		},
+		{
+			"from": 24,
+			"to": 11,
+			"path": "M430 1062.5L407.5 1062.5L407.5 1242.5L430 1242.5"
+		},
+		{
+			"from": 24,
+			"to": 13,
+			"path": "M570 1062.5L582.5 1062.5L582.5 1217.5L594 1217.5"
+		},
+		{
+			"from": 25,
+			"to": 10,
+			"path": "M570 1087.5L582.5 1087.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 26,
+			"to": 14,
+			"path": "M430 1112.5L407.5 1112.5L407.5 1217.5L430 1217.5"
+		},
+		{
+			"from": 26,
+			"to": 10,
+			"path": "M570 1112.5L582.5 1112.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 27,
+			"to": 10,
+			"path": "M570 1137.5L582.5 1137.5L582.5 1192.5L594 1192.5"
+		},
+		{
+			"from": 28,
+			"to": 12,
+			"path": "M594 907.5L582.5 907.5L582.5 1192.5L570 1192.5"
+		},
+		{
+			"from": 29,
+			"to": 14,
+			"path": "M594 957.5L582.5 957.5L582.5 1217.5L570 1217.5"
+		},
+		{
+			"from": 30,
+			"to": 14,
+			"path": "M594 982.5L582.5 982.5L582.5 1217.5L570 1217.5"
+		},
+		{
+			"from": 31,
+			"to": 14,
+			"path": "M594 1037.5L582.5 1037.5L582.5 1217.5L570 1217.5"
+		},
+		{
+			"from": 32,
+			"to": 10,
+			"path": "M734 1062.5L757.5 1062.5L757.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 33,
+			"to": 11,
+			"path": "M594 1087.5L582.5 1087.5L582.5 1242.5L570 1242.5"
+		},
+		{
+			"from": 33,
+			"to": 10,
+			"path": "M734 1087.5L757.5 1087.5L757.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 34,
+			"to": 12,
+			"path": "M594 1112.5L582.5 1112.5L582.5 1192.5L570 1192.5"
+		},
+		{
+			"from": 34,
+			"to": 14,
+			"path": "M594 1112.5L582.5 1112.5L582.5 1217.5L570 1217.5"
+		},
+		{
+			"from": 34,
+			"to": 11,
+			"path": "M594 1112.5L582.5 1112.5L582.5 1242.5L570 1242.5"
+		},
+		{
+			"from": 34,
+			"to": 10,
+			"path": "M734 1112.5L757.5 1112.5L757.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 35,
+			"to": 10,
+			"path": "M602.5 1149L602.5 1181"
+		},
+		{
+			"from": 36,
+			"to": 5,
+			"path": "M1326 932.5L1347.5 932.5L1347.5 1157.5L1152.5 1157.5L1152.5 1181"
+		},
+		{
+			"from": 37,
+			"to": 5,
+			"path": "M1197.5 1019L1197.5 1157.5L1152.5 1157.5L1152.5 1181"
+		},
+		{
+			"from": 38,
+			"to": 5,
+			"path": "M1022 907.5L997.5 907.5L997.5 1192.5L1022 1192.5"
+		},
+		{
+			"from": 39,
+			"to": 5,
+			"path": "M1022 932.5L997.5 932.5L997.5 1192.5L1022 1192.5"
+		},
+		{
+			"from": 40,
+			"to": 5,
+			"path": "M1022 957.5L997.5 957.5L997.5 1192.5L1022 1192.5"
+		},
+		{
+			"from": 41,
+			"to": 5,
+			"path": "M1022 982.5L997.5 982.5L997.5 1192.5L1022 1192.5"
+		},
+		{
+			"from": 43,
+			"to": 5,
+			"path": "M1152.5 1045L1152.5 1181"
+		},
+		{
+			"from": 44,
+			"to": 5,
+			"path": "M1326 907.5L1347.5 907.5L1347.5 1157.5L1152.5 1157.5L1152.5 1181"
+		},
+		{
+			"from": 45,
+			"to": 5,
+			"path": "M1326 957.5L1347.5 957.5L1347.5 1157.5L1182.5 1157.5L1182.5 1172.5L1152.5 1172.5L1152.5 1181"
+		},
+		{
+			"from": 46,
+			"to": 5,
+			"path": "M1186 982.5L1177.5 982.5L1177.5 1067.5L1152.5 1067.5L1152.5 1181"
+		},
+		{
+			"from": 47,
+			"to": 15,
+			"path": "M948 907.5L972.5 907.5L972.5 1192.5L948 1192.5"
+		},
+		{
+			"from": 48,
+			"to": 15,
+			"path": "M948 932.5L972.5 932.5L972.5 1192.5L948 1192.5"
+		},
+		{
+			"from": 49,
+			"to": 15,
+			"path": "M948 957.5L972.5 957.5L972.5 1192.5L948 1192.5"
+		},
+		{
+			"from": 50,
+			"to": 15,
+			"path": "M817.5 993L817.5 1181"
+		},
+		{
+			"from": 51,
+			"to": 24,
+			"path": "M430 557.5L407.5 557.5L407.5 1062.5L430 1062.5"
+		},
+		{
+			"from": 52,
+			"to": 16,
+			"path": "M430 582.5L407.5 582.5L407.5 932.5L430 932.5"
+		},
+		{
+			"from": 53,
+			"to": 23,
+			"path": "M430 607.5L407.5 607.5L407.5 1037.5L430 1037.5"
+		},
+		{
+			"from": 55,
+			"to": 42,
+			"path": "M1032.5 567L1032.5 662.5L997.5 662.5L997.5 1007.5L1022 1007.5"
+		},
+		{
+			"from": 56,
+			"to": 43,
+			"path": "M1197.5 567L1197.5 662.5L997.5 662.5L997.5 1037.5L1022 1037.5"
+		},
+		{
+			"from": 56,
+			"to": 44,
+			"path": "M1197.5 567L1197.5 895"
+		},
+		{
+			"from": 57,
+			"to": 49,
+			"path": "M808 582.5L787.5 582.5L787.5 957.5L808 957.5"
+		},
+		{
+			"from": 57,
+			"to": 50,
+			"path": "M808 582.5L787.5 582.5L787.5 982.5L808 982.5"
+		},
+		{
+			"from": 58,
+			"to": 45,
+			"path": "M948 607.5L1032.5 607.5L1032.5 662.5L1197.5 662.5L1197.5 872.5L1347.5 872.5L1347.5 957.5L1326 957.5"
+		},
+		{
+			"from": 58,
+			"to": 36,
+			"path": "M948 607.5L1032.5 607.5L1032.5 662.5L1197.5 662.5L1197.5 872.5L1347.5 872.5L1347.5 932.5L1326 932.5"
+		},
+		{
+			"from": 58,
+			"to": 37,
+			"path": "M948 607.5L997.5 607.5L997.5 1067.5L1197.5 1067.5L1197.5 1019"
+		},
+		{
+			"from": 59,
+			"to": 46,
+			"path": "M948 637.5L997.5 637.5L997.5 1067.5L1177.5 1067.5L1177.5 982.5L1186 982.5"
+		},
+		{
+			"from": 61,
+			"to": 45,
+			"path": "M948 687.5L1197.5 687.5L1197.5 872.5L1347.5 872.5L1347.5 957.5L1326 957.5"
+		},
+		{
+			"from": 61,
+			"to": 48,
+			"path": "M808 687.5L787.5 687.5L787.5 932.5L808 932.5"
+		},
+		{
+			"from": 61,
+			"to": 47,
+			"path": "M808 687.5L787.5 687.5L787.5 907.5L808 907.5"
+		},
+		{
+			"from": 61,
+			"to": 40,
+			"path": "M948 687.5L997.5 687.5L997.5 957.5L1022 957.5"
+		},
+		{
+			"from": 62,
+			"to": 49,
+			"path": "M808 712.5L787.5 712.5L787.5 957.5L808 957.5"
+		},
+		{
+			"from": 62,
+			"to": 48,
+			"path": "M808 712.5L787.5 712.5L787.5 932.5L808 932.5"
+		},
+		{
+			"from": 63,
+			"to": 48,
+			"path": "M808 737.5L787.5 737.5L787.5 932.5L808 932.5"
+		},
+		{
+			"from": 63,
+			"to": 47,
+			"path": "M817.5 749L817.5 895"
+		},
+		{
+			"from": 64,
+			"to": 10,
+			"path": "M808 557.5L787.5 557.5L787.5 1192.5L734 1192.5"
+		},
+		{
+			"from": 80,
+			"to": 89,
+			"path": "M363 267.5L407.5 267.5L407.5 792.5L363 792.5",
+			"quiet": true
+		},
+		{
+			"from": 66,
+			"to": 83,
+			"path": "M1427 267.5L1397.5 267.5L1397.5 522.5L407.5 522.5L407.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 19,
+			"to": 86,
+			"path": "M430 907.5L407.5 907.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 20,
+			"to": 86,
+			"path": "M430 957.5L407.5 957.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 21,
+			"to": 86,
+			"path": "M430 982.5L407.5 982.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 22,
+			"to": 86,
+			"path": "M430 1007.5L407.5 1007.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 23,
+			"to": 86,
+			"path": "M430 1037.5L407.5 1037.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 24,
+			"to": 86,
+			"path": "M430 1062.5L407.5 1062.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 25,
+			"to": 86,
+			"path": "M430 1087.5L407.5 1087.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 26,
+			"to": 86,
+			"path": "M430 1112.5L407.5 1112.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 27,
+			"to": 86,
+			"path": "M430 1137.5L407.5 1137.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 28,
+			"to": 86,
+			"path": "M602.5 895L602.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 29,
+			"to": 86,
+			"path": "M594 957.5L582.5 957.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 30,
+			"to": 86,
+			"path": "M594 982.5L582.5 982.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 31,
+			"to": 86,
+			"path": "M594 1037.5L582.5 1037.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 32,
+			"to": 86,
+			"path": "M594 1062.5L582.5 1062.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 33,
+			"to": 86,
+			"path": "M594 1087.5L582.5 1087.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 34,
+			"to": 86,
+			"path": "M594 1112.5L582.5 1112.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 35,
+			"to": 86,
+			"path": "M594 1137.5L582.5 1137.5L582.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 71,
+			"to": 84,
+			"path": "M444 367.5L407.5 367.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 71,
+			"to": 86,
+			"path": "M444 367.5L407.5 367.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 36,
+			"to": 84,
+			"path": "M1186 932.5L1177.5 932.5L1177.5 802.5L407.5 802.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 37,
+			"to": 84,
+			"path": "M1197.5 1019L1197.5 1067.5L757.5 1067.5L757.5 802.5L407.5 802.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 36,
+			"to": 85,
+			"path": "M1186 932.5L1177.5 932.5L1177.5 802.5L407.5 802.5L407.5 682.5L363 682.5",
+			"quiet": true
+		},
+		{
+			"from": 37,
+			"to": 85,
+			"path": "M1197.5 1019L1197.5 1067.5L757.5 1067.5L757.5 802.5L407.5 802.5L407.5 682.5L363 682.5",
+			"quiet": true
+		},
+		{
+			"from": 67,
+			"to": 83,
+			"path": "M1427 362.5L1397.5 362.5L1397.5 522.5L407.5 522.5L407.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 38,
+			"to": 84,
+			"path": "M1022 907.5L997.5 907.5L997.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 39,
+			"to": 84,
+			"path": "M1022 932.5L972.5 932.5L972.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 40,
+			"to": 84,
+			"path": "M1022 957.5L972.5 957.5L972.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 41,
+			"to": 84,
+			"path": "M1022 982.5L972.5 982.5L972.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 42,
+			"to": 84,
+			"path": "M1022 1007.5L972.5 1007.5L972.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 43,
+			"to": 84,
+			"path": "M1022 1037.5L757.5 1037.5L757.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 44,
+			"to": 84,
+			"path": "M1197.5 895L1197.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 45,
+			"to": 84,
+			"path": "M1186 957.5L1177.5 957.5L1177.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 46,
+			"to": 84,
+			"path": "M1186 982.5L1177.5 982.5L1177.5 772.5L407.5 772.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 19,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L562.5 872.5L562.5 895",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 20,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 957.5L570 957.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 21,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 982.5L570 982.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 22,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1007.5L570 1007.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 23,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1037.5L570 1037.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 24,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1062.5L570 1062.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 25,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1087.5L570 1087.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 26,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1112.5L570 1112.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 27,
+			"path": "M808 557.5L787.5 557.5L787.5 872.5L582.5 872.5L582.5 1137.5L570 1137.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 28,
+			"path": "M808 557.5L787.5 557.5L787.5 907.5L734 907.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 29,
+			"path": "M808 557.5L787.5 557.5L787.5 957.5L734 957.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 30,
+			"path": "M808 557.5L787.5 557.5L787.5 982.5L734 982.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 31,
+			"path": "M808 557.5L787.5 557.5L787.5 1037.5L734 1037.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 32,
+			"path": "M808 557.5L787.5 557.5L787.5 1062.5L734 1062.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 33,
+			"path": "M808 557.5L787.5 557.5L787.5 1087.5L734 1087.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 34,
+			"path": "M808 557.5L787.5 557.5L787.5 1112.5L734 1112.5",
+			"quiet": true
+		},
+		{
+			"from": 64,
+			"to": 35,
+			"path": "M808 557.5L787.5 557.5L787.5 1137.5L734 1137.5",
+			"quiet": true
+		},
+		{
+			"from": 72,
+			"to": 84,
+			"path": "M822 337.5L787.5 337.5L787.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 73,
+			"to": 84,
+			"path": "M822 467.5L407.5 467.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 74,
+			"to": 84,
+			"path": "M822 412.5L407.5 412.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 75,
+			"to": 84,
+			"path": "M822 387.5L787.5 387.5L787.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 76,
+			"to": 84,
+			"path": "M822 282.5L787.5 282.5L787.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 77,
+			"to": 84,
+			"path": "M822 492.5L407.5 492.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 72,
+			"to": 86,
+			"path": "M822 337.5L787.5 337.5L787.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 73,
+			"to": 86,
+			"path": "M822 467.5L407.5 467.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 74,
+			"to": 86,
+			"path": "M822 412.5L407.5 412.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 75,
+			"to": 86,
+			"path": "M822 387.5L787.5 387.5L787.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 76,
+			"to": 86,
+			"path": "M822 282.5L787.5 282.5L787.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 77,
+			"to": 86,
+			"path": "M822 492.5L407.5 492.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 60,
+			"to": 56,
+			"path": "M948 662.5L957.5 662.5L957.5 657.5L1177.5 657.5L1177.5 557.5L1186 557.5",
+			"quiet": true
+		},
+		{
+			"from": 82,
+			"to": 83,
+			"path": "M363 602.5L382.5 602.5L382.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 84,
+			"to": 86,
+			"path": "M363 657.5L387.5 657.5L387.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 85,
+			"to": 79,
+			"path": "M363 682.5L407.5 682.5L407.5 327.5L363 327.5",
+			"quiet": true
+		},
+		{
+			"from": 86,
+			"to": 83,
+			"path": "M363 707.5L387.5 707.5L387.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 87,
+			"to": 83,
+			"path": "M363 822.5L407.5 822.5L407.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 55,
+			"path": "M363 767.5L787.5 767.5L787.5 522.5L1032.5 522.5L1032.5 547",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 83,
+			"path": "M363 767.5L407.5 767.5L407.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 84,
+			"path": "M363 767.5L407.5 767.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 86,
+			"path": "M322.5 758L322.5 718",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 87,
+			"path": "M363 767.5L387.5 767.5L387.5 822.5L363 822.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 89,
+			"path": "M363 767.5L387.5 767.5L387.5 792.5L363 792.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 19,
+			"path": "M363 767.5L442.5 767.5L442.5 895",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 20,
+			"path": "M363 767.5L407.5 767.5L407.5 957.5L430 957.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 21,
+			"path": "M363 767.5L407.5 767.5L407.5 982.5L430 982.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 22,
+			"path": "M363 767.5L407.5 767.5L407.5 1007.5L430 1007.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 23,
+			"path": "M363 767.5L407.5 767.5L407.5 1037.5L430 1037.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 24,
+			"path": "M363 767.5L407.5 767.5L407.5 1062.5L430 1062.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 25,
+			"path": "M363 767.5L407.5 767.5L407.5 1087.5L430 1087.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 26,
+			"path": "M363 767.5L407.5 767.5L407.5 1112.5L430 1112.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 27,
+			"path": "M363 767.5L407.5 767.5L407.5 1137.5L430 1137.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 28,
+			"path": "M363 767.5L602.5 767.5L602.5 895",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 29,
+			"path": "M363 767.5L582.5 767.5L582.5 957.5L594 957.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 30,
+			"path": "M363 767.5L582.5 767.5L582.5 982.5L594 982.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 31,
+			"path": "M363 767.5L582.5 767.5L582.5 1037.5L594 1037.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 32,
+			"path": "M363 767.5L582.5 767.5L582.5 1062.5L594 1062.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 33,
+			"path": "M363 767.5L582.5 767.5L582.5 1087.5L594 1087.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 34,
+			"path": "M363 767.5L582.5 767.5L582.5 1112.5L594 1112.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 35,
+			"path": "M363 767.5L582.5 767.5L582.5 1137.5L594 1137.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 67,
+			"path": "M363 767.5L787.5 767.5L787.5 522.5L1397.5 522.5L1397.5 362.5L1427 362.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 82,
+			"path": "M363 767.5L407.5 767.5L407.5 602.5L363 602.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 90,
+			"path": "M363 767.5L387.5 767.5L387.5 847.5L363 847.5",
+			"quiet": true
+		},
+		{
+			"from": 88,
+			"to": 81,
+			"path": "M363 767.5L407.5 767.5L407.5 577.5L363 577.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 71,
+			"path": "M363 792.5L407.5 792.5L407.5 367.5L444 367.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 72,
+			"path": "M363 792.5L787.5 792.5L787.5 337.5L822 337.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 73,
+			"path": "M363 792.5L787.5 792.5L787.5 467.5L822 467.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 74,
+			"path": "M363 792.5L787.5 792.5L787.5 412.5L822 412.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 75,
+			"path": "M363 792.5L787.5 792.5L787.5 387.5L822 387.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 76,
+			"path": "M363 792.5L787.5 792.5L787.5 282.5L822 282.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 77,
+			"path": "M363 792.5L787.5 792.5L787.5 492.5L822 492.5",
+			"quiet": true
+		},
+		{
+			"from": 89,
+			"to": 86,
+			"path": "M363 792.5L407.5 792.5L407.5 707.5L363 707.5",
+			"quiet": true
+		},
+		{
+			"from": 90,
+			"to": 83,
+			"path": "M363 847.5L387.5 847.5L387.5 767.5L407.5 767.5L407.5 632.5L363 632.5",
+			"quiet": true
+		},
+		{
+			"from": 90,
+			"to": 84,
+			"path": "M363 847.5L387.5 847.5L387.5 767.5L407.5 767.5L407.5 657.5L363 657.5",
+			"quiet": true
+		},
+		{
+			"from": 1,
+			"to": 79,
+			"path": "M327.5 118L327.5 157.5L407.5 157.5L407.5 327.5L363 327.5",
+			"quiet": true
+		},
+		{
+			"from": 2,
+			"to": 79,
+			"path": "M501 82.5L512.5 82.5L512.5 157.5L407.5 157.5L407.5 327.5L363 327.5",
+			"quiet": true
+		},
+		{
+			"from": 3,
+			"to": 79,
+			"path": "M402.5 118L402.5 157.5L407.5 157.5L407.5 327.5L363 327.5",
+			"quiet": true
+		},
+		{
+			"from": 4,
+			"to": 79,
+			"path": "M537.5 92L537.5 157.5L407.5 157.5L407.5 327.5L363 327.5",
+			"quiet": true
+		}
+	]
+}

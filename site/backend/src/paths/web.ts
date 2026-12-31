@@ -24,5 +24,6 @@ export const urls = {
 	reading: () => "/reading-a-branch",
 	yours: () => "/fixed-and-yours",
 	start: () => "/start",
+	docroot: () => "/docs/root",
 	// psytogen:page-urls
 };

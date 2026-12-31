@@ -7,6 +7,7 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { SAMPLES } from "../docs/samples.ts";
+import { CHANGE, DIFF, START } from "../hero/map.ts";
 
 import FuturePage from "./FuturePage.tsx";
 import HarnessPage from "./HarnessPage.tsx";
@@ -28,12 +29,6 @@ const PAGES: readonly {
 	file: string;
 	ids: readonly string[];
 }[] = [
-	{
-		path: urls.home(),
-		Component: HomePage,
-		file: "HomePage.tsx",
-		ids: ["what-psytogen-is", "why", "advantages", "features", "the-tools"],
-	},
 	{
 		path: urls.harness(),
 		Component: HarnessPage,
@@ -108,22 +103,17 @@ const RENDERED = PAGES.map((page) => ({
 }));
 
 const COUNTED = RENDERED.flatMap(({ path, main }) => {
-	const { before, cut } = subsections(main);
-	return [
-		...(path === urls.home()
-			? [{ path, id: "section 01", words: words(before) }]
-			: []),
-		...cut.map((subsection) => ({
-			path,
-			id: `#${idOf(subsection)}`,
-			words: words(subsection),
-		})),
-	];
+	const { cut } = subsections(main);
+	return cut.map((subsection) => ({
+		path,
+		id: `#${idOf(subsection)}`,
+		words: words(subsection),
+	}));
 });
 
 describe(`each subsection's prose is at most ${LIMIT} words`, () => {
-	test("nineteen subsections are counted", () => {
-		expect(COUNTED).toHaveLength(19);
+	test("thirteen subsections are counted", () => {
+		expect(COUNTED).toHaveLength(13);
 	});
 	for (const { path, id, words: count } of COUNTED) {
 		test(`${path} ${id}: ${count} words`, () => {
@@ -156,23 +146,27 @@ test("/future says nothing of a machine", () => {
 	expect(textOf(future?.main ?? "")).not.toMatch(/machine/i);
 });
 
-test("the home page renders no link to a path under /docs but a word's entry on the vocabulary page and the list of pages about a live project", () => {
-	const home = RENDERED.find(({ path }) => path === urls.home());
-	expect(home?.main).toBeDefined();
-	expect(home?.main).toMatch(/href="\/docs\/vocabulary#/);
-	expect(home?.main).not.toMatch(/href="\/docs(?!\/vocabulary#)[/"]/);
-	expect(home?.main).toContain('href="/docs#once-it-is-live"');
+const HOME = textOf(
+	mainOf(urls.home(), HomePage)
+		.replace(/<svg[\s\S]*?<\/svg>/g, " ")
+		.replace(/<\/(?:p|div|dt|dd|span|button|code|h1)>/g, "$& "),
+);
+
+test("the home page holds at most 250 words, its samples and its controls among them", () => {
+	expect(
+		HOME.split(/\s+/).filter((word) => word !== "").length,
+	).toBeLessThanOrEqual(250);
 });
 
-test("the home page's section 02 states no number in the prose of its two parts", () => {
-	const home = RENDERED.find(({ path }) => path === urls.home());
-	const { cut } = subsections(home?.main ?? "");
-	const parts = cut.filter((part) =>
-		["why", "advantages"].includes(idOf(part) ?? ""),
-	);
-	expect(parts).toHaveLength(2);
-	for (const part of parts)
-		expect(paragraphs(part).join(" ")).not.toMatch(/[0-9]/);
+const onOneLine = (text: string) => text.replace(/\s+/g, " ");
+
+test("the home page, before any script runs, says the change, what the diff printed and the command to start", () => {
+	for (const said of [
+		...CHANGE.lines.map((line) => line.slice(1)),
+		...DIFF.lines,
+		START,
+	])
+		expect(onOneLine(HOME)).toContain(onOneLine(said));
 });
 
 test("each specimen of a command's output typed into a page says it is an illustration", () => {
@@ -245,16 +239,16 @@ describe("the pages' sources", () => {
 		}
 	});
 
-	test("the stylesheet and every .tsx under src write no colour", () => {
-		const tsx = (dir: string): string[] =>
+	test("every stylesheet and every .tsx under src write no colour", () => {
+		const drawn = (dir: string): string[] =>
 			readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
 				entry.isDirectory()
-					? tsx(join(dir, entry.name))
-					: entry.name.endsWith(".tsx")
+					? drawn(join(dir, entry.name))
+					: /\.(tsx|css)$/.test(entry.name)
 						? [join(dir, entry.name)]
 						: [],
 			);
-		const files = [join(SRC, "site.css"), ...tsx(SRC)];
+		const files = drawn(SRC);
 		expect(files.length).toBeGreaterThan(5);
 		for (const file of files) {
 			const source = read(file);

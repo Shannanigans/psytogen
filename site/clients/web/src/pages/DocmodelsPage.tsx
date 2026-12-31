@@ -177,7 +177,7 @@ export default function DocmodelsPage() {
 							<Reference path="packages/cli/reference/commands/reprice.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

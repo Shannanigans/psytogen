@@ -1,23 +1,11 @@
-import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { Next } from "../docs/Next.tsx";
-import { docPage, VOCABULARY_PAGE } from "../docs/pages.ts";
+import { VOCABULARY_PAGE } from "../docs/pages.ts";
 import { VOCABULARY } from "../docs/words.ts";
 import { Says } from "../FeatureRows.tsx";
+import { PageLink } from "../PageLink.tsx";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta("Psytogen: vocabulary", VOCABULARY_PAGE.says);
-
-const TITLES: Readonly<Record<string, string>> = {
-	[urls.harness()]: "The harness",
-	[urls.observatory()]: "The observatory",
-	[urls.future()]: "Where the observatory goes next",
-};
-
-function titleOf(path: string): string {
-	const [page = ""] = path.split("#");
-	return TITLES[page] ?? docPage(page).title;
-}
 
 export default function DocvocabPage() {
 	return (
@@ -61,8 +49,7 @@ export default function DocvocabPage() {
 												<>
 													{" "}
 													<span className="also">
-														More:{" "}
-														<Link to={entry.page}>{titleOf(entry.page)}</Link>
+														More: <PageLink to={entry.page} />
 													</span>
 												</>
 											) : null}
@@ -72,7 +59,7 @@ export default function DocvocabPage() {
 							</dl>
 						</section>
 					))}
-					<Next after={urls.docvocab()} />
+					<Next />
 				</div>
 			</div>
 		</main>

@@ -166,7 +166,7 @@ export default function DocwaitsPage() {
 							<Reference path="packages/cli/reference/commands/map.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

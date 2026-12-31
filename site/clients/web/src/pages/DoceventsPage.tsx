@@ -189,7 +189,7 @@ export default function DoceventsPage() {
 							<Reference path="packages/cli/reference/commands/versions.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

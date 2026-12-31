@@ -117,32 +117,32 @@ export const GROUPS = {
 
 export const ONCE_LIVE: readonly Feature[] = [
 	{
-		name: "Changing a flow",
+		name: "Flow migration",
 		says: "Each run of a flow keeps to the version it began under, and a deploy stops when a changed flow has open runs and nobody has said what becomes of them.",
 		docs: [urls.docchanging()],
 	},
 	{
-		name: "Signing in",
+		name: "Auth",
 		says: "Accounts by email address and password, the address proved before it signs in, and a forgotten password replaced by a link.",
 		docs: [urls.docsignin()],
 	},
 	{
-		name: "A person's data",
+		name: "GDPR support",
 		says: "One command adds what a project needs to hand a person their data, or to erase them.",
 		docs: [urls.docpersonal()],
 	},
 	{
-		name: "Deploying",
+		name: "Deployment",
 		says: "An image, the steps before a version goes live, and five commands. Railway's adapter is supplied, and you can write another host's.",
 		docs: [urls.docdeploying()],
 	},
 	{
-		name: "Copies and restores",
+		name: "Backups",
 		says: "The database copied each day, sealed with your own key, and put back by one command.",
 		docs: [urls.docbackups()],
 	},
 	{
-		name: "Watching",
+		name: "Telemetry",
 		says: "Its health at one address, metrics and traces sent to a collector you name, and each run read back from its record.",
 		docs: [urls.docwatching()],
 	},

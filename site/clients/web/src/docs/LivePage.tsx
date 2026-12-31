@@ -69,7 +69,7 @@ export function LivePage({
 							{bodies[id]}
 						</section>
 					))}
-					<Next after={path} />
+					<Next />
 				</div>
 			</div>
 		</main>

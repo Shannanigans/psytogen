@@ -11,7 +11,7 @@ The project it writes holds it as a development dependency, so there it is `pnpm
 a project, with Node 24, pnpm 11 and Docker:
 
 ```sh
-pnpm dlx @psytogen/cli@0.14.0 new shop --client web --kind spa --base /
+pnpm dlx @psytogen/cli@0.14.0 new my-dispatch-app --client web --kind spa --base /
 ```
 
 What it gives, and what is still untried, is in [the repository](https://github.com/Shannanigans/psytogen).

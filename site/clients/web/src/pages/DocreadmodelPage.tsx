@@ -169,7 +169,7 @@ export default function DocreadmodelPage() {
 							<Reference path="packages/cli/reference/topics/tables.md" />
 						</div>
 					</section>
-					<Next after={PAGE.path} />
+					<Next />
 				</div>
 			</div>
 		</main>

@@ -1,8 +1,7 @@
-import { cssVariables, tokensCss } from "@psytogen/mapper";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { CHOICES, KEY, THEME_SCRIPT, ThemeChoice } from "./Theme.tsx";
-import { chosenCss, codeCss, codeVariables, siteTokensCss } from "./tokens.ts";
+import { KEY, THEME_SCRIPT, ThemeChoice } from "./Theme.tsx";
+import { siteTokensCss, themeVariables } from "./tokens.ts";
 
 function named(stored: string | null | "throws"): string | undefined {
 	const dataset: Record<string, string> = {};
@@ -20,11 +19,14 @@ function named(stored: string | null | "throws"): string | undefined {
 
 describe("the head's script", () => {
 	test.each([
+		["day", "day"],
 		["night", "night"],
-		["daylight", "daylight"],
-		[null, undefined],
 		["system", undefined],
-		["blue", undefined],
+		[null, undefined],
+		["dark", "night"],
+		["blue", "night"],
+		["light", "day"],
+		["daylight", "day"],
 		["throws", undefined],
 	] as const)("with %s kept, names %s on the root", (stored, theme) => {
 		expect(named(stored)).toBe(theme);
@@ -36,43 +38,23 @@ describe("the head's script", () => {
 	});
 });
 
-describe("the control, as the server renders it", () => {
+test("the control, as the server renders it, holds every icon and says no theme: which is in force is the browser's to say", () => {
 	const html = renderToString(<ThemeChoice />);
-
-	test("is a group named Theme of one button a choice, in order, each named as its word is written", () => {
-		expect(html).toMatch(/^<fieldset class="theme" aria-label="Theme">/);
-		expect(
-			[
-				...html.matchAll(
-					/<button type="button" value="([^"]+)" aria-label="([^"]+)">([^<]+)<\/button>/g,
-				),
-			].map(([, value, label, name]) => [value, label, name]),
-		).toEqual(CHOICES.map(({ value, name }) => [value, name, name]));
-	});
-
-	test("presses no button: which is in force is the browser's to say", () => {
-		expect(html).not.toContain("aria-pressed");
-	});
+	expect(html).toMatch(
+		/^<button type="button" class="mode" aria-label="Theme"/,
+	);
+	expect(
+		[...html.matchAll(/<svg class="(\w+)"/g)].map(([, name]) => name),
+	).toEqual(["day", "night", "system"]);
 });
 
-describe("the stylesheet's tokens under a named root", () => {
-	test.each([
-		["night", "dark"],
-		["daylight", "light"],
-	] as const)(
-		"%s: every token of the theme, code's among them, and its colour scheme",
-		(theme, scheme) => {
-			const css = chosenCss(theme);
-			expect(css.startsWith(`:root[data-theme="${theme}"] {\n`)).toBe(true);
-			expect(css).toContain(`\tcolor-scheme: ${scheme};\n`);
-			for (const line of [...cssVariables(theme), ...codeVariables(theme)])
-				expect(css).toContain(`\t${line}\n`);
-		},
+test("night is the root's own, day the root's named so, and with none named the system's light is day", () => {
+	const css = siteTokensCss();
+	const [first, day, system] = css.split(/^(?=:root\[|@media)/m);
+	const lines = (theme: "night" | "day") => themeVariables(theme).join("\n\t");
+	expect(first).toBe(`:root {\n\t${lines("night")}\n}\n`);
+	expect(day).toBe(`:root[data-theme="day"] {\n\t${lines("day")}\n}\n`);
+	expect(system).toBe(
+		`@media (prefers-color-scheme: light) {\n:root:not([data-theme]) {\n\t${lines("day")}\n}\n}\n`,
 	);
-
-	test("come after the system's, the design's then code's, which a root naming nothing keeps", () => {
-		expect(siteTokensCss()).toBe(
-			`${tokensCss()}${codeCss()}${chosenCss("night")}${chosenCss("daylight")}`,
-		);
-	});
 });

@@ -1,21 +1,67 @@
+import { urls } from "@site/backend/paths/web";
 import type { ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test } from "vitest";
+import { DocumentationRail } from "../Navigation.tsx";
+import routes from "../routes.ts";
+import { SECTIONS } from "../sections.ts";
 
-const LISTS_THE_OTHERS = ["Docs", "Gives", "Reading", "Start", "Yours"];
-const ENDS_OTHERWISE = ["Home", "Privacy", "Future", ...LISTS_THE_OTHERS];
 const pages = import.meta.glob<{ default: ComponentType }>("./*Page.tsx", {
 	eager: true,
 });
 
-for (const [file, { default: Component }] of Object.entries(pages)) {
-	if (ENDS_OTHERWISE.some((name) => file === `./${name}Page.tsx`)) continue;
-	test(`${file} ends with a link to another page`, () => {
-		const Stub = createRoutesStub([{ path: "*", Component }]);
-		const html = renderToString(<Stub />);
-		const last = html.slice(html.lastIndexOf('aria-label="Next page"'));
-		expect(html).toContain('aria-label="Next page"');
-		expect(last).toMatch(/<a [^>]*href="\/[^"]*"/);
-	});
+function drawn(path: string, Component: ComponentType): string {
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	return renderToString(<Stub initialEntries={[path]} />);
 }
+
+function page(path: string): string {
+	const file = routes.find((route) => route.path === path)?.file ?? "";
+	const Component = pages[file.replace("./pages/", "./")]?.default;
+	if (Component === undefined) throw new Error(`${path}: no page is routed`);
+	return drawn(path, Component);
+}
+
+const titleOn = (html: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1];
+
+const linksIn = (html: string) =>
+	[...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map(
+		([, to = "", text]) => ({ to, text }),
+	);
+
+function besideOf(html: string, which: "Previous" | "Next") {
+	const foot = html.slice(
+		html.lastIndexOf('aria-label="Previous and next page"'),
+	);
+	const [link] = linksIn(foot.split(`>${which}</span>`)[1] ?? "");
+	return link;
+}
+
+/** The rail as drawn at each section, opened: its own line, then the pages it holds. */
+const inTheRail = SECTIONS.filter(({ to }) => !to.includes("#")).flatMap(
+	({ to, holds = [] }) =>
+		[to, ...holds].map((path) => {
+			const line = linksIn(drawn(path, DocumentationRail)).find(
+				(each) => each.to === path,
+			);
+			return { to: path, text: line?.text };
+		}),
+);
+
+test("each documentation page's previous and next are its neighbours in the rail, each said by the title of the page it opens", () => {
+	expect(inTheRail.map(({ to }) => to)).toContain(urls.docevents());
+	for (const [i, { to }] of inTheRail.entries()) {
+		const html = page(to);
+		expect(besideOf(html, "Previous"), to).toEqual(inTheRail[i - 1]);
+		expect(besideOf(html, "Next"), to).toEqual(inTheRail[i + 1]);
+		expect(titleOn(html), to).toBe(inTheRail[i]?.text);
+	}
+});
+
+test("the page after Vocabulary is Features supported", () => {
+	expect(besideOf(page(urls.docvocab()), "Next")).toEqual({
+		to: urls.docs(),
+		text: "Features supported",
+	});
+});

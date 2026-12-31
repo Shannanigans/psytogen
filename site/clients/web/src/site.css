@@ -1,13 +1,80 @@
 :root {
-	color-scheme: dark light;
 	/* Without it the masthead moves between a short page and one that scrolls. */
 	scrollbar-gutter: stable;
 	--mono:
 		ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "JetBrains Mono",
 		Menlo, Consolas, "Liberation Mono", monospace;
-	--sans:
-		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-		sans-serif;
+	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+	--notice: 28px;
+	--nav: 57px;
+	--bar: 31px;
+}
+
+.ground {
+	position: fixed;
+	inset: 0;
+	height: 100lvh;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	background: var(--centre);
+	mask-image: radial-gradient(
+		ellipse 75% 80% at center,
+		var(--bright) 20%,
+		transparent
+	);
+}
+
+.ground svg {
+	position: absolute;
+	inset: -128px;
+	width: calc(100% + 256px);
+	height: calc(100% + 256px);
+	will-change: transform;
+	animation: grain 1s step-end infinite;
+}
+
+@keyframes grain {
+	0% {
+		transform: translate(0, 0);
+	}
+	10% {
+		transform: translate(-71px, 43px);
+	}
+	20% {
+		transform: translate(37px, -97px);
+	}
+	30% {
+		transform: translate(113px, 61px);
+	}
+	40% {
+		transform: translate(-29px, 107px);
+	}
+	50% {
+		transform: translate(-109px, -53px);
+	}
+	60% {
+		transform: translate(67px, 19px);
+	}
+	70% {
+		transform: translate(-47px, -119px);
+	}
+	80% {
+		transform: translate(97px, -31px);
+	}
+	90% {
+		transform: translate(-89px, 83px);
+	}
+}
+
+.ground rect {
+	fill: var(--bright);
+	opacity: var(--grain);
+}
+
+h1,
+h2 {
+	text-shadow: var(--bloom);
 }
 
 *,
@@ -18,17 +85,33 @@
 
 body {
 	margin: 0;
-	background: var(--ground);
-	color: var(--ink);
-	font-family: var(--sans);
-	font-size: 16px;
-	line-height: 1.6;
+	background: var(--brink);
+	color: var(--text);
+	font-family: var(--mono);
+	font-size: 14px;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 2px solid var(--blue);
+	outline-offset: 2px;
 }
 
 a {
 	color: var(--bright);
 	text-decoration: underline;
-	text-decoration-color: var(--seam-strong);
+	text-decoration-color: var(--seam2);
 	text-underline-offset: 4px;
 }
 
@@ -41,23 +124,23 @@ code {
 	font-size: 0.875em;
 	color: var(--code-text);
 	background: var(--code-ground);
-	border: 1px solid var(--seam-strong);
+	border: 1px solid var(--seam2);
 	padding: 0.05em 0.3em;
 }
 
 p {
 	margin: 0;
-	max-width: 38em;
+	max-width: 84ch;
 }
 
 h1 {
 	margin: 0;
-	font-size: 32px;
+	font-size: 28px;
 	line-height: 1.2;
-	font-weight: 600;
-	letter-spacing: -0.01em;
+	font-weight: 700;
+	letter-spacing: -0.02em;
 	color: var(--bright);
-	max-width: 20em;
+	max-width: 30em;
 }
 
 h2 {
@@ -90,7 +173,7 @@ dd {
 	font: 10.5px / 1.4 var(--mono);
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .label.bright,
@@ -99,11 +182,11 @@ dd {
 }
 
 .holds {
-	color: var(--blue);
+	color: var(--blue-t);
 }
 
 .not-run {
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .state {
@@ -111,14 +194,12 @@ dd {
 }
 
 .state.future {
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 a:focus-visible,
 .waitlist input:focus-visible,
-.diagram-box:focus-visible,
-.theme button:focus-visible,
-.sections [aria-current="page"] {
+.diagram-box:focus-visible {
 	outline: none;
 	background-image:
 		linear-gradient(to right, var(--bright), var(--bright)),
@@ -154,8 +235,7 @@ a:focus-visible,
 @media (forced-colors: active) {
 	a:focus-visible,
 	.waitlist input:focus-visible,
-	.diagram-box:focus-visible,
-	.theme button:focus-visible {
+	.diagram-box:focus-visible {
 		outline: 2px solid;
 	}
 }
@@ -164,7 +244,7 @@ a:focus-visible,
 	border: 0;
 	border-radius: 0;
 	background: var(--bright);
-	color: var(--on-bright);
+	color: var(--inv-t);
 	font: 600 12px var(--mono);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -181,50 +261,13 @@ a:focus-visible,
 
 /* An outline around the control would be cut away with its corners. */
 .primary:focus-visible {
-	outline: 1px solid var(--on-bright);
+	outline: 1px solid var(--inv-t);
 	outline-offset: -5px;
 }
 
 .primary:disabled {
-	color: var(--low-vis);
+	color: var(--low);
 	cursor: default;
-}
-
-.edge {
-	display: block;
-	width: 100%;
-	height: 8px;
-	color: var(--seam-strong);
-}
-
-.masthead {
-	border-bottom: 1px solid var(--seam);
-}
-
-.masthead .wrap {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0 32px;
-	min-height: 56px;
-}
-
-.wordmark {
-	display: inline-flex;
-	align-items: center;
-	min-height: 44px;
-	font: 600 13px var(--mono);
-	letter-spacing: 0.28em;
-	text-transform: uppercase;
-	text-decoration: none;
-	color: var(--bright);
-}
-
-.sections ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0 4px;
 }
 
 .nav {
@@ -242,86 +285,6 @@ a:focus-visible,
 	color: var(--bright);
 }
 
-.masthead .foot {
-	padding-bottom: 12px;
-	gap: 0 32px;
-}
-
-.experimental {
-	max-width: none;
-}
-
-.theme {
-	display: flex;
-	gap: 0 4px;
-	min-width: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-.theme button {
-	min-height: 32px;
-	padding: 0 12px;
-	border: 0;
-	border-radius: 0;
-	background: none;
-	font: 10.5px / 1.4 var(--mono);
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--low-vis);
-	cursor: pointer;
-}
-
-.theme button:hover,
-:root:not([data-theme]) .theme [value="system"],
-:root[data-theme="night"] .theme [value="night"],
-:root[data-theme="daylight"] .theme [value="daylight"] {
-	color: var(--bright);
-}
-
-.colophon {
-	border-top: 1px solid var(--seam);
-}
-
-.colophon .wrap {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 8px 32px;
-	padding-top: 24px;
-	padding-bottom: 32px;
-}
-
-.hero-text {
-	flex: 999 1 520px;
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 24px;
-}
-
-.hero-text p {
-	max-width: 36em;
-}
-
-.terms {
-	margin-top: 8px;
-	max-width: 36em;
-}
-
-.terms > div {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	padding: 16px 0;
-	border-top: 1px solid var(--seam);
-}
-
-.terms > div:last-child {
-	border-bottom: 1px solid var(--seam);
-}
-
 .specimen {
 	margin: 6px 0;
 	display: flex;
@@ -333,17 +296,17 @@ a:focus-visible,
 .specimen pre {
 	margin: 0;
 	padding: 20px;
-	background: var(--skin);
-	border-top: 1px solid var(--seam-strong);
+	background: var(--pane);
+	border-top: 1px solid var(--seam2);
 	border-bottom: 1px solid var(--seam);
 	font: 12px / 1.9 var(--mono);
-	color: var(--ink);
+	color: var(--text);
 	overflow-x: auto;
 	font-variant-numeric: tabular-nums;
 }
 
 .specimen .quiet {
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .specimen .head {
@@ -356,13 +319,13 @@ a:focus-visible,
 }
 
 .specimen .fails {
-	color: var(--red);
+	color: var(--red-t);
 	font-weight: 700;
 }
 
 .specimen-note {
 	font: 12px / 1.5 var(--mono);
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .specimen pre {
@@ -381,7 +344,7 @@ a:focus-visible,
 .specimen pre.code {
 	background: var(--code-ground);
 	color: var(--code-text);
-	border: 1px solid var(--seam-strong);
+	border: 1px solid var(--seam2);
 	font-size: 13px;
 	line-height: 1.7;
 }
@@ -431,8 +394,8 @@ a:focus-visible,
 
 .diagram-box {
 	overflow-x: auto;
-	background: var(--skin);
-	border-top: 1px solid var(--seam-strong);
+	background: var(--pane);
+	border-top: 1px solid var(--seam2);
 	border-bottom: 1px solid var(--seam);
 }
 
@@ -446,17 +409,17 @@ a:focus-visible,
 
 .diagram .d-box {
 	fill: var(--ground);
-	stroke: var(--seam-strong);
+	stroke: var(--seam2);
 	stroke-width: 1;
 	shape-rendering: crispEdges;
 }
 
 .diagram .d-box.holds {
-	stroke: var(--blue);
+	stroke: var(--blue-t);
 }
 
 .diagram .d-box.fails {
-	stroke: var(--red);
+	stroke: var(--red-t);
 }
 
 .diagram .d-box.quiet {
@@ -479,15 +442,15 @@ a:focus-visible,
 }
 
 .diagram .d-line.holds {
-	stroke: var(--blue);
+	stroke: var(--blue-t);
 }
 
 .diagram .d-line.fails {
-	stroke: var(--red);
+	stroke: var(--red-t);
 }
 
 .diagram .d-line.quiet {
-	stroke: var(--seam-strong);
+	stroke: var(--seam2);
 }
 
 .diagram .d-head {
@@ -496,11 +459,11 @@ a:focus-visible,
 }
 
 .diagram .d-head.holds {
-	fill: var(--blue);
+	fill: var(--blue-t);
 }
 
 .diagram .d-head.fails {
-	fill: var(--red);
+	fill: var(--red-t);
 }
 
 .diagram .d-name {
@@ -508,30 +471,30 @@ a:focus-visible,
 }
 
 .diagram .d-text {
-	fill: var(--ink);
+	fill: var(--text);
 }
 
 .diagram .d-quiet {
-	fill: var(--low-vis);
+	fill: var(--low);
 }
 
 .diagram .d-holds {
-	fill: var(--blue);
+	fill: var(--blue-t);
 }
 
 .diagram .d-fails {
-	fill: var(--red);
+	fill: var(--red-t);
 	font-weight: 700;
 }
 
 .diagram .d-not-run {
-	fill: var(--low-vis);
+	fill: var(--low);
 }
 
 .sequence {
 	margin: 0;
 	padding: 0 0 0 1.75em;
-	max-width: 38em;
+	max-width: 84ch;
 	list-style: decimal;
 	display: flex;
 	flex-direction: column;
@@ -545,11 +508,11 @@ a:focus-visible,
 .sequence li::marker {
 	font-family: var(--mono);
 	font-size: 13px;
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .plain {
-	max-width: 38em;
+	max-width: 84ch;
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
@@ -568,13 +531,13 @@ a.word {
 
 .feature .also {
 	font: 12px var(--mono);
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .waitlist {
 	border-top: 1px solid var(--seam);
 	border-bottom: 1px solid var(--seam);
-	background: var(--skin);
+	background: var(--pane);
 }
 
 .waitlist .wrap {
@@ -624,7 +587,7 @@ a.word {
 	min-width: 0;
 	height: 44px;
 	padding: 0 12px;
-	border: 1px solid var(--seam-strong);
+	border: 1px solid var(--seam2);
 	border-radius: 0;
 	background-color: var(--raised);
 	color: var(--bright);
@@ -646,16 +609,7 @@ a.word {
 }
 
 .waitlist-answer .fails {
-	color: var(--red);
-}
-
-.section {
-	padding-top: 48px;
-	padding-bottom: 48px;
-}
-
-.waitlist + .section {
-	padding-top: 72px;
+	color: var(--red-t);
 }
 
 .section-head {
@@ -663,45 +617,6 @@ a.word {
 	flex-direction: column;
 	gap: 12px;
 	padding-bottom: 24px;
-}
-
-.advantages {
-	display: flex;
-	flex-wrap: wrap;
-	border-top: 1px solid var(--seam);
-	border-bottom: 1px solid var(--seam);
-}
-
-.advantages li {
-	flex: 1 1 260px;
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	padding: 24px 32px 24px 0;
-}
-
-.advantages p {
-	font-size: 15px;
-}
-
-.lists {
-	display: flex;
-	flex-direction: column;
-	gap: 40px;
-}
-
-.list-head {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 4px 24px;
-	padding-bottom: 12px;
-}
-
-.list-head a {
-	font: 12px var(--mono);
 }
 
 .features {
@@ -730,49 +645,6 @@ a.word {
 	scroll-margin-top: 48px;
 }
 
-.tools {
-	padding-bottom: 72px;
-}
-
-.tools h2 {
-	padding-bottom: 16px;
-}
-
-.part {
-	display: grid;
-	grid-template-columns: 56px minmax(0, 1fr) 150px;
-	gap: 8px 24px;
-	padding: 22px 0;
-	align-items: baseline;
-	border-top: 1px solid var(--seam);
-}
-
-.parts.future .part:first-child {
-	border-top: 0;
-}
-
-.part-body {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.part-title {
-	align-self: flex-start;
-	font-size: 20px;
-	font-weight: 600;
-	line-height: 1.3;
-}
-
-.part-says {
-	max-width: 40em;
-}
-
-.parts.future .part-title,
-.parts.future .part-says {
-	color: var(--dim);
-}
-
 .intro {
 	display: flex;
 	flex-direction: column;
@@ -789,16 +661,8 @@ a.word {
 	gap: 8px 24px;
 }
 
-.edge-above {
-	padding-top: 40px;
-}
-
-.edge-above + .intro {
-	padding-top: 32px;
-}
-
 .steps {
-	max-width: 38em;
+	max-width: 84ch;
 	border-bottom: 1px solid var(--seam);
 }
 
@@ -812,7 +676,7 @@ a.word {
 }
 
 .steps .future {
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .body {
@@ -871,7 +735,7 @@ a.word {
 	flex-wrap: wrap;
 	gap: 4px 20px;
 	font: 12px / 1.8 var(--mono);
-	color: var(--low-vis);
+	color: var(--low);
 }
 
 .ref code {
@@ -882,9 +746,13 @@ a.word {
 	padding: 0;
 }
 
-.hero-text ~ .specimen,
-.hero-text ~ .features {
-	margin-top: 32px;
+.beside > div {
+	display: grid;
+}
+
+.beside > .next {
+	margin-left: auto;
+	text-align: right;
 }
 
 @media (max-width: 720px) {
@@ -893,20 +761,8 @@ a.word {
 		padding-right: 16px;
 	}
 
-	.masthead .foot {
-		padding-top: 8px;
-	}
-
 	h1 {
 		font-size: 26px;
-	}
-
-	.part {
-		grid-template-columns: 40px minmax(0, 1fr);
-	}
-
-	.part .state {
-		grid-column: 2;
 	}
 
 	.feature,

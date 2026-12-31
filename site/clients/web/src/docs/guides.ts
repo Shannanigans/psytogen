@@ -3,7 +3,7 @@ import { urls } from "@site/backend/paths/web";
 export const GUIDES = [
 	{
 		path: urls.gives(),
-		title: "What consolidation gives",
+		title: "Consolidation benefits",
 		says: "Six things that follow when every layer of a project knows the others, each with output to look at.",
 	},
 	{
