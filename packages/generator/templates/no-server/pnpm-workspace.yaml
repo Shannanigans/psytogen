@@ -1,0 +1,10 @@
+packages:
+  - backend
+overrides:
+  '@psytogen/cli': {{cli}}
+  '@psytogen/flow': {{cli}}
+  '@psytogen/generator': {{cli}}
+  '@psytogen/mapper': {{cli}}
+  '@psytogen/model': {{cli}}
+  '@psytogen/observatory': {{cli}}
+  '@psytogen/runtime': {{cli}}

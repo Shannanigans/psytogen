@@ -1,0 +1,42 @@
+// The sql-writes fixture's schema: the
+// five derived tables its read models keep, each a model, written through the
+// SQL template tags alone.
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Shelf {
+  id  String @id
+  seq Int
+
+  @@map("shelf")
+}
+
+model Tally {
+  id  String @id
+  seq Int
+
+  @@map("tally")
+}
+
+model Badge {
+  id  String @id
+  seq Int
+
+  @@map("badge")
+}
+
+model Feed {
+  id  String @id
+  seq Int
+
+  @@map("feed")
+}
+
+model Summary {
+  id  String @id
+  seq Int
+
+  @@map("summary")
+}

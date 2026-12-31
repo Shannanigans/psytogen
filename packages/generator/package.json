@@ -1,0 +1,33 @@
+{
+	"name": "@psytogen/generator",
+	"description": "The templates and generators behind psytogen new and psytogen add.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git",
+		"directory": "packages/generator"
+	},
+	"private": true,
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"templates"
+	],
+	"dependencies": {
+		"@psytogen/flow": "workspace:*",
+		"@psytogen/mapper": "workspace:*",
+		"oxc-parser": "0.154.0"
+	},
+	"devDependencies": {
+		"@types/node": "24.19.2"
+	}
+}

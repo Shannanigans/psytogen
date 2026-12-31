@@ -1,0 +1,18 @@
+model ErasureRequest {
+  id         String  @id
+  person     String? @unique
+  state      String
+  asked_at   String
+  runs_at    String
+  walked     Boolean @default(false)
+  still_left Json    @default("[]")
+
+  @@index([state, id])
+  @@map("erasure_request")
+}
+
+model ErasureRemainder {
+  person String @id
+
+  @@map("erasure_remainder")
+}

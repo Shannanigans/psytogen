@@ -1,0 +1,16 @@
+$ pnpm psytogen check
+reader: fastify-trpc
+deviations: 0
+unresolved: 0
+unread text: 0
+undeclared in unmanaged code: 0
+access unread: 0
+imports into unmanaged code: 0
+excused writes: 0
+writes from unmanaged code: 0
+callers written in code: 0
+files taking the database client: 0
+read models unwritten: 0
+fact versions unrecorded: 0
+coverage: 252/252 = 1.0000
+coverage, opted-out files not counted: 252/252 = 1.0000

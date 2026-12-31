@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One customer: many orders, at most one profile.
+model Customer {
+  id      String   @id
+  name    String
+  orders  Order[]
+  profile Profile?
+}
+
+model Profile {
+  id         String   @id
+  customerId String   @unique
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+// Orders and products: many to many, with no join model.
+model Order {
+  id           String                   @id
+  customerId   String
+  customer     Customer                 @relation(fields: [customerId], references: [id])
+  products     Product[]
+  searchVector Unsupported("tsvector")?
+
+  @@index([customerId])
+}
+
+model Product {
+  id       String  @id
+  /// relation: Customer
+  listedBy String
+  orders   Order[]
+}

@@ -1,0 +1,27 @@
+// The table-reads fixture's schema: the chunks a retrieval searches, their
+// passages and the facts, each a model by its database name (`@@map`).
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Chunk {
+  id  String @id
+  seq Int
+
+  @@map("chunks")
+}
+
+model ChunkPassage {
+  id  String @id
+  seq Int
+
+  @@map("chunk_passage")
+}
+
+model Fact {
+  id  String @id
+  seq Int
+
+  @@map("facts")
+}

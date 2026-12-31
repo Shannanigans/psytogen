@@ -1,0 +1,75 @@
+{
+	"version": 3,
+	"service": { "name": "clean", "path": "" },
+	"layers": [
+		{ "kind": "layer", "name": "modules", "mayImport": ["providers"] },
+		{ "kind": "layer", "name": "providers", "mayImport": [] },
+		{ "kind": "layer", "name": "client", "mayImport": ["modules"] }
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "client",
+			"form": "spa",
+			"pages": []
+		}
+	],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "modules/orders",
+			"layer": "modules",
+			"imports": ["Db", "Pricing"],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"module": "Orders",
+					"binding": "trpc",
+					"shape": "",
+					"writes": []
+				}
+			]
+		},
+		{
+			"kind": "module",
+			"name": "Pricing",
+			"path": "modules/pricing",
+			"layer": "modules",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "pricing.quote",
+					"module": "Pricing",
+					"binding": "http",
+					"shape": "",
+					"writes": []
+				}
+			]
+		},
+		{
+			"kind": "module",
+			"name": "Db",
+			"path": "providers/db",
+			"layer": "providers",
+			"purpose": "a provider, for the test",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": []
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

@@ -1,0 +1,16 @@
+reader: none · imports and layers checked, no other code read
+deviations: 2
+  forbidden-import modules/orders/order.ts: imports ../../routes/http/handler.ts, from layer modules into layer routes
+  unmanaged-file stray.ts: no declaration covers it
+unresolved: 0
+unread text: 0
+undeclared in unmanaged code: 0
+access unread: 0
+imports into unmanaged code: 0
+excused writes: 0
+writes from unmanaged code: 0
+callers written in code: 0
+files taking the database client: 0
+read models unwritten: 0
+coverage: 5/7 = 0.7143
+coverage, opted-out files not counted: 5/7 = 0.7143

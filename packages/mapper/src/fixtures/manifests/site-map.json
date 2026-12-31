@@ -1,0 +1,92 @@
+{
+	"version": 3,
+	"service": { "name": "shop", "path": "backend" },
+	"layers": [
+		{ "kind": "layer", "name": "modules", "mayImport": [] },
+		{ "kind": "layer", "name": "client", "mayImport": ["modules"] }
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "client",
+			"form": "spa",
+			"base": "/",
+			"pages": [
+				{
+					"kind": "page",
+					"name": "/",
+					"client": "web",
+					"path": "/",
+					"reads": [],
+					"tools": []
+				},
+				{
+					"kind": "page",
+					"name": "/orders",
+					"client": "web",
+					"path": "/orders",
+					"reads": [],
+					"tools": []
+				},
+				{
+					"kind": "page",
+					"name": "/orders/:id",
+					"client": "web",
+					"path": "/orders/:id",
+					"reads": ["Order", "Customer"],
+					"tools": ["orders.cancel", "orders.refund"]
+				},
+				{
+					"kind": "page",
+					"name": "/account",
+					"client": "web",
+					"path": "/account",
+					"reads": ["Customer"],
+					"tools": ["account.update"]
+				}
+			]
+		},
+		{
+			"kind": "client",
+			"name": "kiosk",
+			"path": "kiosk",
+			"layer": "client",
+			"form": "spa",
+			"pages": []
+		}
+	],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "backend/src/modules/orders",
+			"layer": "modules",
+			"imports": [],
+			"pages": ["/orders/:id"],
+			"tables": [],
+			"entities": [
+				{
+					"kind": "entity",
+					"name": "Order",
+					"module": "Orders",
+					"history": true,
+					"facts": [],
+					"tables": []
+				},
+				{
+					"kind": "entity",
+					"name": "Customer",
+					"module": "Orders",
+					"history": false,
+					"facts": [],
+					"tables": []
+				}
+			],
+			"surfaces": []
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

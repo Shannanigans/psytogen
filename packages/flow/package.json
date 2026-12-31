@@ -1,0 +1,52 @@
+{
+	"name": "@psytogen/flow",
+	"description": "Psytogen's flow engine: durable flows of steps and waits, each run's journal and read models in Postgres.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git",
+		"directory": "packages/flow"
+	},
+	"private": true,
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./personal": {
+			"types": "./dist/personal.d.ts",
+			"default": "./dist/personal.js"
+		},
+		"./schema": {
+			"types": "./dist/schema.d.ts",
+			"default": "./dist/schema.js"
+		},
+		"./states": {
+			"types": "./dist/states.d.ts",
+			"default": "./dist/states.js"
+		},
+		"./separators": {
+			"types": "./dist/separators.d.ts",
+			"default": "./dist/separators.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"devDependencies": {
+		"@psytogen/mapper": "workspace:*",
+		"@types/node": "24.19.2",
+		"@types/pg": "8.23.1",
+		"pg": "8.23.1"
+	},
+	"dependencies": {
+		"@effect/platform-node": "4.0.5",
+		"@effect/platform-node-shared": "4.0.5",
+		"@effect/sql-pg": "4.0.5",
+		"effect": "4.0.5"
+	}
+}

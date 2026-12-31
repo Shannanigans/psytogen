@@ -1,0 +1,95 @@
+:root {
+	--theme-name: "B · dark";
+	--theme-about: "glass: a tinted field, translucent panes, lines that carry light";
+	--scheme: dark;
+
+	--ground: #02060c;
+	--field: radial-gradient(
+		120% 90% at 50% 35%,
+		#0a1a2b 0%,
+		#061120 38%,
+		#03080f 72%,
+		#02050a 100%
+	);
+
+	--pane: linear-gradient(
+		180deg,
+		rgba(14, 34, 52, 0.62),
+		rgba(5, 14, 24, 0.76)
+	);
+	--pane-edge: rgba(120, 205, 245, 0.24);
+	--raised: rgba(30, 70, 100, 0.42);
+	--seam: rgba(110, 190, 235, 0.16);
+	--seam-strong: rgba(120, 205, 245, 0.36);
+	--overlay: rgba(6, 16, 28, 0.82);
+	--scrim: rgba(0, 0, 0, 0.42);
+
+	--text-bright: #f5fbff;
+	--text: #d6e7f1;
+	--text-dim: #a7c0cf;
+	--text-low: #8fadc1;
+	--text-on-accent: #02060c;
+
+	--accent: #8fe3ff;
+	--red: #ff5a52;
+	--red-text: #ff6f68;
+	--blue: #5fd0ff;
+	--amber: #ffc46b;
+	--select-wash: rgba(95, 208, 255, 0.1);
+	--red-wash: rgba(255, 90, 82, 0.13);
+	--blue-wash: rgba(95, 208, 255, 0.1);
+	--flash: rgba(143, 227, 255, 0.28);
+
+	--band-a: rgba(95, 208, 255, 0.022);
+	--band-b: rgba(95, 208, 255, 0.05);
+	--card: rgba(40, 120, 170, 0.14);
+	--card-edge: rgba(130, 215, 255, 0.42);
+	--surface-edge: color-mix(in srgb, var(--card-edge) 60%, var(--text-dim));
+	--flow-card: color-mix(in srgb, var(--card) 80%, var(--text-bright));
+	--enclosure: rgba(95, 208, 255, 0.03);
+	--enclosure-edge: rgba(120, 205, 245, 0.3);
+	--client-edge: rgba(190, 236, 255, 0.85);
+	--system-edge: #ffc46b;
+	--client-bar: color-mix(in srgb, var(--client-edge) 16%, transparent);
+	--system-wash: color-mix(in srgb, var(--system-edge) 6%, transparent);
+	--fence: #9fe9ff;
+	--line: rgba(110, 200, 245, 0.42);
+	--line-selected: #c9f3ff;
+	--line-write: color-mix(in srgb, var(--line) 70%, var(--text-dim));
+	--line-under: 0.4;
+	--line-under-selected: 0.6;
+	--line-over-text: 0.2;
+	--line-over-text-selected: 0.3;
+	--hatch: rgba(120, 205, 245, 0.22);
+
+	--blur: 16px;
+	--pane-shadow:
+		inset 0 1px 0 rgba(143, 227, 255, 0.07), 0 18px 50px rgba(0, 0, 0, 0.45);
+	--glow: drop-shadow(0 0 3px rgba(95, 208, 255, 0.6));
+	--brackets-rest: rgba(143, 227, 255, 0.55);
+	--brackets-focus: #c9f3ff;
+
+	--unit: 1px;
+	--radius: 0px;
+	--card-radius: 1px;
+	--chamfer: 4.62px;
+
+	--font-mono:
+		ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "JetBrains Mono",
+		Menlo, Consolas, "Liberation Mono", monospace;
+	--font-sans:
+		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+		sans-serif;
+	--font-body: var(--font-mono);
+	--font-title: var(--font-sans);
+	--title-weight: 300;
+	--title-tracking: 0.2em;
+	--title-case: uppercase;
+
+	--t-fast: 140ms;
+	--t-move: 300ms;
+	--t-panel: 240ms;
+	--t-beat: 700ms;
+	--t-glide: 800ms;
+	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}

@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The facts: one row per fact, never changed.
+model Fact {
+  id   String @id
+  book String
+}
+
+// Derived, kept in the fact's transaction.
+model Shelf {
+  id String @id
+}
+
+// Derived, kept in the fact's transaction (and, planted, once outside it).
+model Tally {
+  id    String @id
+  count Int
+}
+
+// Derived from the shelves, kept after.
+model Summary {
+  id String @id
+}
+
+// Stateful: a counter updated in place, the truth itself.
+model Visit {
+  id    String @id
+  count Int
+}

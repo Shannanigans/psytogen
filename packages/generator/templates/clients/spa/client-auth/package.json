@@ -1,0 +1,27 @@
+{
+	"name": "@{{name}}/{{client}}",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"typecheck": "tsc -b",
+		"test:unit": "vitest run --config ../../vitest.config.ts"
+	},
+	"dependencies": {
+		"@{{name}}/backend": "workspace:*",
+		"@psytogen/mapper": "{{mapper}}",
+		"@psytogen/runtime": "{{runtime}}",
+		"@trpc/client": "11.19.0",
+		"better-auth": "1.7.16",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-router": "8.5.3"
+	},
+	"devDependencies": {
+		"@types/react": "19.3.0",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.1.2",
+		"vite": "8.3.7"
+	}
+}

@@ -1,0 +1,116 @@
+{
+	"manifest": {
+		"readModels": [
+			{
+				"kind": "readmodel",
+				"name": "Shelves",
+				"module": "Books",
+				"from": ["Book"],
+				"kept": ["inline"],
+				"tables": ["Shelf"],
+				"rebuild": "backend/src/modules/Books/rebuild.ts"
+			},
+			{
+				"kind": "readmodel",
+				"name": "Tallies",
+				"module": "Books",
+				"from": ["Book"],
+				"kept": ["inline"],
+				"tables": ["Tally"],
+				"rebuild": "backend/src/modules/Books/missing.ts"
+			},
+			{
+				"kind": "readmodel",
+				"name": "Summaries",
+				"module": "Books",
+				"from": ["Shelves"],
+				"kept": ["after"],
+				"tables": ["Summary"],
+				"after": "Shelves",
+				"also": "a nightly refresh from the catalogue file"
+			},
+			{
+				"kind": "readmodel",
+				"name": "Search",
+				"module": "Books",
+				"from": ["Book"],
+				"kept": ["on-read"],
+				"tables": []
+			}
+		],
+		"visit": {
+			"kind": "table",
+			"name": "Visit",
+			"store": "db",
+			"derived": false,
+			"stateful": true,
+			"relations": [],
+			"columns": [
+				{ "name": "id", "type": "String" },
+				{ "name": "count", "type": "Int" }
+			]
+		},
+		"surfaceReads": {
+			"books.add": [],
+			"books.list": ["Shelves"],
+			"books.stats": ["Summaries"]
+		},
+		"pageReads": { "/shelves": ["Shelves"] }
+	},
+	"reading": {
+		"writes": [
+			{
+				"table": "Shelf",
+				"op": "upsert",
+				"file": "backend/src/modules/Books/readModels/Shelves.ts",
+				"inline": true
+			},
+			{
+				"table": "Summary",
+				"op": "upsert",
+				"file": "backend/src/modules/Books/readModels/Summaries.ts"
+			},
+			{
+				"table": "Tally",
+				"op": "update",
+				"file": "backend/src/modules/Books/readModels/Tallies.ts"
+			},
+			{
+				"table": "Tally",
+				"op": "upsert",
+				"file": "backend/src/modules/Books/readModels/Tallies.ts",
+				"inline": true
+			},
+			{
+				"table": "Shelf",
+				"op": "delete",
+				"file": "backend/src/modules/Books/rebuild.ts"
+			},
+			{
+				"table": "Visit",
+				"op": "update",
+				"file": "backend/src/modules/Books/tables/visit.ts",
+				"staged": true
+			},
+			{
+				"table": "Fact",
+				"op": "create",
+				"file": "backend/src/providers/facts.ts"
+			}
+		],
+		"reads": [
+			{
+				"surface": "books.list",
+				"binding": "trpc",
+				"table": "Shelf",
+				"file": "backend/src/modules/Books/readModels/Shelves.ts"
+			},
+			{
+				"surface": "books.stats",
+				"binding": "trpc",
+				"table": "Summary",
+				"file": "backend/src/modules/Books/readModels/Summaries.ts"
+			}
+		]
+	}
+}

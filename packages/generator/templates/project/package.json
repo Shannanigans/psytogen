@@ -1,0 +1,25 @@
+{
+	"name": "{{name}}",
+	"private": true,
+	"type": "module",
+	"packageManager": "{{packageManager}}",
+	"scripts": {
+		"dev": "pnpm -r --parallel --if-present dev",
+		"build": "pnpm -r --if-present build",
+		"start": "pnpm --filter @{{name}}/backend start",
+		"typecheck": "tsc -b",
+		"test:unit": "vitest run",
+		"test:integrated": "vitest run --config vitest.integrated.config.ts",
+		"evals": "vitest run --config vitest.evals.config.ts",
+		"lint": "biome check . --error-on-warnings",
+		"check": "pnpm typecheck && pnpm test:unit && pnpm lint && pnpm psytogen check",
+		"psytogen": "psytogen"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.15",
+		"@psytogen/cli": "{{cli}}",
+		"@types/node": "24.19.2",
+		"typescript": "7.0.2",
+		"vitest": "5.0.5"
+	}
+}

@@ -1,0 +1,134 @@
+{
+	"id": "flow:refund-1",
+	"facts": [
+		{
+			"entityId": "flow:refund-1",
+			"seq": 1,
+			"kind": "flow_started",
+			"payload": {
+				"type": "flow_started",
+				"flow": "refund",
+				"input": {
+					"orderId": "o1"
+				},
+				"version": "1"
+			},
+			"recordedAt": "2026-12-07T16:04:53.625Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 2,
+			"kind": "step_started",
+			"payload": {
+				"type": "step_started",
+				"step": "triage",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-07T16:04:53.626Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 3,
+			"kind": "step_completed",
+			"payload": {
+				"type": "step_completed",
+				"step": "triage",
+				"result": {
+					"type": "tool_chosen",
+					"name": "lookup",
+					"input": {
+						"orderId": "o1"
+					},
+					"id": "triage/lookup"
+				},
+				"worker": "eval",
+				"entities": [],
+				"cost": {
+					"model": "gemini-3-flash-preview",
+					"reason": "the one model given",
+					"answered": "gemini-3-flash-preview",
+					"input": 1000,
+					"output": 200,
+					"credits": 0.0011
+				}
+			},
+			"recordedAt": "2026-12-07T16:04:53.627Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 4,
+			"kind": "step_started",
+			"payload": {
+				"type": "step_started",
+				"step": "triage/lookup",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-07T16:04:53.628Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 5,
+			"kind": "step_completed",
+			"payload": {
+				"type": "step_completed",
+				"step": "triage/lookup",
+				"result": {
+					"type": "tool_called",
+					"name": "lookup",
+					"input": {
+						"orderId": "o1"
+					},
+					"output": {
+						"order": "o1",
+						"status": "shipped"
+					},
+					"id": "triage/lookup"
+				},
+				"worker": "eval",
+				"entities": []
+			},
+			"recordedAt": "2026-12-07T16:04:53.629Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 6,
+			"kind": "wait_started",
+			"payload": {
+				"type": "wait_started",
+				"name": "approval",
+				"kind": "signal",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-07T16:04:53.630Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 7,
+			"kind": "wait_ended",
+			"payload": {
+				"type": "wait_ended",
+				"name": "approval",
+				"signal": 1,
+				"payload": {
+					"approve": true
+				},
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-07T16:04:53.632Z"
+		},
+		{
+			"entityId": "flow:refund-1",
+			"seq": 8,
+			"kind": "flow_completed",
+			"payload": {
+				"type": "flow_completed",
+				"result": {
+					"answer": "tool_called",
+					"approved": true
+				},
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-07T16:04:53.633Z"
+		}
+	]
+}

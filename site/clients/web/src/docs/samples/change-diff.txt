@@ -1,0 +1,11 @@
+$ pnpm psytogen diff main agents-may-refund --format text
+~ modules.Order.flows["Order.triage"].approval["Order.refund"]: true -> false
+~ modules.Order.flows["Order.triage"].approvers["Order.refund"]: "role:admin" -> "the person it acts for"
+~ modules.Order.flows["Order.triage"].approvers["Order.tell"]: "role:admin" -> "the person it acts for"
+~ modules.Order.services.refund.admits: "role:admin" -> "signed-in"
++ modules.Order.services.refund.steps.5: write insertRefunds([{ id, text: "refunded by the agent", by: null }])
++ modules.Order.services.refund.writes.refunds
+~ modules.Order.services.tell.admits: "role:admin" -> "signed-in"
++ modules.Order.surfaces["order.refund"].writes.refunds
+differences: 8 · added 3 · removed 0 · changed 5
+sightings: added 0 · removed 0 · deviations 0 → 0

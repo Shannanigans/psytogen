@@ -1,0 +1,66 @@
+{
+	"clients": [],
+	"layers": [
+		{
+			"kind": "layer",
+			"mayImport": [],
+			"name": "modules"
+		}
+	],
+	"modules": [
+		{
+			"entities": [],
+			"flows": [
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.fulfil"
+				},
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.pack"
+				},
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.alias"
+				}
+			],
+			"imports": [],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Order",
+			"pages": [],
+			"path": "backend/src/modules/Order",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Stock",
+			"pages": [],
+			"path": "backend/src/modules/Stock",
+			"surfaces": [],
+			"tables": []
+		}
+	],
+	"service": {
+		"name": "flows",
+		"path": "backend"
+	},
+	"stores": [],
+	"unmanaged": {
+		"files": [],
+		"modules": [
+			{
+				"name": "flows",
+				"path": "backend/src/providers/flows"
+			}
+		]
+	},
+	"version": 3
+}

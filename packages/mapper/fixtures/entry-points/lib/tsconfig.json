@@ -1,0 +1,7 @@
+{
+	// The package's own build: its entries point at dist, its source is src.
+	"compilerOptions": {
+		"rootDir": "src",
+		"outDir": "dist"
+	}
+}

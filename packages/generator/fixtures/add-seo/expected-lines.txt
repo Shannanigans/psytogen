@@ -1,0 +1,99 @@
+# The insertions addSeo makes, on a project with module Order, its flow ship and the ssr client,
+# with auth and without. Each section is "== <file> <anchor>", then the lines as they stand in the
+# file directly above that anchor, indentation included, in the order the insertions are made. A
+# section marked "(placed)" is an import: it is inserted at its sorted place among the imports
+# above the anchor; one marked "(sorted)" is a specifier the file already imports, so present.
+# First the rule the four services ask, with its words imported.
+== backend/src/modules/Order/rule.ts rule-imports (sorted)
+	anyone,
+== backend/src/modules/Order/rule.ts rule-imports (sorted)
+	rule,
+== backend/src/modules/Order/rule.ts rules
+
+export const mayCrawl = rule(anyone);
+
+export const CRAWL_REFUSED = {
+	reason: "you may not read this site's crawl files",
+	next: "ask whoever runs this project to let you",
+};
+# Then the module's routes, registered on the server: the module had none.
+== backend/src/wiring/server/app.ts route-imports (placed)
+import { registerRoutes as registerOrderRoutes } from "../../modules/Order/routes.ts";
+== backend/src/wiring/server/app.ts routes
+	registerOrderRoutes(app);
+# Then the four routes, each offering its service, and their imports.
+== backend/src/modules/Order/routes.ts imports (placed)
+import {
+	handle,
+	// psytogen:offer-imports
+} from "../../providers/offers/offers.ts";
+== backend/src/modules/Order/routes.ts imports (placed)
+import { sitemap as orderSitemap } from "./services/sitemap.ts";
+== backend/src/modules/Order/routes.ts imports (placed)
+import { sitemapFile as orderSitemapFile } from "./services/sitemapFile.ts";
+== backend/src/modules/Order/routes.ts imports (placed)
+import { robots as orderRobots } from "./services/robots.ts";
+== backend/src/modules/Order/routes.ts imports (placed)
+import { feed as orderFeed } from "./services/feed.ts";
+== backend/src/modules/Order/routes.ts imports (placed)
+import { RSS, TEXT, XML } from "./seo.ts";
+== backend/src/modules/Order/routes.ts routes
+	app.route({
+		method: "GET",
+		url: "/sitemap.xml",
+		handler: handle(orderSitemap, XML),
+	});
+== backend/src/modules/Order/routes.ts routes
+	app.route({
+		method: "GET",
+		url: "/sitemaps/:file",
+		handler: handle(orderSitemapFile, XML),
+	});
+== backend/src/modules/Order/routes.ts routes
+	app.route({
+		method: "GET",
+		url: "/robots.txt",
+		handler: handle(orderRobots, TEXT),
+	});
+== backend/src/modules/Order/routes.ts routes
+	app.route({
+		method: "GET",
+		url: "/rss.xml",
+		handler: handle(orderFeed, RSS),
+	});
+# The four declarations, each read from its route: no field the code states.
+== backend/src/modules/Order/surfaces.ts surfaces
+export const sitemapSurface = defineSurface({
+	name: "GET /sitemap.xml",
+	module: "Order",
+});
+== backend/src/modules/Order/surfaces.ts surfaces
+export const sitemapFileSurface = defineSurface({
+	name: "GET /sitemaps/:file",
+	module: "Order",
+});
+== backend/src/modules/Order/surfaces.ts surfaces
+export const robotsSurface = defineSurface({
+	name: "GET /robots.txt",
+	module: "Order",
+});
+== backend/src/modules/Order/surfaces.ts surfaces
+export const feedSurface = defineSurface({
+	name: "GET /rss.xml",
+	module: "Order",
+});
+# SITE_ORIGIN, an export, its name in the server's env import, and the start's read.
+== backend/src/providers/env/env.ts config
+export const SITE_ORIGIN = Config.String("SITE_ORIGIN").pipe(
+	inDevelopment(PORT.pipe(Config.map((port) => `http://127.0.0.1:${port}`))),
+);
+== backend/src/wiring/server/index.ts env-imports
+	SITE_ORIGIN,
+== backend/src/wiring/server/index.ts start
+	readConfig(SITE_ORIGIN);
+# Last, the SEO bullet at the briefing's Markdown anchor, <!-- psytogen:runtime -->, at column 0, once.
+== CLAUDE.md runtime
+- SEO: `/sitemap.xml`, `/sitemaps/<n>.xml`, `/robots.txt` and `/rss.xml` are routes of
+  `backend/src/modules/Order/routes.ts`, each offering a service, from the module's `entries`
+  (empty until filled in); `pnpm start` needs `SITE_ORIGIN`.
+  Detail: `pnpm psytogen project-seo --help`.

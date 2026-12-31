@@ -1,0 +1,33 @@
+model Agents {
+  id        String           @id
+  seq       Int
+  state     Json
+  persona   String
+  model     String
+  /// relation: User
+  by        String
+  retired   Boolean
+  tools     AgentTools[]
+  delegates AgentDelegates[]
+
+  @@map("agents")
+}
+
+model AgentTools {
+  agent_id String
+  tool     String
+  agent    Agents @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+
+  @@id([agent_id, tool])
+  @@map("agent_tools")
+}
+
+model AgentDelegates {
+  agent_id    String
+  /// relation: Agents
+  delegate_id String
+  agent       Agents @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+
+  @@id([agent_id, delegate_id])
+  @@map("agent_delegates")
+}

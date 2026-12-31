@@ -1,0 +1,33 @@
+{
+	"writes": [
+		{
+			"table": "badge",
+			"op": "delete",
+			"file": "backend/src/modules/Books/readModels/badge.ts",
+			"inline": true
+		},
+		{
+			"table": "feed",
+			"op": "create",
+			"file": "backend/src/modules/Books/readModels/feed.ts"
+		},
+		{
+			"table": "shelf",
+			"op": "upsert",
+			"file": "backend/src/modules/Books/readModels/shelf.ts",
+			"inline": true
+		},
+		{
+			"table": "summary",
+			"op": "upsert",
+			"file": "backend/src/modules/Books/readModels/summary.ts"
+		},
+		{
+			"table": "tally",
+			"op": "update",
+			"file": "backend/src/modules/Books/readModels/tally.ts",
+			"inline": true
+		}
+	],
+	"unresolved": []
+}

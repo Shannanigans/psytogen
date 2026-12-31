@@ -1,0 +1,75 @@
+{
+	"coverage": { "managed": 0, "total": 0 },
+	"options": {
+		"external": [],
+		"include": [],
+		"reader": "fastify-trpc",
+		"service": "backend"
+	},
+	"reading": {
+		"clients": ["client"],
+		"pages": [
+			{
+				"client": "client/src",
+				"kind": "page",
+				"name": "/orders",
+				"path": "/orders",
+				"reads": [],
+				"resolved": {
+					"expression": "urls.orders()",
+					"helper": "client/src/urls.ts"
+				},
+				"tools": []
+			},
+			{
+				"client": "client/src",
+				"kind": "page",
+				"name": "/orders/:id/chat",
+				"path": "/orders/:id/chat",
+				"reads": [],
+				"resolved": {
+					"expression": "urls.chat(':id')",
+					"helper": "client/src/urls.ts"
+				},
+				"tools": []
+			},
+			{
+				"client": "client/src",
+				"kind": "page",
+				"name": "/items/:id",
+				"path": "/items/:id",
+				"reads": [],
+				"resolved": {
+					"expression": "urls.item(':id')",
+					"helper": "client/src/urls.ts"
+				},
+				"tools": []
+			},
+			{
+				"client": "admin/src",
+				"kind": "page",
+				"name": "/settings",
+				"path": "/settings",
+				"reads": [],
+				"resolved": {
+					"expression": "urls.settings()",
+					"helper": "admin/src/urls.ts"
+				},
+				"tools": []
+			}
+		],
+		"tables": [],
+		"unresolved": [],
+		"writes": []
+	},
+	"report": {
+		"deviations": [],
+		"excused": [],
+		"unwritten": [],
+		"importsIntoUnmanaged": [],
+		"undeclaredInUnmanaged": [],
+		"unresolved": []
+	},
+	"sightings": [],
+	"version": 1
+}

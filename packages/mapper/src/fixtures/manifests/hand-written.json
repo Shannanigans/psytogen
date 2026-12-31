@@ -1,0 +1,104 @@
+{
+	"version": 3,
+	"service": { "name": "shop", "path": "" },
+	"layers": [
+		{ "kind": "layer", "name": "features", "mayImport": ["services"] },
+		{ "kind": "layer", "name": "services", "mayImport": [] }
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "features",
+			"form": "spa",
+			"pages": [
+				{
+					"kind": "page",
+					"name": "OrderList",
+					"client": "web",
+					"reads": ["Order"],
+					"tools": ["placeOrder"]
+				},
+				{
+					"kind": "page",
+					"name": "Home",
+					"client": "web",
+					"reads": [],
+					"tools": []
+				}
+			]
+		}
+	],
+	"stores": [
+		{
+			"kind": "store",
+			"name": "main",
+			"engine": "postgres",
+			"tables": [
+				{
+					"kind": "table",
+					"name": "order_fact",
+					"store": "main",
+					"derived": false,
+					"relations": [{ "to": "order_view", "cardinality": "1-n" }]
+				},
+				{
+					"kind": "table",
+					"name": "order_view",
+					"store": "main",
+					"derived": true,
+					"relations": []
+				}
+			]
+		}
+	],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "modules/orders",
+			"layer": "features",
+			"pages": ["OrderList"],
+			"tables": ["order_fact", "order_view"],
+			"entities": [
+				{
+					"kind": "entity",
+					"name": "Order",
+					"module": "Orders",
+					"history": true,
+					"tables": ["order_fact", "order_view"]
+				}
+			],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"module": "Orders"
+				},
+				{
+					"kind": "surface",
+					"name": "placeOrder",
+					"module": "Orders"
+				}
+			]
+		},
+		{
+			"kind": "module",
+			"name": "Pricing",
+			"path": "modules/pricing",
+			"layer": "services",
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "GET /prices",
+					"module": "Pricing"
+				}
+			]
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

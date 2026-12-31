@@ -1,0 +1,168 @@
+{
+	"eval": "fulfil",
+	"flow": "Order.fulfil",
+	"results": [
+		{
+			"case": "recorded",
+			"point": "after-start",
+			"change": "none",
+			"cutAt": 1,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		},
+		{
+			"case": "recorded",
+			"point": "after-start",
+			"change": "pause-2ms",
+			"cutAt": 1,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		},
+		{
+			"case": "recorded",
+			"point": "until-pause",
+			"change": "none",
+			"cutAt": 1,
+			"until": 4,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		},
+		{
+			"case": "recorded",
+			"point": "until-pause",
+			"change": "pause-2ms",
+			"cutAt": 1,
+			"until": 4,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		}
+	]
+}

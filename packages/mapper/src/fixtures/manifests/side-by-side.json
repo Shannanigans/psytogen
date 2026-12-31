@@ -1,0 +1,93 @@
+{
+	"version": 3,
+	"service": { "name": "shop", "path": "backend" },
+	"layers": [
+		{ "kind": "layer", "name": "modules", "mayImport": [] },
+		{ "kind": "layer", "name": "client", "mayImport": ["modules"] }
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "client",
+			"form": "spa",
+			"pages": [
+				{
+					"kind": "page",
+					"name": "OrderList",
+					"client": "web",
+					"path": "/orders",
+					"reads": ["Order"],
+					"tools": ["placeOrder"]
+				}
+			]
+		}
+	],
+	"stores": [
+		{
+			"kind": "store",
+			"name": "main",
+			"engine": "postgres",
+			"tables": [
+				{
+					"kind": "table",
+					"name": "order_fact",
+					"store": "main",
+					"derived": false,
+					"relations": [{ "to": "audit_log", "cardinality": "1-n" }]
+				},
+				{
+					"kind": "table",
+					"name": "audit_log",
+					"store": "main",
+					"derived": false,
+					"relations": []
+				}
+			]
+		}
+	],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "backend/src/modules/orders",
+			"layer": "modules",
+			"imports": [],
+			"pages": ["OrderList"],
+			"tables": ["order_fact"],
+			"entities": [
+				{
+					"kind": "entity",
+					"name": "Order",
+					"module": "Orders",
+					"history": true,
+					"facts": [{ "name": "OrderPlaced" }],
+					"tables": ["order_fact", "audit_log"]
+				}
+			],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "orders.place",
+					"module": "Orders",
+					"binding": "trpc",
+					"shape": "(items: string[]) => Order",
+					"writes": ["Order"]
+				},
+				{
+					"kind": "surface",
+					"name": "placeOrder",
+					"module": "Orders",
+					"binding": "mcp",
+					"shape": "(items: string[]) => Order",
+					"writes": ["Order"]
+				}
+			]
+		}
+	],
+	"unmanaged": {
+		"modules": [{ "name": "Legacy", "path": "backend/src/modules/legacy" }],
+		"files": ["scripts/deploy.ts"]
+	}
+}

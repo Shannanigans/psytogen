@@ -1,0 +1,163 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots: every fixture manifest, without a report > hand-written 1`] = `
+"Entities
+entity | module | history | surfaces | pages     | tables
+Order  | Orders | yes     | -        | OrderList | order_fact, order_view
+
+Modules
+module  | layer    | entities | surfaces                | pages     | tables                 | checks
+Orders  | features | Order    | orders.list, placeOrder | OrderList | order_fact, order_view | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+Pricing | services | -        | GET /prices             | -         | -                      | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+
+Stores
+store | engine   | tables
+main  | postgres | order_fact, order_view
+"
+`;
+
+exports[`snapshots: every fixture manifest, without a report > hand-written-drifted 1`] = `
+"Entities
+entity | module | history | surfaces | pages     | tables
+Order  | Orders | yes     | -        | OrderList | order_fact, order_view
+
+Modules
+module  | layer    | entities | surfaces    | pages     | tables                 | checks
+Orders  | features | Order    | orders.list | OrderList | order_fact, order_view | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+Pricing | services | -        | GET /prices | -         | -                      | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+
+Stores
+store | engine   | tables
+main  | postgres | order_fact, order_view
+"
+`;
+
+exports[`snapshots: every fixture manifest, without a report > minimal 1`] = `
+"Entities
+entity | module | history | surfaces | pages    | tables
+Book   | Books  | yes     | addBook  | BookList | book_fact, book_view
+
+Facts
+entity | fact        | version  | fields
+Book   | BookAdded   | not read | not read
+Book   | BookRenamed | not read | not read
+
+Modules
+module | layer   | entities | surfaces            | pages    | tables               | checks
+Books  | modules | Book     | books.list, addBook | BookList | book_fact, book_view | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+
+Stores
+store | engine   | tables
+main  | postgres | book_fact, book_view
+"
+`;
+
+exports[`snapshots: every fixture manifest, without a report > partial 1`] = `
+"Entities
+entity | module | history | surfaces | pages    | tables
+Book   | Books  | yes     | addBook  | BookList | book_fact, book_view
+
+Facts
+entity | fact        | version  | fields
+Book   | BookAdded   | not read | not read
+Book   | BookRenamed | not read | not read
+
+Modules
+module | layer   | entities | surfaces            | pages    | tables               | checks
+Books  | modules | Book     | books.list, addBook | BookList | book_fact, book_view | ✓ declared, · files-covered, · imports-legal, · surfaces-declared, · facts-not-mutated, · page-tools-resolved
+
+Stores
+store | engine   | tables
+main  | postgres | book_fact, book_view, audit_log
+
+Unmanaged
+kind   | name   | path
+file   | -      | src/scripts/seed.ts
+file   | -      | src/util/time.ts
+module | Legacy | src/modules/legacy
+"
+`;
+
+exports[`snapshots: with a report > checker fixture clean 1`] = `
+"Modules
+module  | layer     | entities | surfaces      | pages | tables | checks
+Db      | providers | -        | -             | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+Orders  | modules   | -        | orders.list   | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+Pricing | modules   | -        | pricing.quote | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+
+Platform
+part | layer     | purpose
+Db   | providers | a provider, for the test
+"
+`;
+
+exports[`snapshots: with a report > checker fixture forbidden-import 1`] = `
+"Modules
+module | layer     | entities | surfaces | pages | tables | checks
+Db     | providers | -        | -        | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+Http   | routes    | -        | -        | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+Orders | modules   | -        | -        | -     | -      | ✓ declared, ✓ files-covered, ✗ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+
+Platform
+part | layer     | purpose
+Db   | providers | a provider, for the test
+
+unresolved: providers/db/index.ts -> ./missing.js
+"
+`;
+
+exports[`snapshots: with a report > checker fixture surface-ambiguous 1`] = `
+"Modules
+module | layer   | entities | surfaces    | pages | tables | checks
+Orders | modules | -        | orders.list | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✗ surfaces-declared, ✓ facts-not-mutated
+"
+`;
+
+exports[`snapshots: with a report > checker fixture undeclared-surface 1`] = `
+"Modules
+module | layer   | entities | surfaces    | pages | tables | checks
+Orders | modules | -        | orders.list | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✗ surfaces-declared, ✓ facts-not-mutated
+
+Unmanaged
+kind    | name               | path
+module  | Legacy             | legacy
+surface | legacy.ping (http) | legacy/routes.ts
+"
+`;
+
+exports[`snapshots: with a report > checker fixture unmanaged-file 1`] = `
+"Modules
+module | layer   | entities | surfaces | pages | tables | checks
+Order  | modules | -        | -        | -     | -      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated
+
+Unmanaged
+kind           | name   | path
+file           | -      | scripts/seed.ts
+unmanaged-file | -      | modules/orders/stray.ts
+module         | Legacy | legacy
+"
+`;
+
+exports[`snapshots: with a report > hand-written, with its clean report 1`] = `
+"Entities
+entity | module | history | surfaces | pages     | tables
+Order  | Orders | yes     | -        | OrderList | order_fact, order_view
+
+Modules
+module  | layer    | entities | surfaces                | pages     | tables                 | checks
+Orders  | features | Order    | orders.list, placeOrder | OrderList | order_fact, order_view | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated, ✓ page-tools-resolved
+Pricing | services | -        | GET /prices             | -         | -                      | ✓ declared, ✓ files-covered, ✓ imports-legal, ✓ surfaces-declared, ✓ facts-not-mutated, ✓ page-tools-resolved
+
+Stores
+store | engine   | tables
+main  | postgres | order_fact, order_view
+
+unresolved: modules/orders/entities.ts -> ../../../../primitives.js
+unresolved: modules/orders/module.ts -> ../../../../primitives.js
+unresolved: modules/orders/pages.ts -> ../../../../primitives.js
+unresolved: modules/orders/surfaces.ts -> ../../../../primitives.js
+unresolved: modules/pricing/module.ts -> ../../../../primitives.js
+unresolved: modules/pricing/surfaces.ts -> ../../../../primitives.js
+unresolved: psytogen.ts -> ../../primitives.js
+"
+`;

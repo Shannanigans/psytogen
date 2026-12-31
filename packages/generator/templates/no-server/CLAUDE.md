@@ -1,0 +1,97 @@
+# Agent briefing
+
+⬜ **One paragraph on what this project is.** *Fill this in: what it is for, who it serves, what it
+must never do.*
+
+**There is no standing task.** Work from what the owner asks.
+
+---
+
+## Read in this order
+
+| # | Document | What it gives you |
+|---|---|---|
+| 1 | [docs/MODEL.md](docs/MODEL.md) | What this application is, in statements. Orientation only: no statement is a gate. |
+| 2 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is being built and in what order. The only to-do list. |
+| 3 | [docs/briefs/README.md](docs/briefs/README.md) | The board: every open brief and its state, written by `psytogen board`. |
+| 4 | [docs/ways-of-working/README.md](docs/ways-of-working/README.md) | What a brief and an arc are: the form of the work. |
+
+*The spec: [docs/specs/README.md](docs/specs/README.md), a shape to take or leave.*
+
+---
+
+## Runtime
+
+- **Node 24** (`.node-version`), **pnpm** (`packageManager`); tools are local devDependencies.
+  Psytogen's packages: `pnpm-workspace.yaml`; to upgrade, `pnpm psytogen project-upgrade --help`.
+- Install and first run: from the repository root, the steps `README.md` gives:
+  `pnpm install`, `pnpm check`.
+- No server: `psytogen new --no-server` wrote this project. Its one host is the command runner;
+  it has no database and no sign-in, and keeps no journal, so a service's staged write is
+  refused in one line. A `psytogen add` that needs a server or a journal refuses in one line.
+  Detail: `pnpm psytogen project --help`.
+- The reference: `pnpm psytogen --help` lists every command and topic; `pnpm psytogen <command>
+  --help` prints a command's usage, `--help --all` its whole reference, and `pnpm psytogen <topic>
+  --help` a topic's. Each part's `Detail:` line below names its topic: read it before working on
+  that part.
+- Modules: each is `backend/src/modules/<Module>/module.ts`. A module `psytogen new` or an
+  `psytogen add` wrote is the project's own from then on: a command never regenerates a file the
+  project changed.
+  Detail: `pnpm psytogen project --help`.
+- `pnpm typecheck` — `tsc -b` over the workspace.
+- `pnpm test:unit` — `vitest run` over `**/src/**/*.test.{ts,tsx}`; zero files collected is a
+  failure.
+- `pnpm lint` — `biome check . --error-on-warnings`: lint, formatting and import order.
+- `pnpm check` — typecheck, unit tests, lint and `pnpm psytogen check`, in that order, stopping at the first failure.
+- `pnpm psytogen check` — the declaration in `backend/psytogen.ts` compared with the code; a
+  deviation exits 1. Before changing a part: `pnpm psytogen map --around <name>`, its
+  neighbours, files and tests. `check`, `map`, `diff`, `view`, `versions`, `resume`, `migrate`,
+  `backfill` and `eval` run the project's code: never on an untrusted branch outside a sandbox.
+  Detail: `pnpm psytogen project --help`.
+<!-- psytogen:runtime -->
+
+---
+
+## Gates
+
+| Gate | Command | What a pass looks like |
+|---|---|---|
+| typecheck | `pnpm typecheck` | `tsc -b` alone, exit 0 |
+| test:unit | `pnpm test:unit` | `Test Files  N passed (N)` and `Tests  N passed (N)`, exit 0, every file named |
+| lint | `pnpm lint` | `Checked N files in <n>ms. No fixes applied.`, no errors or warnings, exit 0 |
+| map | `pnpm psytogen check` | `reader: fastify-trpc`, `deviations: 0`, `excused writes: 0`, `read models unwritten: 0`, `undeclared in unmanaged code: 0`, `imports into unmanaged code: 0`, `unread text: 0`, `unresolved: 0`, `access unread: 0`, `writes from unmanaged code: 0`, `callers written in code: N` and `files taking the database client: N` (no fault), `coverage: N/N`, `coverage, opted-out files not counted: (N−O)/N`, exit 0 |
+
+Standing rules about gates:
+
+- **Quote the counts, never "green".** A run that stops collecting files also prints green.
+  Report *files and tests*, and say what moved and why.
+- **A gate that could not run is reported as not run.** Never claim a pass you did not observe.
+- **Baselines are taken live**, before the change, from the real gate, not a document.
+- **The map's bar is coverage 1.0, nothing undeclared in or imported into unmanaged code.**
+  Every file Psytogen wrote is a module's, each layer a directory of `backend/src`: `modules`;
+  below them `providers` (the environment, a command's types); above them `wiring` (the command
+  runner), which no module may import. `unmanaged` lists code the project brings.
+
+---
+
+## Standing rules
+
+- **Commit only when asked or, as lead, closing a brief.** Per-file, never `git add -A`, gates passing.
+- **Widen only what is obviously correct, low effort and high value;** report the rest.
+- **Gates are named before the run.** A gate added after the result was known proves nothing.
+- **The owner's words are quoted and dated where they are acted on.**
+- **Report honestly.**
+- **Halt.** Work that cannot be done as asked stops and reports what blocked it.
+- **Almost no comments:** [THE-CODE.md](docs/ways-of-working/THE-CODE.md).
+- **The declaration holds what the code cannot say.** A module, a surface, a flow, a page or an
+  eval is declared in its `module.ts`, `surfaces.ts`, `flows.ts`, `pages.ts` or `evals.ts`: what a
+  page reads, its tools and the flows it streams. What the code states, the map reads and no
+  declaration states: a surface's binding, input shape, access (its builder's or route hook's),
+  the service it offers, its writes and reads (its service's, else its handler's), a page's path
+  (its url's), render and access (its guard's), a flow's waits, a module's imports (its files'),
+  an entity's facts (its `facts.ts`'s) and an eval's points, changes and `pass` rule (its file's).
+  `pnpm psytogen check` refuses a declaration that states one, and reports what the code holds and
+  the declaration does not, or a declaration whose code is gone. Fix the code or the declaration,
+  never hide the difference.
+- **Status lives in the file's name.** A brief's prefix is its status; `psytogen board` writes
+  the board, `docs/briefs/README.md`.

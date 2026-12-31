@@ -1,0 +1,171 @@
+// The project's tables, every one: Prisma's client is
+// generated from this file into `backend/generated/prisma` by `pnpm db:generate`
+// and by every install, and `pnpm db:migrate --name <name>` writes a migration
+// from a change to it into `prisma/migrations/`, committed with the change.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The facts table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`: every fact of every entity, append-only. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model Fact {
+  id         BigInt   @id @default(autoincrement())
+  entityId   String   @map("entity_id")
+  seq        Int
+  kind       String
+  payload    Json
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz
+  version    Int      @default(1)
+
+  @@unique([entityId, seq], map: "facts_entity_id_seq_key")
+  @@index([kind, entityId], map: "facts_kind_entity")
+  @@map("facts")
+}
+
+model Agents {
+  id        String           @id
+  seq       Int
+  state     Json
+  persona   String
+  model     String
+  /// relation: User
+  by        String
+  retired   Boolean
+  tools     AgentTools[]
+  delegates AgentDelegates[]
+
+  @@map("agents")
+}
+
+model AgentTools {
+  agent_id String
+  tool     String
+  agent    Agents @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+
+  @@id([agent_id, tool])
+  @@map("agent_tools")
+}
+
+model AgentDelegates {
+  agent_id    String
+  /// relation: Agents
+  delegate_id String
+  agent       Agents @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+
+  @@id([agent_id, delegate_id])
+  @@map("agent_delegates")
+}
+
+model Totals {
+  id    String @id
+  seq   Int
+  state Json
+
+  @@map("totals")
+}
+
+model Select {
+  id    String @id
+  seq   Int
+  state Json
+
+  @@map("select")
+}
+
+model DocumentIndex {
+  id     String          @id
+  seq    Int
+  state  Json
+  chunks DocumentChunk[]
+
+  @@map("document_index")
+}
+
+/// The corpus's chunk table: its DDL is the hand-written migration
+/// `<stamp>_document_chunk`, never Prisma's (`prisma.config.ts`'s
+/// `tables.external`); a column changed here is changed there by hand.
+model DocumentChunk {
+  document_id String
+  chunk       Int
+  text        String
+  tsv         Unsupported("tsvector")?
+  embedding   Unsupported("halfvec(768)")
+  document    DocumentIndex               @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@id([document_id, chunk])
+  @@map("document_chunk")
+}
+
+// psytogen:models
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          String?
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}

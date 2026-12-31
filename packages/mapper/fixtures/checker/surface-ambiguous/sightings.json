@@ -1,0 +1,15 @@
+[
+	{
+		"kind": "surface",
+		"name": "orders.list",
+		"binding": "trpc",
+		"file": "modules/orders/router.ts",
+		"access": "anyone"
+	},
+	{
+		"kind": "surface",
+		"name": "orders.list",
+		"binding": "mcp",
+		"file": "modules/orders/tools.ts"
+	}
+]

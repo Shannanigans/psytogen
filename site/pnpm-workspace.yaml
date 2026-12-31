@@ -1,0 +1,16 @@
+packages:
+  - backend
+  - clients/*
+allowBuilds:
+  '@prisma/engines': false
+  prisma: false
+overrides:
+  '@psytogen/cli': file:vendor/psytogen/psytogen-cli.tgz
+  '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz
+  '@psytogen/generator': file:vendor/psytogen/psytogen-generator.tgz
+  '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
+  '@psytogen/model': file:vendor/psytogen/psytogen-model.tgz
+  '@psytogen/observatory': file:vendor/psytogen/psytogen-observatory.tgz
+  '@psytogen/runtime': file:vendor/psytogen/psytogen-runtime.tgz
+  '@prisma/config>effect': 3.22.6
+  mysql2: 3.25.0

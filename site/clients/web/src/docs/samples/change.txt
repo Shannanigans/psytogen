@@ -1,0 +1,10 @@
+$ git diff main
+diff --git a/backend/src/modules/Order/flows/triage.tools.ts b/backend/src/modules/Order/flows/triage.tools.ts
+-	agentTool(orderRefund, roleOf, { approval: true }),
++	agentTool(orderRefund, roleOf, { approval: false }),
+diff --git a/backend/src/modules/Order/rule.ts b/backend/src/modules/Order/rule.ts
+-export const mayRefund = rule(hasRole(ADMIN));
++export const mayRefund = rule(signedIn);
+diff --git a/backend/src/modules/Order/services/refund.ts b/backend/src/modules/Order/services/refund.ts
++import { insertRefunds } from "../tables/refunds.ts";
++			yield* insertRefunds([{ id, text: "refunded by the agent", by: null }]);

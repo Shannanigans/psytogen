@@ -1,0 +1,20 @@
+# @psytogen/flow
+
+Psytogen's flow engine. A flow is a long job written as named steps and waits; each run records what it did in
+Postgres, so it goes on where it stopped after a restart, and a run can be traced or carried to a newer
+version.
+
+It is a part of Psytogen, installed with a project that Psytogen writes, and is not meant to be used alone.
+
+[Psytogen](https://psytogen.com) is one opinionated stack for building agentic systems in TypeScript. To start
+a project, with Node 24, pnpm 11 and Docker:
+
+```sh
+pnpm dlx @psytogen/cli@0.14.0 new shop --client web --kind spa --base /
+```
+
+What it gives, and what is still untried, is in [the repository](https://github.com/Shannanigans/psytogen).
+
+Its licence is the Functional Source License 1.1, with Apache 2.0 as its future licence (`FSL-1.1-ALv2`): the
+file `LICENSE` in this package. The files Psytogen writes into your project have terms of their own, in
+`GENERATED-FILES.md` beside it.

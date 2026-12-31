@@ -1,0 +1,126 @@
+{
+	"version": 3,
+	"service": {
+		"name": "bookshelf",
+		"path": ""
+	},
+	"layers": [
+		{
+			"kind": "layer",
+			"name": "modules",
+			"mayImport": ["providers"]
+		},
+		{
+			"kind": "layer",
+			"name": "providers",
+			"mayImport": []
+		}
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "modules",
+			"form": "spa",
+			"pages": [
+				{
+					"kind": "page",
+					"name": "BookList",
+					"client": "web",
+					"path": "/books",
+					"reads": ["Book"],
+					"tools": ["searchBooks"]
+				}
+			]
+		}
+	],
+	"stores": [
+		{
+			"kind": "store",
+			"name": "main",
+			"engine": "postgres",
+			"tables": [
+				{
+					"kind": "table",
+					"name": "book_fact",
+					"store": "main",
+					"derived": false,
+					"relations": [
+						{
+							"to": "book_view",
+							"cardinality": "1-n"
+						},
+						{
+							"to": "audit_log",
+							"cardinality": "1-n"
+						}
+					]
+				},
+				{
+					"kind": "table",
+					"name": "book_view",
+					"store": "main",
+					"derived": true,
+					"relations": []
+				},
+				{
+					"kind": "table",
+					"name": "audit_log",
+					"store": "main",
+					"derived": false,
+					"stateful": true,
+					"relations": []
+				}
+			]
+		}
+	],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Books",
+			"path": "src/modules/books",
+			"layer": "modules",
+			"imports": [],
+			"pages": ["BookList"],
+			"tables": ["book_fact", "book_view"],
+			"entities": [
+				{
+					"kind": "entity",
+					"name": "Book",
+					"module": "Books",
+					"history": true,
+					"facts": [{ "name": "BookAdded" }, { "name": "BookRenamed" }],
+					"tables": ["book_fact", "book_view"]
+				}
+			],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "books.list",
+					"module": "Books",
+					"binding": "trpc",
+					"shape": "() => Book[]",
+					"writes": []
+				},
+				{
+					"kind": "surface",
+					"name": "addBook",
+					"module": "Books",
+					"binding": "mcp",
+					"shape": "",
+					"writes": ["Book"]
+				}
+			]
+		}
+	],
+	"unmanaged": {
+		"modules": [
+			{
+				"name": "Legacy",
+				"path": "src/modules/legacy"
+			}
+		],
+		"files": ["src/scripts/seed.ts", "src/util/time.ts"]
+	}
+}

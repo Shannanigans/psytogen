@@ -1,0 +1,12 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"noEmit": true,
+		"rootDir": "..",
+		"types": ["node"]
+	},
+	"include": ["test", "../flow/test/database.ts", "../flow/test/setup.ts"],
+	"exclude": ["test/generated/project"],
+	"references": [{ "path": "./tsconfig.json" }]
+}

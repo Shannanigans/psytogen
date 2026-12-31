@@ -1,0 +1,53 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"files": {
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/dist",
+			"!**/evals/**/*.json",
+			"!**/*.history.json",
+			"!backend/generated"
+		]
+	},
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["backend/**"],
+			"linter": {
+				"domains": {
+					"react": "none"
+				}
+			}
+		},
+		{
+			"includes": [
+				"backend/src/modules/*/services/*.ts",
+				"!backend/src/modules/*/services/*.test.ts"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"useYield": "off"
+					}
+				}
+			}
+		}
+	]
+}

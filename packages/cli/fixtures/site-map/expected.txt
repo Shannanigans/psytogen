@@ -1,0 +1,14 @@
+client: web  ·  form spa  ·  base /  ·  layer client  ·  path client
+└── /                             /                 reads: -                 tools: -                              declared, not sighted
+    ├── /account                  /account          reads: Customer          tools: account.update                 declared, not sighted
+    ├── /items
+    │   └── /items/:id            /items/:id        reads: -                 tools: -                              sighted, not declared  resolved from urls.item(':id') in client/src/urls.ts
+    └── /orders                   /orders           reads: -                 tools: -
+        └── /orders/:id           /orders/:id       reads: Order · Customer  tools: orders.cancel · orders.refund  declared, not sighted
+            └── /orders/:id/chat  /orders/:id/chat  reads: -                 tools: -                              sighted, not declared  resolved from urls.chat(':id') in client/src/urls.ts
+
+client: kiosk  ·  form spa  ·  layer client  ·  path kiosk
+
+client: admin/src  ·  under no declared client
+└── /
+    └── /settings  /settings  reads: -  tools: -  sighted, not declared  resolved from urls.settings() in admin/src/urls.ts

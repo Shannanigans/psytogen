@@ -1,0 +1,17 @@
+facts
+seq  entity_id             kind              tx
+1    Order.fulfil:order-1  flow_started      2939258
+2    Order.fulfil:order-1  step_started      2939259
+1    Order:order-1         OrderCreated      2939260
+3    Order.fulfil:order-1  step_completed    2939260
+4    Order.fulfil:order-1  wait_started      2939261
+5    Order.fulfil:order-1  wait_ended        2939262
+6    Order.fulfil:order-1  step_started      2939263
+1    user:ada/inbox        message_received  2939264
+2    Order:order-1         OrderConfirmed    2939264
+7    Order.fulfil:order-1  step_completed    2939264
+8    Order.fulfil:order-1  flow_completed    2939265
+
+orders, the read model
+id             status     seq  tx
+Order:order-1  confirmed  2    2939264

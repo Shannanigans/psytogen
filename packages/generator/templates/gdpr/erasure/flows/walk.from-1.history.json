@@ -1,0 +1,55 @@
+{
+	"id": "Erasure.walk:standing",
+	"facts": [
+		{
+			"entityId": "Erasure.walk:standing",
+			"seq": 1,
+			"kind": "flow_started",
+			"payload": {
+				"flow": "Erasure.walk",
+				"type": "flow_started",
+				"input": {},
+				"version": "1"
+			},
+			"recordedAt": "2026-12-26T04:45:43.401Z"
+		},
+		{
+			"entityId": "Erasure.walk:standing",
+			"seq": 2,
+			"kind": "step_started",
+			"payload": {
+				"step": "due 1",
+				"type": "step_started",
+				"worker": "w"
+			},
+			"recordedAt": "2026-12-26T04:45:43.409Z"
+		},
+		{
+			"entityId": "Erasure.walk:standing",
+			"seq": 3,
+			"kind": "step_completed",
+			"payload": {
+				"step": "due 1",
+				"type": "step_completed",
+				"result": {
+					"ids": []
+				},
+				"worker": "w",
+				"entities": []
+			},
+			"recordedAt": "2026-12-26T04:45:43.413Z"
+		},
+		{
+			"entityId": "Erasure.walk:standing",
+			"seq": 4,
+			"kind": "wait_started",
+			"payload": {
+				"name": "rest 1",
+				"type": "wait_started",
+				"until": 1798263943416,
+				"worker": "w"
+			},
+			"recordedAt": "2026-12-26T04:45:43.416Z"
+		}
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"name": "@fixture/backend",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./router": {
+			"types": "./src/orders/router.ts"
+		}
+	}
+}

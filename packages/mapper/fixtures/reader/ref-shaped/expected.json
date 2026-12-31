@@ -1,0 +1,677 @@
+{
+	"sightings": [
+		{
+			"kind": "surface",
+			"name": "GET /api/auth/*",
+			"binding": "http",
+			"file": "backend/src/modules/Auth/handler.ts",
+			"access": "anyone"
+		},
+		{
+			"kind": "surface",
+			"name": "POST /api/auth/*",
+			"binding": "http",
+			"file": "backend/src/modules/Auth/handler.ts",
+			"access": "anyone"
+		},
+		{
+			"kind": "surface",
+			"name": "DELETE /api/session",
+			"binding": "http",
+			"file": "backend/src/modules/Auth/routes.ts",
+			"access": "signed-in",
+			"offers": {
+				"name": "signOut",
+				"file": "backend/src/modules/Auth/services/signOut.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "products.search",
+			"binding": "trpc",
+			"file": "backend/src/modules/Catalog/router.ts",
+			"shape": "query · input catalogSearch.input",
+			"access": "anyone",
+			"offers": {
+				"name": "search",
+				"file": "backend/src/modules/Catalog/services/search.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "orders.create",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"shape": "mutation · input ordersCreate.input",
+			"access": "signed-in",
+			"offers": {
+				"name": "create",
+				"file": "backend/src/modules/Orders/services/create.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "orders.drafts",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"shape": "query · input ordersDrafts.input",
+			"access": "signed-in",
+			"offers": {
+				"name": "drafts",
+				"file": "backend/src/modules/Orders/services/drafts.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "orders.list",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"shape": "query · input ordersList.input",
+			"access": "anyone",
+			"offers": {
+				"name": "list",
+				"file": "backend/src/modules/Orders/services/list.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "orders.refund",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"shape": "mutation · input ordersRefund.input",
+			"access": "signed-in",
+			"offers": {
+				"name": "refund",
+				"file": "backend/src/modules/Orders/services/refund.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "POST /webhook/orders",
+			"binding": "http",
+			"file": "backend/src/modules/Orders/routes.ts",
+			"access": "anyone",
+			"offers": {
+				"name": "webhook",
+				"file": "backend/src/modules/Orders/services/webhook.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "reviews.add",
+			"binding": "trpc",
+			"file": "backend/src/modules/Reviews/router.ts",
+			"shape": "mutation · input reviewsAdd.input",
+			"access": "signed-in",
+			"offers": {
+				"name": "add",
+				"file": "backend/src/modules/Reviews/services/add.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "reviews.watch",
+			"binding": "trpc",
+			"file": "backend/src/modules/Reviews/router.ts",
+			"shape": "subscription · input reviewsWatch.input",
+			"access": "anyone",
+			"offers": {
+				"name": "watch",
+				"file": "backend/src/modules/Reviews/services/watch.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "system.health",
+			"binding": "trpc",
+			"file": "backend/src/modules/System/router.ts",
+			"shape": "query · input systemHealth.input",
+			"access": "anyone",
+			"offers": {
+				"name": "health",
+				"file": "backend/src/modules/System/services/health.ts"
+			}
+		},
+		{
+			"kind": "surface",
+			"name": "POST /mcp",
+			"binding": "http",
+			"file": "backend/src/wiring/mcp/mcp.ts",
+			"access": "anyone"
+		},
+		{
+			"kind": "surface",
+			"name": "orders_list",
+			"binding": "mcp",
+			"file": "backend/src/wiring/mcp/tools.ts",
+			"offers": {
+				"name": "list",
+				"file": "backend/src/modules/Orders/services/list.ts"
+			},
+			"access": "anyone"
+		},
+		{
+			"kind": "surface",
+			"name": "products_search",
+			"binding": "mcp",
+			"file": "backend/src/wiring/mcp/tools.ts",
+			"offers": {
+				"name": "search",
+				"file": "backend/src/modules/Catalog/services/search.ts"
+			},
+			"access": "anyone"
+		},
+		{
+			"kind": "surface",
+			"name": "GET /health",
+			"binding": "http",
+			"file": "backend/src/wiring/server/app.ts",
+			"access": "anyone",
+			"offers": {
+				"name": "health",
+				"file": "backend/src/modules/System/services/health.ts"
+			}
+		}
+	],
+	"sessions": true,
+	"stack": [
+		{
+			"kind": "server",
+			"name": "Fastify: logger",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 16
+		},
+		{
+			"kind": "route",
+			"name": "GET /health",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 17
+		},
+		{
+			"kind": "mount",
+			"name": "mountAuth",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 18,
+			"from": "backend/src/modules/Auth/handler.ts"
+		},
+		{
+			"kind": "mount",
+			"name": "registerAuthRoutes",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 19,
+			"from": "backend/src/modules/Auth/routes.ts"
+		},
+		{
+			"kind": "mount",
+			"name": "registerOrdersRoutes",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 20,
+			"from": "backend/src/modules/Orders/routes.ts"
+		},
+		{
+			"kind": "mount",
+			"name": "mountMcp",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 21,
+			"from": "backend/src/wiring/mcp/mcp.ts"
+		},
+		{
+			"kind": "plugin",
+			"name": "@trpc/server/adapters/fastify at /trpc",
+			"file": "backend/src/wiring/server/app.ts",
+			"line": 22
+		}
+	],
+	"tables": [
+		{
+			"kind": "table",
+			"name": "Customer",
+			"store": "db",
+			"relations": [
+				{
+					"to": "Order",
+					"cardinality": "1-n"
+				},
+				{
+					"to": "Profile",
+					"cardinality": "1-1"
+				},
+				{
+					"to": "Product",
+					"cardinality": "1-n",
+					"held": "column"
+				}
+			]
+		},
+		{
+			"kind": "table",
+			"name": "Profile",
+			"store": "db",
+			"relations": []
+		},
+		{
+			"kind": "table",
+			"name": "Order",
+			"store": "db",
+			"relations": [
+				{
+					"to": "Product",
+					"cardinality": "n-n"
+				}
+			]
+		},
+		{
+			"kind": "table",
+			"name": "Product",
+			"store": "db",
+			"relations": []
+		}
+	],
+	"pages": [
+		{
+			"kind": "page",
+			"name": "home",
+			"client": "client/src",
+			"path": "/",
+			"reads": [],
+			"tools": [],
+			"resolved": {
+				"expression": "urls.home()",
+				"helper": "backend/src/paths/web.ts"
+			},
+			"access": "anyone",
+			"calls": [],
+			"files": ["client/src/HomePage.tsx"]
+		},
+		{
+			"kind": "page",
+			"name": "item",
+			"client": "client/src",
+			"path": "/items/:id",
+			"reads": [],
+			"tools": [],
+			"resolved": {
+				"expression": "urls.item(\":id\")",
+				"helper": "backend/src/paths/web.ts"
+			}
+		}
+	],
+	"routes": [
+		{
+			"file": "client/src/app-routes.tsx",
+			"name": "/"
+		},
+		{
+			"file": "client/src/app-routes.tsx",
+			"name": "/items/:id"
+		}
+	],
+	"unresolved": [],
+	"writes": [
+		{
+			"table": "Profile",
+			"op": "cascade",
+			"file": "backend/prisma/schema.prisma"
+		}
+	],
+	"handlers": [
+		{
+			"surface": "DELETE /api/session",
+			"binding": "http",
+			"file": "backend/src/modules/Auth/routes.ts",
+			"services": [
+				{
+					"name": "signOut",
+					"file": "backend/src/modules/Auth/services/signOut.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "GET /health",
+			"binding": "http",
+			"file": "backend/src/wiring/server/app.ts",
+			"services": [
+				{
+					"name": "health",
+					"file": "backend/src/modules/System/services/health.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "POST /mcp",
+			"binding": "http",
+			"file": "backend/src/wiring/mcp/mcp.ts",
+			"services": [
+				{
+					"name": "search",
+					"file": "backend/src/modules/Catalog/services/search.ts"
+				},
+				{
+					"name": "list",
+					"file": "backend/src/modules/Orders/services/list.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "POST /webhook/orders",
+			"binding": "http",
+			"file": "backend/src/modules/Orders/routes.ts",
+			"services": [
+				{
+					"name": "webhook",
+					"file": "backend/src/modules/Orders/services/webhook.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "orders.create",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"services": [
+				{
+					"name": "create",
+					"file": "backend/src/modules/Orders/services/create.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "orders.drafts",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"services": [
+				{
+					"name": "drafts",
+					"file": "backend/src/modules/Orders/services/drafts.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "orders.list",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"services": [
+				{
+					"name": "list",
+					"file": "backend/src/modules/Orders/services/list.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "orders.refund",
+			"binding": "trpc",
+			"file": "backend/src/modules/Orders/router.ts",
+			"services": [
+				{
+					"name": "refund",
+					"file": "backend/src/modules/Orders/services/refund.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "orders_list",
+			"binding": "mcp",
+			"file": "backend/src/wiring/mcp/tools.ts",
+			"services": [
+				{
+					"name": "list",
+					"file": "backend/src/modules/Orders/services/list.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "products.search",
+			"binding": "trpc",
+			"file": "backend/src/modules/Catalog/router.ts",
+			"services": [
+				{
+					"name": "search",
+					"file": "backend/src/modules/Catalog/services/search.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "products_search",
+			"binding": "mcp",
+			"file": "backend/src/wiring/mcp/tools.ts",
+			"services": [
+				{
+					"name": "search",
+					"file": "backend/src/modules/Catalog/services/search.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "reviews.add",
+			"binding": "trpc",
+			"file": "backend/src/modules/Reviews/router.ts",
+			"services": [
+				{
+					"name": "add",
+					"file": "backend/src/modules/Reviews/services/add.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "reviews.watch",
+			"binding": "trpc",
+			"file": "backend/src/modules/Reviews/router.ts",
+			"services": [
+				{
+					"name": "watch",
+					"file": "backend/src/modules/Reviews/services/watch.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		},
+		{
+			"surface": "system.health",
+			"binding": "trpc",
+			"file": "backend/src/modules/System/router.ts",
+			"services": [
+				{
+					"name": "health",
+					"file": "backend/src/modules/System/services/health.ts"
+				}
+			],
+			"writes": [],
+			"reads": []
+		}
+	],
+	"services": [
+		{
+			"name": "signOut",
+			"file": "backend/src/modules/Auth/services/signOut.ts",
+			"description": "Ends the session.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"signOut\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "search",
+			"file": "backend/src/modules/Catalog/services/search.ts",
+			"description": "Searches the products.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"search\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "create",
+			"file": "backend/src/modules/Orders/services/create.ts",
+			"description": "Creates an order.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"create\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "drafts",
+			"file": "backend/src/modules/Orders/services/drafts.ts",
+			"description": "Lists the drafts.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"drafts\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "list",
+			"file": "backend/src/modules/Orders/services/list.ts",
+			"description": "Lists the orders.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"list\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "refund",
+			"file": "backend/src/modules/Orders/services/refund.ts",
+			"description": "Refunds an order.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"refund\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "webhook",
+			"file": "backend/src/modules/Orders/services/webhook.ts",
+			"description": "Takes the orders' webhook.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"webhook\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "add",
+			"file": "backend/src/modules/Reviews/services/add.ts",
+			"description": "Adds a review.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"add\""
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "watch",
+			"file": "backend/src/modules/Reviews/services/watch.ts",
+			"description": "Watches the reviews.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "Stream.make(\"watch\")"
+				}
+			],
+			"admits": "anyone"
+		},
+		{
+			"name": "health",
+			"file": "backend/src/modules/System/services/health.ts",
+			"description": "Answers the server's health.",
+			"input": "Schema.Struct({})",
+			"services": [],
+			"gateways": [],
+			"writes": [],
+			"reads": [],
+			"steps": [
+				{
+					"kind": "answer",
+					"text": "\"health\""
+				}
+			],
+			"admits": "anyone"
+		}
+	]
+}

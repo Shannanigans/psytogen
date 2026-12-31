@@ -1,0 +1,22 @@
+import { expect, test } from "vitest";
+import { command } from "./signal.ts";
+
+async function ran(args: string[]) {
+	let out = "";
+	let err = "";
+	const code = await command.run({
+		args,
+		stdout: { write: (text: string) => (out += text) },
+		stderr: { write: (text: string) => (err += text) },
+	});
+	return { code, out, err };
+}
+
+test("an input that is not one JSON argument is refused with exit 2, nothing run", async () => {
+	for (const args of [["not json"], ["{}", "{}"]]) {
+		const { code, out, err } = await ran(args);
+		expect(code).toBe(2);
+		expect(out).toBe("");
+		expect(err).toContain("give its input as one JSON argument");
+	}
+});

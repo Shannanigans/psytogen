@@ -1,0 +1,123 @@
+# For development alone: a deployment runs an image, as README.md says.
+x-node: &node
+  # Node, on the major .node-version names. Changed here alone.
+  image: node:24.22.3-bookworm
+  working_dir: /app
+  volumes:
+    - .:/app
+    # The bind beside each volume keeps that directory from being empty: pnpm
+    # replaces an empty node_modules, and a running container then loses the
+    # volume mounted over it.
+    - node_modules:/app/node_modules
+    - ./node_modules/.compose:/keep/root
+    - backend_node_modules:/app/backend/node_modules
+    - ./backend/node_modules/.compose:/keep/backend
+    # psytogen:client-volumes
+    - pnpm:/pnpm
+  environment:
+    # DATABASE_URL in .env names the port published to the host: not read here.
+    DATABASE_URL: postgres://postgres:postgres@db/{{database}}
+    # Inside the container: its ports are published to this machine alone.
+    HOST: 0.0.0.0
+    PORT: ${PORT:-3000}
+    # psytogen:client-environment
+    # psytogen:environment
+    CI: "true"
+    COREPACK_HOME: /pnpm/corepack
+    pnpm_config_store_dir: /pnpm/store
+    PRISMA_HIDE_UPDATE_MESSAGE: "1"
+
+services:
+  db:
+    image: postgres:17.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: "{{database}}"
+    ports:
+      # Port taken? Change it here, in .env and in a generated project's fallback, backend/src/providers/env/env.ts.
+      - "127.0.0.1:{{port}}:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    profiles: ["tracing"]
+    ports:
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:13133/status"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  setup:
+    <<: *node
+    command: >-
+      sh -c "corepack enable && pnpm install --no-frozen-lockfile
+      && pnpm --filter ./backend db:deploy"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *node
+    command: sh -c "corepack enable && pnpm dev"
+    ports:
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+      # psytogen:client-ports
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      # A node_modules removed on this machine takes its volume from a running
+      # container: docker compose restart app gives it back.
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const mounts = fs
+            .readFileSync("/proc/mounts", "utf8")
+            .split("\n")
+            .map((line) => line.split(" ")[1]);
+          const clients = fs.existsSync("clients")
+            ? fs.readdirSync("clients")
+            : [];
+          const own = (dir) => mounts.includes(path.resolve(dir));
+          const lost = ["node_modules", "backend/node_modules"]
+            .concat(clients.map((name) => "clients/" + name + "/node_modules"))
+            .filter((dir) => fs.existsSync(dir) && !own(dir));
+          if (lost.length > 0) {
+            console.error(
+              lost.join(", ") +
+                ": no longer the container's own: docker compose restart app",
+            );
+            process.exit(1);
+          }
+          fetch("http://127.0.0.1:${PORT:-3000}/health").then(
+            (r) => process.exit(r.ok ? 0 : 1),
+            () => process.exit(1),
+          );
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # psytogen:services
+
+volumes:
+  db:
+  node_modules:
+  backend_node_modules:
+  # psytogen:client-volume-names
+  # psytogen:volume-names
+  pnpm:

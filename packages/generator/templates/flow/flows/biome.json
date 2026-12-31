@@ -1,0 +1,79 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"root": false,
+	"extends": "//",
+	"linter": {
+		"rules": {
+			"style": {
+				"noRestrictedGlobals": {
+					"level": "error",
+					"options": {
+						"deniedGlobals": {
+							"fetch": "Flow code reaches outside only through a step.",
+							"Date": "Time is read from the facts.",
+							"process": "Flow code reaches outside only through a step.",
+							"performance": "Flow code reaches outside only through a step.",
+							"crypto": "Flow code reaches outside only through a step.",
+							"setTimeout": "Flow code reaches outside only through a step."
+						}
+					}
+				},
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"paths": {
+							"node:fs": "Flow code reaches outside only through a step."
+						}
+					}
+				}
+			},
+			"correctness": {
+				"noNodejsModules": "error"
+			},
+			"nursery": {
+				"noJsRestrictedProperties": {
+					"level": "error",
+					"options": {
+						"entries": [
+							{
+								"object": "globalThis",
+								"property": "Date",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "globalThis",
+								"property": "Math",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "globalThis",
+								"property": "fetch",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "globalThis",
+								"property": "process",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "globalThis",
+								"property": "performance",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "globalThis",
+								"property": "crypto",
+								"message": "Flow code reaches outside only through a step."
+							},
+							{
+								"object": "Math",
+								"property": "random",
+								"message": "A replay must repeat."
+							}
+						]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+import {
+	hasRole,
+	isListed,
+	rule,
+	signedIn,
+	// psytogen:rule-imports
+} from "@psytogen/flow";
+import {
+	ADMIN,
+	// psytogen:role-imports
+} from "../../providers/procedures/roles.ts";
+
+export const admits = rule(signedIn);
+
+export const mayRead = admits;
+
+/** The same words whether or not the agent exists. */
+export const REFUSED = {
+	reason: (_id?: string) => "the agents are for a signed-in person",
+	next: "sign in, then call it again",
+};
+
+export const mayTalk = rule(isListed);
+
+/** The same words whether the agent is unknown, retired or not theirs. */
+export const TALK_REFUSED = {
+	reason: (id: string) => `the agent ${id} does not answer you`,
+	next: "ask an admin to add you, or a role you hold, to the agent's callers",
+};
+
+export const mayRebuild = rule(hasRole(ADMIN));
+
+export const REBUILD_REFUSED = {
+	reason: "rebuilding a read model is for an admin",
+	next: "run it as an admin",
+};
+// psytogen:rules

@@ -1,0 +1,12 @@
+$ pnpm command backup.restore '{"id":"20261228T164533Z-20270124T164533Z"}'
+…
+{
+  "restored": "20261228T164533Z-20270124T164533Z",
+  "before": "railway_before_20261228164828",
+  "drop": [
+    "DROP DATABASE \"railway_before_20261228164828\""
+  ],
+  "why": [
+    "whoever was erased since the copy may be in each of these still, until it is dropped"
+  ]
+}

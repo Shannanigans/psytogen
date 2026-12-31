@@ -1,0 +1,28 @@
+{
+	"version": 3,
+	"service": { "name": "surface-ambiguous", "path": "" },
+	"layers": [{ "kind": "layer", "name": "modules", "mayImport": [] }],
+	"clients": [],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "modules/orders",
+			"layer": "modules",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"module": "Orders",
+					"writes": []
+				}
+			]
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

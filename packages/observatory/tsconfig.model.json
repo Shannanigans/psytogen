@@ -1,0 +1,31 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"rootDir": "src",
+		"outDir": "dist",
+		"types": []
+	},
+	"include": [
+		"src/model.ts",
+		"src/module.ts",
+		"src/frame.ts",
+		"src/kinds.ts",
+		"src/lit.ts",
+		"src/around.ts",
+		"src/map.ts",
+		"src/layout.ts",
+		"src/route.ts",
+		"src/layout-problems.ts",
+		"src/reads.ts",
+		"src/map-answers.ts",
+		"src/ruler.ts",
+		"src/flow-layout.ts",
+		"src/diagram.ts",
+		"src/changes.ts",
+		"src/deviations.ts",
+		"src/reading.ts",
+		"src/written.ts"
+	],
+	"references": [{ "path": "../mapper" }]
+}

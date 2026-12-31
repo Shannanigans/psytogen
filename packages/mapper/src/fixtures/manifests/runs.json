@@ -1,0 +1,166 @@
+{
+	"clients": [],
+	"layers": [
+		{
+			"kind": "layer",
+			"mayImport": [],
+			"name": "modules"
+		}
+	],
+	"modules": [
+		{
+			"entities": [],
+			"evals": [
+				{
+					"cases": ["recorded"],
+					"changes": ["none", "pause-2ms"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "fulfil",
+					"pass": {
+						"differing": 0
+					},
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				},
+				{
+					"cases": ["recorded"],
+					"changes": ["none", "no-pause"],
+					"flow": "Order.ship",
+					"kind": "eval",
+					"module": "Order",
+					"name": "ship",
+					"points": [
+						{
+							"after": "pack",
+							"name": "after-pack"
+						}
+					]
+				},
+				{
+					"cases": ["recorded"],
+					"changes": ["none"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "pack",
+					"pass": {
+						"score": 1
+					},
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				},
+				{
+					"cases": ["recorded"],
+					"changes": ["none"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "never",
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				},
+				{
+					"cases": ["recorded"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "ghost"
+				},
+				{
+					"cases": ["recorded"],
+					"changes": ["none"],
+					"flow": "Order.lost",
+					"kind": "eval",
+					"module": "Order",
+					"name": "lost",
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				},
+				{
+					"cases": ["recorded"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "opaque"
+				},
+				{
+					"cases": ["recorded"],
+					"changes": ["none"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "broken",
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				}
+			],
+			"flows": [
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.fulfil"
+				},
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.ship"
+				}
+			],
+			"imports": [],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Order",
+			"pages": [],
+			"path": "backend/src/modules/Order",
+			"surfaces": [],
+			"tables": []
+		}
+	],
+	"service": {
+		"name": "evals",
+		"path": "backend"
+	},
+	"stores": [],
+	"unmanaged": {
+		"files": [],
+		"modules": []
+	},
+	"version": 3
+}

@@ -1,0 +1,32 @@
+{
+	"deviations": [
+		{
+			"kind": "forbidden-import",
+			"file": "client/src/app.ts",
+			"specifier": "@fixture/backend/api/exact",
+			"fromLayer": "client",
+			"toLayer": "modules"
+		},
+		{
+			"kind": "forbidden-import",
+			"file": "client/src/app.ts",
+			"specifier": "@fixture/backend/api/list",
+			"fromLayer": "client",
+			"toLayer": "modules"
+		},
+		{
+			"kind": "forbidden-import",
+			"file": "client/src/app.ts",
+			"specifier": "@fixture/backend/deep",
+			"fromLayer": "client",
+			"toLayer": "modules"
+		}
+	],
+	"unresolved": [
+		{ "file": "client/src/app.ts", "specifier": "@fixture/backend/nope/x" }
+	],
+	"undeclaredInUnmanaged": [],
+	"importsIntoUnmanaged": [],
+	"excused": [],
+	"unwritten": []
+}

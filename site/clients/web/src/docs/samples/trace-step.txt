@@ -1,0 +1,17 @@
+$ pnpm psytogen trace Order.fulfil:order-1 --format json
+...
+    {
+      "id": "10ea97dd8f4dbf01",
+      "parent": "0c5360b3062fbaed",
+      "seq": 6,
+      "name": "step confirm",
+      "kind": "step",
+      "start": "2026-12-30T17:12:23.516Z",
+      "end": "2026-12-30T17:12:23.522Z",
+      "attributes": {
+        "psytogen.step": "confirm",
+        "psytogen.worker": "local"
+      },
+      "events": []
+    }
+...

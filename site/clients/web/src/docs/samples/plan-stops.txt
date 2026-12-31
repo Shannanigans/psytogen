@@ -1,0 +1,9 @@
+$ pnpm psytogen plan
+flows with instances open at another version: 1
+  Order.fulfil · version 1 to 2 · 1 open, 1 not carried: no migration stated from version 1; next: psytogen add migration Order.fulfil --from 1
+facts this code cannot read: none
+the database's migrations to apply: none
+read models to rebuild once this version runs: none
+settings not set here: AUTH_MAIL, BETTER_AUTH_SECRET, BETTER_AUTH_URL, GOOGLE_GENERATIVE_AI_API_KEY, MAIL_FROM and 2 more
+steps before this version starts: no deploy/pre-deploy.sh; psytogen add deploy writes one
+plan: stops: no server would run what is open of Order.fulfil; next: as each line says, or leave them waiting: --leave-waiting Order.fulfil

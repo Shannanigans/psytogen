@@ -1,0 +1,3 @@
+import { retention } from "@psytogen/runtime";
+
+export const files = retention({ kind: "files", after: "365 days" });

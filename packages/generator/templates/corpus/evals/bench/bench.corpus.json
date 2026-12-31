@@ -1,0 +1,18 @@
+{
+	"documents": [
+		{ "id": "{{Module}}-1", "title": "Refunds", "text": "A refund is issued within fourteen days of the return reaching the warehouse." },
+		{ "id": "{{Module}}-2", "title": "Couriers", "text": "The courier scans every parcel at the door and emails a photo of it." },
+		{ "id": "{{Module}}-3", "title": "Stock", "text": "Stock is counted in the warehouse each night and the counts are posted by morning." },
+		{ "id": "{{Module}}-4", "title": "Subscriptions", "text": "A subscription renews on the first of the month unless it is paused before then." },
+		{ "id": "{{Module}}-5", "title": "Shipping", "text": "An order ships the same day when it is placed before two in the afternoon." },
+		{ "id": "{{Module}}-6", "title": "Points", "text": "Points are earned on every order and can be spent on the next one." },
+		{ "id": "{{Module}}-7", "title": "Addresses", "text": "An address can be changed until the order is packed, never after." },
+		{ "id": "{{Module}}-8", "title": "Damage", "text": "A damaged item is replaced at no cost once a photo of the damage is sent." },
+		{ "id": "{{Module}}-9", "title": "Gift cards", "text": "Gift cards never expire and can be split across several orders." },
+		{ "id": "{{Module}}-10", "title": "Return labels", "text": "A return label is emailed within an hour of the return being requested." }
+	],
+	"queries": [
+		{ "id": "stock", "text": "when is stock counted" },
+		{ "id": "photo", "text": "does the courier take a photo" }
+	]
+}

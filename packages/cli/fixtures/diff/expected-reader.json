@@ -1,0 +1,120 @@
+[
+	{
+		"path": ["clients", "web", "pages", "orders.detail"],
+		"kind": "added",
+		"after": {
+			"client": "web",
+			"kind": "page",
+			"name": "orders.detail",
+			"reads": [],
+			"tools": []
+		}
+	},
+	{
+		"path": ["modules", "Billing"],
+		"kind": "removed",
+		"before": {
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Billing",
+			"pages": [],
+			"path": "modules/billing",
+			"surfaces": [],
+			"tables": [],
+			"takes": {}
+		}
+	},
+	{
+		"path": ["modules", "Orders", "readModels"],
+		"kind": "removed",
+		"before": [
+			{
+				"from": ["Order"],
+				"kept": ["after"],
+				"kind": "readmodel",
+				"module": "Orders",
+				"name": "views",
+				"tables": ["order_view"]
+			}
+		]
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "access"],
+		"kind": "added",
+		"after": "anyone"
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "binding"],
+		"kind": "added",
+		"after": "trpc"
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "file"],
+		"kind": "added",
+		"after": "src/modules/orders/router.ts"
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "offers"],
+		"kind": "added",
+		"after": "list"
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "reads"],
+		"kind": "added",
+		"after": []
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "shape"],
+		"kind": "added",
+		"after": "query · input ordersList.input"
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.list", "writes"],
+		"kind": "added",
+		"after": []
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.place"],
+		"kind": "added",
+		"after": {
+			"kind": "surface",
+			"module": "Orders",
+			"name": "orders.place"
+		}
+	},
+	{
+		"path": ["stores", "main", "tables", "Invoice"],
+		"kind": "added",
+		"after": {
+			"columns": [{ "name": "id", "type": "String" }],
+			"derived": false,
+			"file": "prisma/schema.prisma",
+			"kind": "table",
+			"name": "Invoice",
+			"relations": [],
+			"stateful": true,
+			"store": "main"
+		}
+	},
+	{
+		"path": ["stores", "main", "tables", "order_fact", "relations", "0"],
+		"kind": "added",
+		"after": {
+			"cardinality": "1-n",
+			"to": "order_view"
+		}
+	},
+	{
+		"path": ["stores", "main", "tables", "order_view", "columns", "factId"],
+		"kind": "added",
+		"after": { "name": "factId", "type": "String" }
+	},
+	{
+		"path": ["stores", "main", "tables", "order_view", "derived"],
+		"kind": "changed",
+		"before": true,
+		"after": false
+	}
+]

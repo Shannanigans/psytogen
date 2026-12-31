@@ -1,0 +1,42 @@
+{
+	"name": "@psytogen/mapper",
+	"description": "Reads a Psytogen project's declarations and code into one map, checks one against the other and compares two maps.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git",
+		"directory": "packages/mapper"
+	},
+	"private": true,
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./declare": {
+			"types": "./dist/declare.d.ts",
+			"default": "./dist/declare.js"
+		},
+		"./migration-frame": {
+			"types": "./dist/migration-frame.d.ts",
+			"default": "./dist/migration-frame.js"
+		},
+		"./text": {
+			"types": "./dist/text.d.ts",
+			"default": "./dist/text.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"devDependencies": {
+		"@types/node": "24.19.2"
+	},
+	"dependencies": {
+		"oxc-parser": "0.154.0"
+	}
+}

@@ -1,0 +1,52 @@
+{
+	"version": 3,
+	"service": { "name": "forbidden-import", "path": "" },
+	"layers": [
+		{
+			"kind": "layer",
+			"name": "routes",
+			"mayImport": ["modules", "providers"]
+		},
+		{ "kind": "layer", "name": "modules", "mayImport": ["providers"] },
+		{ "kind": "layer", "name": "providers", "mayImport": [] }
+	],
+	"clients": [],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "modules/orders",
+			"layer": "modules",
+			"imports": ["Db", "Http"],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": []
+		},
+		{
+			"kind": "module",
+			"name": "Http",
+			"path": "routes/http",
+			"layer": "routes",
+			"imports": ["Db"],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": []
+		},
+		{
+			"kind": "module",
+			"name": "Db",
+			"path": "providers/db",
+			"layer": "providers",
+			"purpose": "a provider, for the test",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": []
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

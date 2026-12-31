@@ -1,0 +1,24 @@
+{
+	"name": "@fx/lib",
+	"private": true,
+	"type": "module",
+	"files": [
+		"dist",
+		"src"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./extra": "./src/extra.ts",
+		"./styles.css": "./styles.css",
+		"./gone.css": "./gone.css",
+		"./internal/*": "./src/internal/*.ts",
+		"./blocked": null,
+		"./cjs": {
+			"require": "./dist/cjs.cjs"
+		},
+		"./mod": "./src/mod.mjs"
+	}
+}

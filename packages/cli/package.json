@@ -1,0 +1,36 @@
+{
+	"name": "@psytogen/cli",
+	"version": "0.0.0",
+	"description": "The psytogen command: writes a project, grows it, and maps, checks, diffs and views what its code holds.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git",
+		"directory": "packages/cli"
+	},
+	"private": true,
+	"type": "module",
+	"bin": {
+		"psytogen": "./dist/main.js"
+	},
+	"files": [
+		"dist",
+		"reference"
+	],
+	"dependencies": {
+		"@psytogen/flow": "workspace:*",
+		"@psytogen/generator": "workspace:*",
+		"@psytogen/mapper": "workspace:*",
+		"@psytogen/observatory": "workspace:*",
+		"effect": "4.0.5"
+	},
+	"devDependencies": {
+		"@types/node": "24.19.2",
+		"@types/react": "19.3.0",
+		"@types/react-dom": "19.3.0",
+		"oxc-parser": "0.154.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	}
+}

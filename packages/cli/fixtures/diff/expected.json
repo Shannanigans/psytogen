@@ -1,0 +1,52 @@
+[
+	{
+		"path": ["clients", "web", "pages", "orders.detail"],
+		"kind": "added",
+		"after": {
+			"kind": "page",
+			"name": "orders.detail",
+			"client": "web",
+			"reads": [],
+			"tools": []
+		}
+	},
+	{
+		"path": ["modules", "Billing"],
+		"kind": "removed",
+		"before": {
+			"kind": "module",
+			"name": "Billing",
+			"path": "modules/billing",
+			"layer": "modules",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [],
+			"takes": {}
+		}
+	},
+	{
+		"path": ["modules", "Orders", "readModels"],
+		"kind": "removed",
+		"before": [
+			{
+				"kind": "readmodel",
+				"name": "views",
+				"module": "Orders",
+				"from": ["Order"],
+				"kept": ["after"],
+				"tables": ["order_view"]
+			}
+		]
+	},
+	{
+		"path": ["modules", "Orders", "surfaces", "orders.place"],
+		"kind": "added",
+		"after": {
+			"kind": "surface",
+			"name": "orders.place",
+			"module": "Orders"
+		}
+	}
+]

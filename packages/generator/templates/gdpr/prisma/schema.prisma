@@ -1,0 +1,25 @@
+model Acceptances {
+  id      String              @id
+  seq     Int
+  state   Json
+  answers AcceptanceAnswers[]
+
+  @@map("acceptances")
+}
+
+model AcceptanceAnswers {
+  acceptance_id String
+  /// relation: User
+  person        String
+  policy        String
+  version       Int
+  standing      String
+  hash          String
+  at            String
+  withdrawn_at  String?
+  acceptance    Acceptances @relation(fields: [acceptance_id], references: [id], onDelete: Cascade)
+
+  @@id([acceptance_id, policy, version])
+  @@index([policy, version, acceptance_id])
+  @@map("acceptance_answers")
+}

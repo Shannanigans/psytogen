@@ -1,0 +1,18 @@
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"rootDir": ".",
+		"outDir": "dist",
+		"types": ["node"]
+	},
+	"include": [
+		"psytogen.ts",
+		"prisma.config.ts",
+		"migrate.ts",
+		"deploy",
+		"src",
+		"test",
+		"generated"
+	]
+}

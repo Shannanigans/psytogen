@@ -1,0 +1,17 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"rootDir": ".",
+		"types": ["node"]
+	},
+	"include": [
+		"src/**/*.test.ts",
+		"src/**/*.typetest.ts",
+		"src/guarantees",
+		"test"
+	],
+	"references": [{ "path": "./tsconfig.json" }, { "path": "../mapper" }]
+}

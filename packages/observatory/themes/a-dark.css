@@ -1,0 +1,84 @@
+:root {
+	--theme-name: "A · dark";
+	--theme-about: "Low Observable, raised: matte plates, thin grey lines, monospace titles";
+	--scheme: dark;
+
+	--ground: #0a0c0f;
+	--field: none;
+
+	--pane: #101318;
+	--pane-edge: #20252d;
+	--raised: #161a20;
+	--seam: #20252d;
+	--seam-strong: #2c333d;
+	--overlay: rgba(16, 19, 24, 0.94);
+	--scrim: rgba(0, 0, 0, 0.42);
+
+	--text-bright: #eef1f4;
+	--text: #c8ced5;
+	--text-dim: #a1a9b4;
+	--text-low: #858e9a;
+	--text-on-accent: #0a0c0f;
+
+	--accent: #eef1f4;
+	--red: #e64d4d;
+	--red-text: #ee6a6a;
+	--blue: #7ba3f6;
+	--amber: #d9a441;
+	--select-wash: rgba(238, 241, 244, 0.05);
+	--red-wash: rgba(230, 77, 77, 0.09);
+	--blue-wash: rgba(111, 155, 245, 0.09);
+	--flash: rgba(238, 241, 244, 0.22);
+
+	--band-a: rgba(238, 241, 244, 0.012);
+	--band-b: rgba(238, 241, 244, 0.032);
+	--card: #161a20;
+	--card-edge: #333b46;
+	--surface-edge: color-mix(in srgb, var(--card-edge) 60%, var(--text-dim));
+	--flow-card: color-mix(in srgb, var(--card) 80%, var(--text-bright));
+	--enclosure: rgba(238, 241, 244, 0.022);
+	--enclosure-edge: #2c333d;
+	--client-edge: #a1a9b4;
+	--system-edge: #7ba3f6;
+	--client-bar: color-mix(in srgb, var(--client-edge) 16%, transparent);
+	--system-wash: color-mix(in srgb, var(--system-edge) 6%, transparent);
+	--fence: #eef1f4;
+	--line: #46505c;
+	--line-selected: #eef1f4;
+	--line-write: color-mix(in srgb, var(--line) 70%, var(--text-dim));
+	--line-under: 0.4;
+	--line-under-selected: 0.6;
+	--line-over-text: 0.2;
+	--line-over-text-selected: 0.3;
+	--hatch: #2a313a;
+
+	--blur: 0px;
+	--pane-shadow: none;
+	--glow: none;
+	--brackets-rest: transparent;
+	--brackets-focus: #eef1f4;
+
+	--unit: 1px;
+	--radius: 0px;
+	--card-radius: 0px;
+	--chamfer: 4.62px;
+
+	--font-mono:
+		ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "JetBrains Mono",
+		Menlo, Consolas, "Liberation Mono", monospace;
+	--font-sans:
+		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+		sans-serif;
+	--font-body: var(--font-mono);
+	--font-title: var(--font-mono);
+	--title-weight: 600;
+	--title-tracking: 0.06em;
+	--title-case: uppercase;
+
+	--t-fast: 140ms;
+	--t-move: 260ms;
+	--t-panel: 220ms;
+	--t-beat: 600ms;
+	--t-glide: 650ms;
+	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}

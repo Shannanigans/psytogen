@@ -1,0 +1,33 @@
+{
+	"version": 3,
+	"service": { "name": "package-patterns", "path": "" },
+	"layers": [
+		{ "kind": "layer", "name": "client", "mayImport": [] },
+		{ "kind": "layer", "name": "modules", "mayImport": [] }
+	],
+	"clients": [
+		{
+			"kind": "client",
+			"name": "web",
+			"path": "client",
+			"layer": "client",
+			"form": "spa",
+			"pages": []
+		}
+	],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "backend/src/orders",
+			"layer": "modules",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": []
+		}
+	],
+	"unmanaged": { "modules": [], "files": [] }
+}

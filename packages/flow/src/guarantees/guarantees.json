@@ -1,0 +1,20 @@
+{
+	"leader": "Temporal",
+	"guarantees": [
+		{ "code": "G1", "verdict": "PASS" },
+		{ "code": "G2", "verdict": "PASS" },
+		{ "code": "G3", "verdict": "PASS" },
+		{ "code": "G4", "verdict": "PASS" },
+		{ "code": "G5", "verdict": "PASS" },
+		{ "code": "G6a", "verdict": "PASS" },
+		{ "code": "G6b", "verdict": "PASS" },
+		{ "code": "G7", "verdict": "PASS" },
+		{ "code": "G8", "verdict": "PASS" },
+		{ "code": "G9", "verdict": "PART", "reason": "a step under way is not stopped: on Postgres the end is refused until the worker's run stops (endFlow), and with no lock the step goes on, its answer refused" },
+		{ "code": "G10", "verdict": "PASS" },
+		{ "code": "G11", "verdict": "PASS" },
+		{ "code": "G12", "verdict": "PASS" },
+		{ "code": "G13", "verdict": "PASS" },
+		{ "code": "G14", "verdict": "PASS" }
+	]
+}

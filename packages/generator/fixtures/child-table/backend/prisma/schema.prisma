@@ -1,0 +1,196 @@
+// The project's tables, every one: Prisma's client is
+// generated from this file into `backend/generated/prisma` by `pnpm db:generate`
+// and by every install, and `pnpm db:migrate --name <name>` writes a migration
+// from a change to it into `prisma/migrations/`, committed with the change.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The facts table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`: every fact of every entity, append-only. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model Fact {
+  id         BigInt    @id @default(autoincrement())
+  entityId   String    @map("entity_id")
+  seq        Int
+  kind       String
+  payload    Json
+  recordedAt DateTime  @default(now()) @map("recorded_at") @db.Timestamptz
+  version    Int       @default(1)
+  tx         BigInt    @default(dbgenerated("((pg_current_xact_id())::text)::bigint"))
+  erasedAt   DateTime? @map("erased_at") @db.Timestamptz
+
+  @@unique([entityId, seq], map: "facts_entity_id_seq_key")
+  @@index([kind, entityId], map: "facts_kind_entity")
+  @@index([kind, tx, id], map: "facts_feed")
+  @@map("facts")
+}
+
+// The instances table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model Instance {
+  id        String    @id
+  flow      String
+  by        String?
+  thread    String
+  segment   Int
+  parent    String?
+  startedAt DateTime  @map("started_at") @db.Timestamptz
+  state     String
+  head      Int
+  inbox     Int
+  due       DateTime? @db.Timestamptz
+  fold      Json
+  version   String
+
+  @@index([state, flow], map: "instances_state")
+  @@index([due, flow], map: "instances_due")
+  @@index([by, flow, startedAt], map: "instances_by")
+  @@index([thread, segment], map: "instances_thread")
+  @@map("instances")
+}
+
+// The open_requests table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model OpenRequest {
+  address String
+  opened  BigInt
+
+  @@id([address, opened])
+  @@index([opened], map: "open_requests_opened")
+  @@map("open_requests")
+}
+
+// The person_streams table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model PersonStream {
+  entityId String  @map("entity_id")
+  person   String
+  holds    Boolean
+
+  @@id([entityId, person])
+  @@index([person, entityId], map: "person_streams_person")
+  @@map("person_streams")
+}
+
+// The person_marks table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model PersonMark {
+  kind  String @id
+  marks String
+
+  @@map("person_marks")
+}
+
+model OrderView {
+  id    String          @id
+  seq   Int
+  state Json
+  lines OrderViewLine[]
+
+  @@map("order_view")
+}
+
+model OrderViewLine {
+  order_id String
+  line     String
+  sku      String
+  quantity Int
+  order    OrderView @relation(fields: [order_id], references: [id], onDelete: Cascade)
+
+  @@id([order_id, line])
+  @@map("order_view_line")
+}
+
+// psytogen:models
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  role          String?
+  sessions      Session[]
+  accounts      Account[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model ApiKey {
+  id        String    @id
+  userId    String
+  name      String
+  hash      String    @unique
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("apiKey")
+}

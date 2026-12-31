@@ -1,0 +1,18 @@
+$ pnpm psytogen map --format text --around gateway:Order.notify
+gateway:Order.notify
+  module: Order
+  reaches: the shop's mail
+  sends: yes
+  file: backend/src/modules/Order/gateways/notify.ts
+surface:Agent.agent.send offers service:Agent.send
+surface:Order.order.triageStart offers service:Order.triageStart
+surface:Order.order.triageSend offers service:Order.triageSend
+surface:Order.order.triageRun offers service:Order.triageRun
+agent-tool:Order.Order.tell offers service:Order.tell
+flow:Order.Order.triage offers its agent agent-tool:Order.Order.tell
+service:Order.tell reaches gateway:Order.notify
+service:Order.triageRun starts flow:Order.Order.triage
+service:Order.triageStart starts flow:Order.Order.triage
+service:Agent.send sends a message to flow:Order.Order.triage
+service:Order.triageSend sends a message to flow:Order.Order.triage
+...

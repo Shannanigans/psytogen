@@ -1,0 +1,27 @@
+model {{Module}}Index {
+  id     String          @id
+  seq    Int
+  state  Json
+  by     String?
+  stage  String
+  title  String
+  model  String?
+  chunks {{Module}}Chunk[]
+
+  @@index([by, id])
+  @@map("{{index}}")
+}
+
+/// Its DDL is the hand-written migration `<stamp>_{{chunk}}`, outside Prisma's
+/// migrations: a column changed here is changed there by hand.
+model {{Module}}Chunk {
+  document_id String
+  chunk       Int
+  text        String
+  tsv         Unsupported("tsvector")?
+  embedding   Unsupported("halfvec({{dims}})")
+  document    {{Module}}Index @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@id([document_id, chunk])
+  @@map("{{chunk}}")
+}

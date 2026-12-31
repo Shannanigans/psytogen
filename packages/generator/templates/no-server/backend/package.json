@@ -1,0 +1,14 @@
+{
+	"name": "@{{name}}/backend",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc -b",
+		"test:unit": "vitest run --config ../vitest.config.ts"
+	},
+	"dependencies": {
+		"@psytogen/flow": "{{flow}}",
+		"@psytogen/mapper": "{{mapper}}",
+		"effect": "{{effect}}"
+	}
+}

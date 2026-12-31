@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/build
+**/*.tsbuildinfo
+**/*.test.ts
+**/*.test.tsx
+backend/generated
+backend/test
+docs
+storage
+compose.yaml

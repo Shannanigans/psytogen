@@ -1,0 +1,402 @@
+{
+	"version": 1,
+	"a": {
+		"ref": "main",
+		"commit": "1111111111111111111111111111111111111111",
+		"manifest": {
+			"version": 3,
+			"service": {
+				"name": "shop",
+				"path": ""
+			},
+			"layers": [
+				{
+					"kind": "layer",
+					"name": "features",
+					"mayImport": ["services"]
+				},
+				{
+					"kind": "layer",
+					"name": "services",
+					"mayImport": []
+				}
+			],
+			"clients": [
+				{
+					"kind": "client",
+					"name": "web",
+					"path": "web",
+					"layer": "features",
+					"form": "spa",
+					"pages": [
+						{
+							"kind": "page",
+							"name": "Home",
+							"client": "web",
+							"path": "/",
+							"reads": ["Order"],
+							"tools": []
+						}
+					]
+				}
+			],
+			"stores": [
+				{
+					"kind": "store",
+					"name": "main",
+					"engine": "postgres",
+					"tables": [
+						{
+							"kind": "table",
+							"name": "order_fact",
+							"store": "main",
+							"derived": false,
+							"relations": [
+								{
+									"to": "order_view",
+									"cardinality": "1-n"
+								}
+							]
+						},
+						{
+							"kind": "table",
+							"name": "order_view",
+							"store": "main",
+							"derived": true,
+							"relations": []
+						},
+						{
+							"kind": "table",
+							"name": "old_ledger",
+							"store": "main",
+							"derived": false,
+							"relations": []
+						}
+					]
+				}
+			],
+			"modules": [
+				{
+					"kind": "module",
+					"name": "Orders",
+					"path": "modules/orders",
+					"layer": "features",
+					"imports": ["Pricing"],
+					"pages": ["Home"],
+					"tables": ["order_fact", "order_view"],
+					"entities": [
+						{
+							"kind": "entity",
+							"name": "Order",
+							"module": "Orders",
+							"history": false,
+							"facts": [],
+							"tables": ["order_fact"]
+						}
+					],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "orders.list",
+							"module": "Orders",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Pricing",
+					"path": "modules/pricing",
+					"layer": "services",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "price.quote",
+							"module": "Pricing",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				}
+			],
+			"unmanaged": {
+				"modules": [],
+				"files": []
+			}
+		}
+	},
+	"b": {
+		"ref": ":worktree",
+		"commit": null,
+		"manifest": {
+			"version": 3,
+			"service": {
+				"name": "shop-2",
+				"path": ""
+			},
+			"layers": [
+				{
+					"kind": "layer",
+					"name": "features",
+					"mayImport": ["services"]
+				},
+				{
+					"kind": "layer",
+					"name": "services",
+					"mayImport": []
+				},
+				{
+					"kind": "layer",
+					"name": "providers",
+					"mayImport": []
+				}
+			],
+			"clients": [
+				{
+					"kind": "client",
+					"name": "web",
+					"path": "web",
+					"layer": "features",
+					"form": "spa",
+					"pages": [
+						{
+							"kind": "page",
+							"name": "Home",
+							"client": "web",
+							"path": "/",
+							"reads": ["Order"],
+							"tools": []
+						},
+						{
+							"kind": "page",
+							"name": "orders.detail",
+							"client": "web",
+							"path": "/orders/detail",
+							"reads": [],
+							"tools": []
+						}
+					]
+				}
+			],
+			"stores": [
+				{
+					"kind": "store",
+					"name": "main",
+					"engine": "postgres",
+					"tables": [
+						{
+							"kind": "table",
+							"name": "order_fact",
+							"store": "main",
+							"derived": false,
+							"relations": [
+								{
+									"to": "order_view",
+									"cardinality": "n-n"
+								}
+							]
+						},
+						{
+							"kind": "table",
+							"name": "order_view",
+							"store": "main",
+							"derived": false,
+							"relations": []
+						},
+						{
+							"kind": "table",
+							"name": "audit_log",
+							"store": "main",
+							"derived": false,
+							"stateful": true,
+							"relations": []
+						}
+					]
+				}
+			],
+			"modules": [
+				{
+					"kind": "module",
+					"name": "Orders",
+					"path": "modules/orders",
+					"layer": "features",
+					"imports": ["Pricing", "Shipping"],
+					"pages": ["Home"],
+					"tables": ["order_fact", "order_view"],
+					"entities": [
+						{
+							"kind": "entity",
+							"name": "Order",
+							"module": "Orders",
+							"history": true,
+							"facts": [],
+							"tables": ["order_fact"]
+						}
+					],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "orders.list",
+							"module": "Orders",
+							"binding": "mcp",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Pricing",
+					"path": "modules/pricing",
+					"layer": "providers",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "price.quote",
+							"module": "Pricing",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Shipping",
+					"path": "modules/shipping",
+					"layer": "services",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": []
+				}
+			],
+			"unmanaged": {
+				"modules": [],
+				"files": []
+			}
+		}
+	},
+	"differences": [
+		{
+			"path": ["clients", "web", "pages", "orders.detail"],
+			"kind": "added",
+			"after": {
+				"kind": "page",
+				"name": "orders.detail",
+				"client": "web",
+				"path": "/orders/detail",
+				"reads": [],
+				"tools": []
+			}
+		},
+		{
+			"path": ["layers", "providers"],
+			"kind": "added",
+			"after": {
+				"kind": "layer",
+				"name": "providers",
+				"mayImport": []
+			}
+		},
+		{
+			"path": ["modules", "Orders", "entities", "Order", "history"],
+			"kind": "changed",
+			"before": false,
+			"after": true
+		},
+		{
+			"path": ["modules", "Orders", "imports", "Shipping"],
+			"kind": "added",
+			"after": "Shipping"
+		},
+		{
+			"path": ["modules", "Orders", "surfaces", "orders.list", "binding"],
+			"kind": "changed",
+			"before": "trpc",
+			"after": "mcp"
+		},
+		{
+			"path": ["modules", "Pricing", "layer"],
+			"kind": "changed",
+			"before": "services",
+			"after": "providers"
+		},
+		{
+			"path": ["modules", "Shipping"],
+			"kind": "added",
+			"after": {
+				"kind": "module",
+				"name": "Shipping",
+				"path": "modules/shipping",
+				"layer": "services",
+				"imports": [],
+				"pages": [],
+				"tables": [],
+				"entities": [],
+				"surfaces": []
+			}
+		},
+		{
+			"path": ["service", "name"],
+			"kind": "changed",
+			"before": "shop",
+			"after": "shop-2"
+		},
+		{
+			"path": ["stores", "main", "tables", "audit_log"],
+			"kind": "added",
+			"after": {
+				"kind": "table",
+				"name": "audit_log",
+				"store": "main",
+				"derived": false,
+				"stateful": true,
+				"relations": []
+			}
+		},
+		{
+			"path": ["stores", "main", "tables", "old_ledger"],
+			"kind": "removed",
+			"before": {
+				"kind": "table",
+				"name": "old_ledger",
+				"store": "main",
+				"derived": false,
+				"relations": []
+			}
+		},
+		{
+			"path": [
+				"stores",
+				"main",
+				"tables",
+				"order_fact",
+				"relations",
+				"0",
+				"cardinality"
+			],
+			"kind": "changed",
+			"before": "1-n",
+			"after": "n-n"
+		},
+		{
+			"path": ["stores", "main", "tables", "order_view", "derived"],
+			"kind": "changed",
+			"before": true,
+			"after": false
+		}
+	]
+}

@@ -1,0 +1,102 @@
+{
+	"eval": "ship",
+	"flow": "Order.ship",
+	"results": [
+		{
+			"case": "recorded",
+			"point": "after-pack",
+			"change": "none",
+			"cutAt": 3,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		},
+		{
+			"case": "recorded",
+			"point": "after-pack",
+			"change": "no-pause",
+			"cutAt": 3,
+			"verdict": "fail",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": [
+				{
+					"seq": 4,
+					"recorded": "wait_started",
+					"replayed": "step_completed"
+				},
+				{
+					"seq": 5,
+					"recorded": "wait_ended",
+					"replayed": "flow_completed"
+				},
+				{
+					"seq": 6,
+					"recorded": "step_completed",
+					"replayed": null
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,1287 @@
+{
+	"clients": [
+		{
+			"form": "spa",
+			"kind": "client",
+			"layer": "client",
+			"name": "web",
+			"pages": [
+				{
+					"access": "signed-in",
+					"client": "web",
+					"kind": "page",
+					"name": "/",
+					"path": "/",
+					"reads": [],
+					"tools": []
+				},
+				{
+					"access": "anyone",
+					"client": "web",
+					"kind": "page",
+					"name": "/sign-in",
+					"path": "/sign-in",
+					"reads": [],
+					"tools": []
+				},
+				{
+					"access": "signed-in",
+					"client": "web",
+					"kind": "page",
+					"name": "/chat/:id",
+					"path": "/chat/:id",
+					"reads": [],
+					"streams": ["Order.fulfil"],
+					"tools": []
+				},
+				{
+					"access": "signed-in",
+					"client": "web",
+					"kind": "page",
+					"name": "/talk/:id",
+					"path": "/talk/:id",
+					"reads": [],
+					"streams": ["Order.triage"],
+					"tools": ["lookup"]
+				}
+			],
+			"path": "client"
+		}
+	],
+	"entryPoints": [
+		{
+			"file": "backend/src/api/router/router.ts",
+			"kind": "entrypoint",
+			"name": "@demo/backend/router",
+			"types": ["AppRouter"],
+			"values": []
+		}
+	],
+	"layers": [
+		{
+			"kind": "layer",
+			"mayImport": ["providers"],
+			"name": "modules"
+		},
+		{
+			"kind": "layer",
+			"mayImport": [],
+			"name": "providers"
+		},
+		{
+			"kind": "layer",
+			"mayImport": ["modules", "providers"],
+			"name": "wiring"
+		},
+		{
+			"kind": "layer",
+			"mayImport": ["wiring"],
+			"name": "api"
+		},
+		{
+			"kind": "layer",
+			"mayImport": ["api"],
+			"name": "client"
+		}
+	],
+	"modules": [
+		{
+			"entities": [],
+			"imports": ["Trpc"],
+			"kind": "module",
+			"layer": "api",
+			"name": "Router",
+			"pages": [],
+			"path": "backend/src/api/router",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [
+				{
+					"facts": [{ "name": "AgentConfigured" }, { "name": "AgentRetired" }],
+					"history": true,
+					"kind": "entity",
+					"module": "Agent",
+					"name": "Agent",
+					"tables": ["facts"]
+				}
+			],
+			"imports": ["Journal", "Procedures"],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Agent",
+			"pages": [],
+			"path": "backend/src/modules/Agent",
+			"readModels": [
+				{
+					"from": ["Agent"],
+					"kept": ["inline"],
+					"kind": "readmodel",
+					"module": "Agent",
+					"name": "agents",
+					"rebuild": "backend/src/modules/Agent/registration.ts",
+					"tables": ["agents", "agent_tools", "agent_delegates"]
+				}
+			],
+			"services": [
+				{
+					"description": "Follows one Agent by its id: each fact's seq and kind as it lands.",
+					"file": "backend/src/modules/Agent/services/follow.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String, after: Schema.Number })",
+					"kind": "service",
+					"module": "Agent",
+					"name": "follow",
+					"reads": ["Agent"],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Reads one Agent by its id: its state and the seq of its last fact.",
+					"file": "backend/src/modules/Agent/services/get.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Agent",
+					"name": "get",
+					"reads": ["Agent"],
+					"services": [],
+					"writes": []
+				}
+			],
+			"surfaces": [
+				{
+					"access": "role:admin",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Agent",
+					"name": "agent.configure",
+					"reads": ["Agent"],
+					"shape": "mutation · input z.object({ id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/), persona: z.string(), model: z.string(), tools: z.array(z.string().min(1)).max(64), delegates: z.array(z.string().min(1)).max(64).optional(), responsibilities: z.string().optional(), })",
+					"writes": ["Agent"]
+				},
+				{
+					"access": "role:admin",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Agent",
+					"name": "agent.retire",
+					"reads": ["Agent"],
+					"shape": "mutation · input z.object({ id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/) })",
+					"writes": ["Agent"]
+				},
+				{
+					"access": "role:admin",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Agent",
+					"name": "agent.list",
+					"reads": ["agents"],
+					"shape": "query",
+					"writes": []
+				},
+				{
+					"access": "role:admin",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Agent",
+					"name": "agent.get",
+					"offers": "Agent.get",
+					"reads": ["Agent"],
+					"shape": "query · input get.input",
+					"writes": []
+				},
+				{
+					"access": "role:admin",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Agent",
+					"name": "agent.follow",
+					"offers": "Agent.follow",
+					"reads": ["Agent"],
+					"shape": "subscription · input followAgent.input",
+					"writes": []
+				}
+			],
+			"tables": ["agents", "agent_tools", "agent_delegates"]
+		},
+		{
+			"entities": [],
+			"imports": ["Env", "Journal"],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Auth",
+			"pages": [],
+			"path": "backend/src/modules/Auth",
+			"surfaces": [
+				{
+					"access": "anyone",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Auth",
+					"name": "GET /api/auth/*",
+					"reads": [],
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Auth",
+					"name": "POST /api/auth/*",
+					"reads": [],
+					"writes": []
+				}
+			],
+			"tables": ["user", "session", "account", "verification"]
+		},
+		{
+			"entities": [
+				{
+					"facts": [
+						{ "name": "DocumentEmbedded" },
+						{ "name": "DocumentIndexed" },
+						{ "name": "DocumentReceived" },
+						{ "name": "DocumentSplit" }
+					],
+					"history": true,
+					"kind": "entity",
+					"module": "Document",
+					"name": "Document",
+					"tables": ["facts"]
+				}
+			],
+			"evals": [
+				{
+					"changes": ["none", "dims-halved"],
+					"flow": "Document.bench",
+					"kind": "eval",
+					"module": "Document",
+					"name": "bench",
+					"pass": {
+						"score": 0.8
+					},
+					"points": [
+						{
+							"name": "after-start"
+						}
+					]
+				},
+				{
+					"changes": ["none", "uncited"],
+					"flow": "Document.answer",
+					"kind": "eval",
+					"module": "Document",
+					"name": "answer",
+					"pass": {
+						"score": 0.8
+					},
+					"points": [
+						{
+							"after": "retrieve",
+							"name": "after-retrieve"
+						}
+					]
+				}
+			],
+			"flows": [
+				{
+					"kind": "flow",
+					"module": "Document",
+					"name": "Document.ingest",
+					"waits": {
+						"retry": {
+							"answer": "role:admin"
+						}
+					}
+				},
+				{
+					"asks": [
+						{
+							"name": "answer",
+							"turns": 4
+						}
+					],
+					"kind": "flow",
+					"models": ["default"],
+					"module": "Document",
+					"name": "Document.answer",
+					"offers": ["Document.search"],
+					"waits": {
+						"retry": {
+							"answer": "role:admin"
+						}
+					}
+				},
+				{
+					"kind": "flow",
+					"module": "Document",
+					"name": "Document.bench",
+					"waits": {
+						"retry": {
+							"answer": "role:admin"
+						}
+					}
+				}
+			],
+			"imports": ["Journal", "Models", "Procedures"],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Document",
+			"pages": [],
+			"path": "backend/src/modules/Document",
+			"readModels": [
+				{
+					"from": ["Document"],
+					"kept": ["inline"],
+					"kind": "readmodel",
+					"module": "Document",
+					"name": "index",
+					"rebuild": "backend/src/modules/Document/registration.ts",
+					"tables": ["document_index", "document_chunk"]
+				}
+			],
+			"services": [
+				{
+					"description": "Follows one Document by its id: each fact's seq and kind as it lands.",
+					"file": "backend/src/modules/Document/services/follow.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String, after: Schema.Number })",
+					"kind": "service",
+					"module": "Document",
+					"name": "follow",
+					"reads": ["Document"],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Reads one Document by its id: its state and the seq of its last fact.",
+					"file": "backend/src/modules/Document/services/get.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Document",
+					"name": "get",
+					"reads": ["Document"],
+					"services": [],
+					"writes": []
+				}
+			],
+			"surfaces": [
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.ingestStart",
+					"reads": ["facts"],
+					"shape": "mutation · input z.object({ id: z.string().min(1), title: atMost(z.string(), FLOWS[ingestFlow].TITLE), text: atMost(z.string(), FLOWS[ingestFlow].TEXT), from: startedFrom, })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.ingestFollow",
+					"reads": ["Document"],
+					"shape": "subscription · input z.object({ id: z.string() })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.get",
+					"offers": "Document.get",
+					"reads": ["Document"],
+					"shape": "query · input get.input",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.follow",
+					"offers": "Document.follow",
+					"reads": ["Document"],
+					"shape": "subscription · input followDocument.input",
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.ingestSignal",
+					"reads": ["Document"],
+					"shape": "mutation · input z.object({ id: z.string(), name: z.string(), payload: z.unknown(), key: z.string().min(1).optional(), })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.answerStart",
+					"reads": ["facts"],
+					"shape": "mutation · input z.object({ id: z.string().min(1), question: atMost(z.string(), FLOWS[answerFlow].QUESTION), from: startedFrom, })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.answerFollow",
+					"reads": ["Document"],
+					"shape": "subscription · input z.object({ id: z.string() })",
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.answerSignal",
+					"reads": ["Document"],
+					"shape": "mutation · input z.object({ id: z.string(), name: z.string(), payload: z.unknown(), key: z.string().min(1).optional(), })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.benchStart",
+					"reads": ["facts"],
+					"shape": "mutation · input z.object({ id: z.string().min(1), documents: atMost(z.array(z.string()), FLOWS[benchFlow].DOCUMENTS), queries: atMost( z.array( z.object({ id: z.string(), text: atMost(z.string(), FLOWS[benchFlow].QUERY), }), ), FLOWS[benchFlow].QUERIES, ), from: startedFrom, })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.benchFollow",
+					"reads": ["Document"],
+					"shape": "subscription · input z.object({ id: z.string() })",
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Document",
+					"name": "document.benchSignal",
+					"reads": ["Document"],
+					"shape": "mutation · input z.object({ id: z.string(), name: z.string(), payload: z.unknown(), key: z.string().min(1).optional(), })",
+					"writes": []
+				}
+			],
+			"tables": ["document_index", "document_chunk"]
+		},
+		{
+			"entities": [],
+			"imports": ["Env", "Procedures"],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Journal",
+			"pages": [],
+			"path": "backend/src/modules/Journal",
+			"surfaces": [],
+			"tables": ["facts"]
+		},
+		{
+			"commands": [
+				{
+					"kind": "command",
+					"module": "Order",
+					"name": "order.hello",
+					"needs": []
+				}
+			],
+			"entities": [
+				{
+					"facts": [{ "name": "OrderCreated" }, { "name": "OrderNoted" }],
+					"history": true,
+					"kind": "entity",
+					"module": "Order",
+					"name": "Order",
+					"tables": ["facts"]
+				}
+			],
+			"evals": [
+				{
+					"changes": ["none", "pause-2ms"],
+					"flow": "Order.fulfil",
+					"kind": "eval",
+					"module": "Order",
+					"name": "fulfil",
+					"pass": {
+						"differing": 0
+					},
+					"points": [
+						{
+							"name": "after-start"
+						},
+						{
+							"name": "until-pause",
+							"until": "pause"
+						}
+					]
+				},
+				{
+					"changes": ["none", "model-swapped"],
+					"flow": "Order.triage",
+					"kind": "eval",
+					"module": "Order",
+					"name": "triage",
+					"pass": {
+						"differing": 0
+					},
+					"points": [
+						{
+							"name": "after-start",
+							"until": "turn-1-1"
+						},
+						{
+							"after": "configure",
+							"name": "after-configure",
+							"until": "turn-1-1"
+						}
+					]
+				}
+			],
+			"flows": [
+				{
+					"kind": "flow",
+					"module": "Order",
+					"name": "Order.fulfil",
+					"waits": {
+						"retry": {
+							"answer": "role:admin"
+						}
+					}
+				},
+				{
+					"approval": {
+						"access": true
+					},
+					"approvers": {
+						"Order.lookup": "the person it acts for or role:admin",
+						"delegate": "the person it acts for"
+					},
+					"asks": [
+						{
+							"name": "task",
+							"turns": 4
+						},
+						{
+							"name": "turn-*",
+							"turns": 4
+						}
+					],
+					"kind": "flow",
+					"models": ["default"],
+					"module": "Order",
+					"name": "Order.triage",
+					"offers": ["Order.lookup", "access", "delegate"],
+					"starts": ["Order.triage"],
+					"waits": {
+						"end": {
+							"answer": "starter"
+						},
+						"message": {
+							"answer": "starter"
+						},
+						"reply": {
+							"answer": "flow"
+						},
+						"request": {
+							"answer": "flow",
+							"notifies": 50
+						},
+						"retry": {
+							"answer": "role:admin"
+						}
+					}
+				}
+			],
+			"imports": [
+				"Agent",
+				"Auth",
+				"Command",
+				"Journal",
+				"Models",
+				"Pages",
+				"Procedures",
+				"Rates"
+			],
+			"kind": "module",
+			"layer": "modules",
+			"name": "Order",
+			"pages": [],
+			"path": "backend/src/modules/Order",
+			"readModels": [
+				{
+					"from": ["Order"],
+					"kept": ["after"],
+					"kind": "readmodel",
+					"module": "Order",
+					"name": "totals",
+					"rebuild": "backend/src/modules/Order/registration.ts",
+					"tables": ["totals"]
+				},
+				{
+					"from": ["Order"],
+					"kept": ["inline"],
+					"kind": "readmodel",
+					"module": "Order",
+					"name": "select",
+					"rebuild": "backend/src/modules/Order/registration.ts",
+					"tables": ["select"]
+				}
+			],
+			"services": [
+				{
+					"description": "Creates one Order by its id, once.",
+					"file": "backend/src/modules/Order/services/create.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "create",
+					"reads": ["Order"],
+					"services": [],
+					"writes": ["Order"]
+				},
+				{
+					"description": "Follows one Order by its id: each fact's seq and kind as it lands.",
+					"file": "backend/src/modules/Order/services/follow.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String, after: Schema.Number })",
+					"kind": "service",
+					"module": "Order",
+					"name": "follow",
+					"reads": ["Order"],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Reads one Order by its id: its state and the seq of its last fact.",
+					"file": "backend/src/modules/Order/services/get.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "get",
+					"reads": ["Order"],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Counts one Order's facts.",
+					"file": "backend/src/modules/Order/services/leaky.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "leaky",
+					"services": []
+				},
+				{
+					"description": "Answers the id it is given.",
+					"file": "backend/src/modules/Order/services/list.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "list",
+					"reads": [],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Looks up one Order by its id: its state and the seq of its last fact.",
+					"file": "backend/src/modules/Order/services/lookup.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "lookup",
+					"reads": ["Order"],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Records a note on one Order by its id.",
+					"file": "backend/src/modules/Order/services/note.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String, text: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "note",
+					"reads": ["Order"],
+					"services": [],
+					"writes": ["Order"]
+				},
+				{
+					"description": "Answers ok.",
+					"file": "backend/src/modules/Order/services/ping.ts",
+					"gateways": [],
+					"input": "Schema.Struct({})",
+					"kind": "service",
+					"module": "Order",
+					"name": "ping",
+					"reads": [],
+					"services": [],
+					"writes": []
+				},
+				{
+					"description": "Reads one Order and today's rate of a currency.",
+					"file": "backend/src/modules/Order/services/quote.ts",
+					"gateways": ["rateOf"],
+					"input": "Schema.Struct({ id: Schema.String, currency: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "quote",
+					"reads": ["Order"],
+					"sends": ["rateOf"],
+					"services": ["Order.get"],
+					"writes": []
+				},
+				{
+					"description": "Relates two Orders by their ids, noting each on the other.",
+					"file": "backend/src/modules/Order/services/relate.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ a: Schema.String, b: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "relate",
+					"reads": ["Order"],
+					"services": [],
+					"writes": ["Order"]
+				},
+				{
+					"description": "Reads one Order by its id: its state, the seq of its last fact, and the seq its totals hold.",
+					"file": "backend/src/modules/Order/services/status.ts",
+					"gateways": [],
+					"input": "Schema.Struct({ id: Schema.String })",
+					"kind": "service",
+					"module": "Order",
+					"name": "status",
+					"reads": ["Order", "totals"],
+					"services": ["Order.get"],
+					"writes": []
+				}
+			],
+			"surfaces": [
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.fulfilStart",
+					"reads": ["facts"],
+					"shape": "mutation · input z.object({ id: z.string().min(1), from: startedFrom, })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.fulfilFollow",
+					"reads": ["Order"],
+					"shape": "subscription · input z.object({ id: z.string() })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.get",
+					"offers": "Order.get",
+					"reads": ["Order"],
+					"shape": "query · input get.input",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.follow",
+					"offers": "Order.follow",
+					"reads": ["Order"],
+					"shape": "subscription · input followOrder.input",
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.fulfilSignal",
+					"reads": ["Order"],
+					"shape": "mutation · input z.object({ id: z.string(), name: z.string(), payload: z.unknown(), key: z.string().min(1).optional(), })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.triageStart",
+					"reads": ["Agent", "facts"],
+					"shape": "mutation · input z.object({ id: z.string().min(1), agent: z.string(), from: startedFrom, })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.triageFollow",
+					"reads": ["Order"],
+					"shape": "subscription · input z.object({ id: z.string() })",
+					"writes": []
+				},
+				{
+					"access": "anyone",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.triageSignal",
+					"reads": ["Order"],
+					"shape": "mutation · input z.object({ id: z.string(), name: z.string(), payload: z.unknown(), key: z.string().min(1).optional(), })",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.list",
+					"offers": "Order.list",
+					"reads": [],
+					"shape": "query · input list.input",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Order",
+					"name": "GET /ping",
+					"offers": "Order.ping",
+					"reads": [],
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.status",
+					"offers": "Order.status",
+					"reads": ["Order", "totals"],
+					"shape": "query · input status.input",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.note",
+					"offers": "Order.note",
+					"reads": ["Order"],
+					"shape": "mutation · input note.input",
+					"writes": ["Order"]
+				},
+				{
+					"access": "signed-in",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Order",
+					"name": "GET /order/status/:id",
+					"offers": "Order.status",
+					"reads": ["Order", "totals"],
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.relate",
+					"offers": "Order.relate",
+					"reads": ["Order"],
+					"shape": "mutation · input relate.input",
+					"writes": ["Order"]
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.quote",
+					"offers": "Order.quote",
+					"reads": ["Order"],
+					"shape": "query · input quote.input",
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Order",
+					"name": "order.leaky",
+					"offers": "Order.leaky",
+					"shape": "query · input leaky.input"
+				}
+			],
+			"tables": ["totals", "select"]
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Command",
+			"pages": [],
+			"path": "backend/src/providers/command",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Csp",
+			"pages": [],
+			"path": "backend/src/providers/csp",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Env",
+			"pages": [],
+			"path": "backend/src/providers/env",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Models",
+			"pages": [],
+			"path": "backend/src/providers/models",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Pages",
+			"pages": [],
+			"path": "backend/src/providers/pages",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Procedures",
+			"pages": [],
+			"path": "backend/src/providers/procedures",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [],
+			"kind": "module",
+			"layer": "providers",
+			"name": "Rates",
+			"pages": [],
+			"path": "backend/src/providers/rates",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": ["Command", "Env", "Order"],
+			"kind": "module",
+			"layer": "wiring",
+			"name": "CommandRunner",
+			"pages": [],
+			"path": "backend/src/wiring/command-runner",
+			"surfaces": [],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": ["Auth", "Journal", "Order", "Procedures", "Trpc"],
+			"kind": "module",
+			"layer": "wiring",
+			"name": "Mcp",
+			"pages": [],
+			"path": "backend/src/wiring/mcp",
+			"surfaces": [
+				{
+					"access": "signed-in",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Mcp",
+					"name": "POST /mcp",
+					"reads": ["Order", "totals"],
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "mcp",
+					"kind": "surface",
+					"module": "Mcp",
+					"name": "order_lookup",
+					"offers": "Order.list",
+					"reads": [],
+					"writes": []
+				},
+				{
+					"access": "signed-in",
+					"binding": "mcp",
+					"kind": "surface",
+					"module": "Mcp",
+					"name": "order_status",
+					"offers": "Order.status",
+					"reads": ["Order", "totals"],
+					"writes": []
+				}
+			],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": [
+				"Agent",
+				"Auth",
+				"Csp",
+				"Document",
+				"Env",
+				"Journal",
+				"Mcp",
+				"Order",
+				"Procedures",
+				"Trpc",
+				"Web"
+			],
+			"kind": "module",
+			"layer": "wiring",
+			"name": "Server",
+			"pages": [],
+			"path": "backend/src/wiring/server",
+			"surfaces": [
+				{
+					"access": "anyone",
+					"binding": "http",
+					"kind": "surface",
+					"module": "Server",
+					"name": "GET /health",
+					"reads": [],
+					"writes": []
+				}
+			],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": ["Agent", "Document", "Order", "Procedures"],
+			"kind": "module",
+			"layer": "wiring",
+			"name": "Trpc",
+			"pages": [],
+			"path": "backend/src/wiring/trpc",
+			"surfaces": [
+				{
+					"access": "signed-in",
+					"binding": "trpc",
+					"kind": "surface",
+					"module": "Trpc",
+					"name": "me",
+					"reads": [],
+					"shape": "query",
+					"writes": []
+				}
+			],
+			"tables": []
+		},
+		{
+			"entities": [],
+			"imports": ["Trpc"],
+			"kind": "module",
+			"layer": "wiring",
+			"name": "Web",
+			"pages": [],
+			"path": "backend/src/wiring/web",
+			"surfaces": [],
+			"tables": []
+		}
+	],
+	"service": {
+		"name": "demo",
+		"path": "backend"
+	},
+	"stores": [
+		{
+			"engine": "postgres",
+			"kind": "store",
+			"name": "db",
+			"tables": [
+				{
+					"derived": false,
+					"kind": "table",
+					"name": "facts",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "agents",
+					"relations": [
+						{
+							"cardinality": "1-n",
+							"to": "agent_tools"
+						},
+						{
+							"cardinality": "1-n",
+							"to": "agent_delegates"
+						},
+						{
+							"cardinality": "1-n",
+							"held": "column",
+							"to": "agent_delegates"
+						}
+					],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "agent_tools",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "agent_delegates",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "totals",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "select",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "document_index",
+					"relations": [
+						{
+							"cardinality": "1-n",
+							"to": "document_chunk"
+						}
+					],
+					"store": "db"
+				},
+				{
+					"derived": true,
+					"kind": "table",
+					"name": "document_chunk",
+					"relations": [],
+					"store": "db"
+				},
+				{
+					"derived": false,
+					"kind": "table",
+					"name": "user",
+					"relations": [
+						{
+							"cardinality": "1-n",
+							"to": "session"
+						},
+						{
+							"cardinality": "1-n",
+							"to": "account"
+						},
+						{
+							"cardinality": "1-n",
+							"held": "column",
+							"to": "agents"
+						}
+					],
+					"stateful": true,
+					"store": "db"
+				},
+				{
+					"derived": false,
+					"kind": "table",
+					"name": "session",
+					"relations": [],
+					"stateful": true,
+					"store": "db"
+				},
+				{
+					"derived": false,
+					"kind": "table",
+					"name": "account",
+					"relations": [],
+					"stateful": true,
+					"store": "db"
+				},
+				{
+					"derived": false,
+					"kind": "table",
+					"name": "verification",
+					"relations": [],
+					"stateful": true,
+					"store": "db"
+				}
+			]
+		}
+	],
+	"unmanaged": {
+		"files": [],
+		"modules": []
+	},
+	"version": 3
+}

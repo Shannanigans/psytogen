@@ -1,0 +1,25 @@
+[
+	{
+		"path": ["modules", "Orders", "surfaces", "placeOrder"],
+		"kind": "removed",
+		"before": {
+			"kind": "surface",
+			"name": "placeOrder",
+			"module": "Orders"
+		}
+	},
+	{
+		"path": [
+			"stores",
+			"main",
+			"tables",
+			"order_fact",
+			"relations",
+			"0",
+			"cardinality"
+		],
+		"kind": "changed",
+		"before": "1-n",
+		"after": "n-n"
+	}
+]

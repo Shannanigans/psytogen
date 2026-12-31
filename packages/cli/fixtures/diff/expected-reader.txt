@@ -1,0 +1,30 @@
++ clients.web.pages["orders.detail"]
+- modules.Billing
+- modules.Orders.readModels
++ modules.Orders.surfaces["orders.list"].access
++ modules.Orders.surfaces["orders.list"].binding
++ modules.Orders.surfaces["orders.list"].file
++ modules.Orders.surfaces["orders.list"].offers
++ modules.Orders.surfaces["orders.list"].reads
++ modules.Orders.surfaces["orders.list"].shape
++ modules.Orders.surfaces["orders.list"].writes
++ modules.Orders.surfaces["orders.place"]
++ stores.main.tables.Invoice
++ stores.main.tables.order_fact.relations.0
++ stores.main.tables.order_view.columns.factId
+~ stores.main.tables.order_view.derived: true -> false
+differences: 15 · added 12 · removed 2 · changed 1
++ sighted surface orders.list (trpc) modules/orders/surfaces.ts
++ sighted surface orders.list (trpc) src/modules/orders/router.ts
++ sighted table Invoice
+- sighted table order_fact
++ sighted table order_fact
+- deviation surface-not-found modules/orders/surfaces.ts: orders.list is declared but not sighted
++ deviation surface-not-found modules/orders/surfaces.ts: orders.place is declared but not sighted
++ deviation table-unowned prisma/schema.prisma: table "Invoice" belongs to no module; list it in the tables of the module that owns it
++ deviation unmanaged-file src/modules/orders/router.ts: no declaration covers it
++ deviation unmanaged-file src/modules/orders/services/list.ts: no declaration covers it
++ deviation unmanaged-file src/providers/offers/offers.ts: no declaration covers it
++ deviation unmanaged-file src/providers/procedures/trpc.ts: no declaration covers it
++ deviation unmanaged-file src/wiring/trpc/appRouter.ts: no declaration covers it
+sightings: added 11 · removed 2 · deviations 2 → 8

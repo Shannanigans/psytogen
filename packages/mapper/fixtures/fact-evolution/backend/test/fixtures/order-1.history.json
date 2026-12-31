@@ -1,0 +1,38 @@
+{
+	"id": "Order.fulfil:Order-1",
+	"facts": [
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 1,
+			"kind": "flow_started",
+			"payload": {
+				"type": "flow_started",
+				"flow": "Order.fulfil",
+				"input": {
+					"id": "Order-1"
+				}
+			},
+			"recordedAt": "2026-11-05T00:00:00.000Z"
+		},
+		{
+			"entityId": "Order-1",
+			"seq": 1,
+			"kind": "OrderCreated",
+			"payload": {
+				"type": "OrderCreated",
+				"id": "Order-1"
+			},
+			"recordedAt": "2026-11-05T00:00:00.001Z"
+		},
+		{
+			"entityId": "Order-1",
+			"seq": 2,
+			"kind": "OrderShipped",
+			"payload": {
+				"type": "OrderShipped",
+				"id": "Order-1"
+			},
+			"recordedAt": "2026-11-05T00:00:00.002Z"
+		}
+	]
+}

@@ -1,0 +1,4 @@
+flows changed with their version the same: 1
+  Order.fulfil · version 1 · 2 open · new: step stock; next: raise its version, then psytogen add migration Order.fulfil --from 1; or, where what is open may go on by this code, --safe-change Order.fulfil:c2fa317c
+…
+plan: stops: what is open of Order.fulfil would go on by changed code, its version the same; next: as each line says

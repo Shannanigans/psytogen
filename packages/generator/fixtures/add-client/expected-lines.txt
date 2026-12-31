@@ -1,0 +1,163 @@
+# The insertions addClient makes, by hand before the code. Each section is
+# "== <file> <anchor>", then the lines as they stand in the file directly above
+# that anchor, indentation included; a line starting "= " is one the file
+# already holds between those lines and the anchor, which the add did not
+# insert. A section marked "(auth)" is made only in a project with auth.
+== tsconfig.json references
+		{ "path": "./clients/web" },
+== backend/psytogen.ts include
+		"clients/web/src/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}",
+== backend/psytogen.ts layers
+export const client = psytogen.defineLayer({
+	name: "client",
+	mayImport: ["api", "paths"],
+});
+== backend/psytogen.ts clients
+export const web = psytogen.defineClient({
+	name: "web",
+	path: "clients/web",
+	layer: "client",
+	form: "spa",
+});
+== backend/psytogen.ts modulePaths
+	"backend/src/paths",
+= 	"backend/src/providers/pages",
+= 	"backend/src/wiring/clients/web",
+== backend/psytogen.ts modulePaths
+	"backend/src/providers/pages",
+= 	"backend/src/wiring/clients/web",
+== backend/src/providers/pages/pages.ts pages-imports
+import { definePage } from "@psytogen/mapper/declare";
+== backend/src/providers/pages/pages.ts pages
+export const webHomePage = definePage({
+	name: "home",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+=a export const webSignInPage = definePage({
+=a 	name: "signIn",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webSignUpPage = definePage({
+=a 	name: "signUp",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webVerifyEmailPage = definePage({
+=a 	name: "verifyEmail",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webResetPasswordPage = definePage({
+=a 	name: "resetPassword",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+== backend/src/providers/pages/pages.ts pages (auth)
+export const webSignInPage = definePage({
+	name: "signIn",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+=a export const webSignUpPage = definePage({
+=a 	name: "signUp",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webVerifyEmailPage = definePage({
+=a 	name: "verifyEmail",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webResetPasswordPage = definePage({
+=a 	name: "resetPassword",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+== backend/src/providers/pages/pages.ts pages (auth)
+export const webSignUpPage = definePage({
+	name: "signUp",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+=a export const webVerifyEmailPage = definePage({
+=a 	name: "verifyEmail",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+=a export const webResetPasswordPage = definePage({
+=a 	name: "resetPassword",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+== backend/src/providers/pages/pages.ts pages (auth)
+export const webVerifyEmailPage = definePage({
+	name: "verifyEmail",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+=a export const webResetPasswordPage = definePage({
+=a 	name: "resetPassword",
+=a 	client: "web",
+=a 	reads: [],
+=a 	tools: [],
+=a });
+== backend/src/providers/pages/pages.ts pages (auth)
+export const webResetPasswordPage = definePage({
+	name: "resetPassword",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+== backend/src/providers/pages/urls.ts client-urls-imports
+import { urls as webUrls } from "../../paths/web.ts";
+== backend/src/providers/pages/urls.ts client-urls
+	web: webUrls,
+== backend/src/providers/env/env.ts config (auth)
+export const WEB_PORT = Config.Port("WEB_PORT").pipe(Config.withDefault(5173));
+== backend/src/modules/Auth/auth.ts env-imports (auth)
+	WEB_PORT,
+== backend/src/modules/Auth/auth.ts dev-servers (auth)
+	WEB_PORT,
+== backend/psytogen.ts modulePaths
+	"backend/src/wiring/clients/web",
+== backend/src/wiring/server/app.ts route-imports
+import { mountWeb as mountWebClient } from "../clients/web/web.ts";
+= import { type AppRouter, appRouter } from "../trpc/appRouter.ts";
+= import { mountHooks } from "./hooks.ts";
+= import { mountSecurity } from "./security.ts";
+= import { mountTelemetry } from "./telemetry.ts";
+== backend/src/wiring/server/app.ts routes
+	mountWebClient(app);
+# The client's lines in compose.yaml, each directly above its YAML anchor,
+# # psytogen:<anchor>, at the anchor's indentation: the volume over its packages
+# and the one beside it, then its dev server's port.
+== compose.yaml client-volumes
+    - client_web_node_modules:/app/clients/web/node_modules
+    - ./clients/web/node_modules/.compose:/keep/clients/web
+== compose.yaml client-volume-names
+  client_web_node_modules:
+== compose.yaml client-environment
+    WEB_PORT: ${WEB_PORT:-5173}
+== compose.yaml client-ports
+      - "127.0.0.1:${WEB_PORT:-5173}:${WEB_PORT:-5173}"
+# The briefing's bullet, short and ending with its Detail: line, directly
+# above its Markdown anchor, <!-- psytogen:runtime -->, at column 0.
+== CLAUDE.md runtime
+- The client `web`: `clients/web/` (`@demo/web`), form `spa` at `/`;
+  `pnpm dev` serves it on `WEB_PORT`; routes in `src/app-routes.tsx`.
+  Detail: `pnpm psytogen project-client --help`.

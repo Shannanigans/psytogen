@@ -1,0 +1,6 @@
+step "the plan" plan --mark-undone
+step "the servers paused" node backend/deploy/pause.ts pause
+step "the database's migrations" migrations
+step "rows found wrong, folded again" node_modules/.bin/psytogen refold --apply
+step "the plan again, on the migrated database" plan
+step "the flows' instances carried to this version" migrate

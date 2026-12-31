@@ -1,0 +1,6 @@
+{
+	"name": "@fx/bare",
+	"private": true,
+	"type": "module",
+	"main": "./index.js"
+}

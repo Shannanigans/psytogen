@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The facts: one row per entry, never changed.
+model Ledger {
+  id      String  @id
+  tallies Tally[]
+}
+
+// Derived from the ledger: its rows go with their ledger row.
+model Tally {
+  id       String @id
+  ledgerId String
+  ledger   Ledger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+}

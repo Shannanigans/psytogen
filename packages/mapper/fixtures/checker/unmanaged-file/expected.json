@@ -1,0 +1,10 @@
+{
+	"deviations": [
+		{ "kind": "unmanaged-file", "file": "modules/orders/stray.ts" }
+	],
+	"unresolved": [],
+	"undeclaredInUnmanaged": [],
+	"importsIntoUnmanaged": [],
+	"excused": [],
+	"unwritten": []
+}

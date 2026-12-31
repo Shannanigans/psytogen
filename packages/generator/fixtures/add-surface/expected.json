@@ -1,0 +1,1509 @@
+{
+	"auth": [
+		{
+			"surface": "Order.get",
+			"options": {
+				"binding": "trpc"
+			},
+			"written": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/services/get.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["protectedProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\tserve,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": ["import { get as orderGet } from \"./services/get.ts\";"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"get: protectedProcedure.input(orderGet.input).query(serve(orderGet)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const getSurface = defineSurface({",
+						"\tname: \"order.get\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"get answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"get\",",
+						"\t});",
+						"\tawait expect(call(null)).rejects.toMatchObject({",
+						"\t\tcode: \"UNAUTHORIZED\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(null))).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.find",
+			"options": {
+				"binding": "trpc",
+				"access": "anyone"
+			},
+			"written": ["backend/src/modules/Order/services/find.ts"],
+			"skipped": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["publicProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "offer-imports",
+					"lines": ["serve,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"./services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"find: publicProcedure.input(orderFind.input).query(serve(orderFind)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const findSurface = defineSurface({",
+						"\tname: \"order.find\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"find answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"find\",",
+						"\t});",
+						"\tawait expect(call(null)).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(null))).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.remove",
+			"options": {
+				"binding": "trpc",
+				"kind": "mutation",
+				"access": "role:admin"
+			},
+			"written": [
+				"backend/src/modules/Order/services/remove.test.ts",
+				"backend/src/modules/Order/services/remove.ts"
+			],
+			"skipped": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/providers/procedures/roles.ts",
+					"anchor": "roles",
+					"lines": ["export const ADMIN = \"admin\";"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/providers/procedures/roles.ts",
+					"anchor": "role-list",
+					"lines": ["ADMIN,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\tADMIN,",
+						"\t// psytogen:role-imports",
+						"} from \"../../providers/procedures/roles.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rule-imports",
+					"lines": ["hasRole,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rule-imports",
+					"lines": ["rule,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rules",
+					"lines": [
+						"",
+						"export const holdsAdmin = rule(hasRole(ADMIN));",
+						"",
+						"export const HOLDS_ADMIN_REFUSED = {",
+						"\treason: `this service is for a person holding the role ${ADMIN}`,",
+						"\tnext: \"ask an admin for the role\",",
+						"};"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["protectedProcedure,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "offer-imports",
+					"lines": ["serve,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { remove as orderRemove } from \"./services/remove.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"remove: protectedProcedure",
+						"\t.input(orderRemove.input)",
+						"\t.mutation(serve(orderRemove)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const removeSurface = defineSurface({",
+						"\tname: \"order.remove\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"remove answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"remove\",",
+						"\t});",
+						"\tawait expect(call(null)).rejects.toMatchObject({",
+						"\t\tcode: \"UNAUTHORIZED\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(null))).rejects.toMatchObject({",
+						"\t\tcode: \"FORBIDDEN\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(\"admin\"))).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.status",
+			"options": {
+				"binding": "http",
+				"method": "get"
+			},
+			"written": [
+				"backend/src/modules/Order/routes.test.ts",
+				"backend/src/modules/Order/routes.ts",
+				"backend/src/modules/Order/services/status.ts"
+			],
+			"skipped": ["backend/src/modules/Order/surfaces.ts"],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": [
+						"import { registerRoutes as registerOrderRoutes } from \"../../modules/Order/routes.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["registerOrderRoutes(app);"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\trequireSession,",
+						"\t// psytogen:hook-imports",
+						"} from \"../Auth/hooks.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\thandle,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { status as orderStatus } from \"./services/status.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "routes",
+					"lines": [
+						"app.route({",
+						"\tmethod: \"GET\",",
+						"\turl: \"/order/status\",",
+						"\tonRequest: [requireSession],",
+						"\thandler: handle(orderStatus),",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const statusSurface = defineSurface({",
+						"\tname: \"GET /order/status\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"status answers by its access\", async () => {",
+						"\tconst call = statusFor({",
+						"\t\tmethod: \"GET\",",
+						"\t\turl: \"/order/status\",",
+						"\t});",
+						"\texpect(await call(null)).toBe(401);",
+						"\texpect(await call(sessionWith(null))).toBe(200);",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.purge",
+			"options": {
+				"binding": "http",
+				"method": "post",
+				"access": "role:admin"
+			},
+			"written": [
+				"backend/src/modules/Order/services/purge.test.ts",
+				"backend/src/modules/Order/services/purge.ts"
+			],
+			"skipped": [
+				"backend/src/modules/Order/routes.test.ts",
+				"backend/src/modules/Order/routes.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/providers/procedures/roles.ts",
+					"anchor": "roles",
+					"lines": ["export const ADMIN = \"admin\";"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/providers/procedures/roles.ts",
+					"anchor": "role-list",
+					"lines": ["ADMIN,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "role-imports",
+					"lines": ["ADMIN,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rule-imports",
+					"lines": ["hasRole,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rule-imports",
+					"lines": ["rule,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/rule.ts",
+					"anchor": "rules",
+					"lines": [
+						"",
+						"export const holdsAdmin = rule(hasRole(ADMIN));",
+						"",
+						"export const HOLDS_ADMIN_REFUSED = {",
+						"\treason: `this service is for a person holding the role ${ADMIN}`,",
+						"\tnext: \"ask an admin for the role\",",
+						"};"
+					],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": [
+						"import { registerRoutes as registerOrderRoutes } from \"../../modules/Order/routes.ts\";"
+					],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["registerOrderRoutes(app);"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "hook-imports",
+					"lines": ["requireSession,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "offer-imports",
+					"lines": ["handle,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { purge as orderPurge } from \"./services/purge.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "routes",
+					"lines": [
+						"app.route({",
+						"\tmethod: \"POST\",",
+						"\turl: \"/order/purge\",",
+						"\tonRequest: [requireSession],",
+						"\thandler: handle(orderPurge),",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const purgeSurface = defineSurface({",
+						"\tname: \"POST /order/purge\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"purge answers by its access\", async () => {",
+						"\tconst call = statusFor({",
+						"\t\tmethod: \"POST\",",
+						"\t\turl: \"/order/purge\",",
+						"\t});",
+						"\texpect(await call(null)).toBe(401);",
+						"\texpect(await call(sessionWith(null))).toBe(403);",
+						"\texpect(await call(sessionWith(\"admin\"))).toBe(200);",
+						"\texpect(await call(sessionWith(\"admin\"), \"http://evil.example\")).toBe(401);",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.ping",
+			"options": {
+				"binding": "http",
+				"method": "get",
+				"access": "anyone"
+			},
+			"written": ["backend/src/modules/Order/services/ping.ts"],
+			"skipped": [
+				"backend/src/modules/Order/routes.test.ts",
+				"backend/src/modules/Order/routes.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": [
+						"import { registerRoutes as registerOrderRoutes } from \"../../modules/Order/routes.ts\";"
+					],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["registerOrderRoutes(app);"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "offer-imports",
+					"lines": ["handle,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { ping as orderPing } from \"./services/ping.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "routes",
+					"lines": [
+						"app.route({",
+						"\tmethod: \"GET\",",
+						"\turl: \"/order/ping\",",
+						"\thandler: handle(orderPing),",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const pingSurface = defineSurface({",
+						"\tname: \"GET /order/ping\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"ping answers by its access\", async () => {",
+						"\tconst call = statusFor({",
+						"\t\tmethod: \"GET\",",
+						"\t\turl: \"/order/ping\",",
+						"\t});",
+						"\texpect(await call(null)).toBe(200);",
+						"\texpect(await call(sessionWith(null))).toBe(200);",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.watch",
+			"options": {
+				"binding": "trpc",
+				"kind": "subscription"
+			},
+			"written": ["backend/src/modules/Order/services/watch.ts"],
+			"skipped": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["protectedProcedure,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "offer-imports",
+					"lines": ["serveStream,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { watch as orderWatch } from \"./services/watch.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"watch: protectedProcedure",
+						"\t.input(orderWatch.input)",
+						"\t.subscription(serveStream(orderWatch)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const watchSurface = defineSurface({",
+						"\tname: \"order.watch\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"watch answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"watch\",",
+						"\t});",
+						"\tawait expect(call(null)).rejects.toMatchObject({",
+						"\t\tcode: \"UNAUTHORIZED\",",
+						"\t});",
+						"\tawait expect(",
+						"\t\tcall(sessionWith(null)).then((answer) =>",
+						"\t\t\t(answer as AsyncIterable<unknown>)[Symbol.asyncIterator]().next(),",
+						"\t\t),",
+						"\t).resolves.toEqual({ done: false, value: { id: \"one\" } });",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		}
+	],
+	"noAuth": [
+		{
+			"surface": "Order.find",
+			"options": {
+				"binding": "trpc"
+			},
+			"written": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/services/find.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["publicProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\tserve,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"./services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"find: publicProcedure.input(orderFind.input).query(serve(orderFind)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const findSurface = defineSurface({",
+						"\tname: \"order.find\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"find answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"find\",",
+						"\t});",
+						"\tawait expect(call()).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.ping",
+			"options": {
+				"binding": "http",
+				"method": "get"
+			},
+			"written": [
+				"backend/src/modules/Order/routes.test.ts",
+				"backend/src/modules/Order/routes.ts",
+				"backend/src/modules/Order/services/ping.ts"
+			],
+			"skipped": ["backend/src/modules/Order/surfaces.ts"],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": [
+						"import { registerRoutes as registerOrderRoutes } from \"../../modules/Order/routes.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["registerOrderRoutes(app);"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\thandle,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { ping as orderPing } from \"./services/ping.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "routes",
+					"lines": [
+						"app.route({",
+						"\tmethod: \"GET\",",
+						"\turl: \"/order/ping\",",
+						"\thandler: handle(orderPing),",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const pingSurface = defineSurface({",
+						"\tname: \"GET /order/ping\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"ping answers by its access\", async () => {",
+						"\tconst call = statusFor({",
+						"\t\tmethod: \"GET\",",
+						"\t\turl: \"/order/ping\",",
+						"\t});",
+						"\texpect(await call()).toBe(200);",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.watch",
+			"options": {
+				"binding": "trpc",
+				"kind": "subscription"
+			},
+			"written": ["backend/src/modules/Order/services/watch.ts"],
+			"skipped": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["publicProcedure,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "offer-imports",
+					"lines": ["serveStream,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { watch as orderWatch } from \"./services/watch.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"watch: publicProcedure",
+						"\t.input(orderWatch.input)",
+						"\t.subscription(serveStream(orderWatch)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const watchSurface = defineSurface({",
+						"\tname: \"order.watch\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"watch answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"watch\",",
+						"\t});",
+						"\tawait expect(",
+						"\t\tcall().then((answer) =>",
+						"\t\t\t(answer as AsyncIterable<unknown>)[Symbol.asyncIterator]().next(),",
+						"\t\t),",
+						"\t).resolves.toEqual({ done: false, value: { id: \"one\" } });",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		}
+	],
+	"mcp": [
+		{
+			"surface": "Order.get",
+			"options": {
+				"binding": "trpc"
+			},
+			"written": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/services/get.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["protectedProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\tserve,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": ["import { get as orderGet } from \"./services/get.ts\";"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"get: protectedProcedure.input(orderGet.input).query(serve(orderGet)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const getSurface = defineSurface({",
+						"\tname: \"order.get\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"get answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"get\",",
+						"\t});",
+						"\tawait expect(call(null)).rejects.toMatchObject({",
+						"\t\tcode: \"UNAUTHORIZED\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(null))).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.find",
+			"options": {
+				"binding": "trpc",
+				"access": "anyone"
+			},
+			"written": ["backend/src/modules/Order/services/find.ts"],
+			"skipped": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["publicProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "offer-imports",
+					"lines": ["serve,"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"./services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"find: publicProcedure.input(orderFind.input).query(serve(orderFind)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const findSurface = defineSurface({",
+						"\tname: \"order.find\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"find answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"find\",",
+						"\t});",
+						"\tawait expect(call(null)).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"\tawait expect(call(sessionWith(null))).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.status",
+			"options": {
+				"binding": "http",
+				"method": "get"
+			},
+			"written": [
+				"backend/src/modules/Order/routes.test.ts",
+				"backend/src/modules/Order/routes.ts",
+				"backend/src/modules/Order/services/status.ts"
+			],
+			"skipped": ["backend/src/modules/Order/surfaces.ts"],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": [
+						"import { registerRoutes as registerOrderRoutes } from \"../../modules/Order/routes.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["registerOrderRoutes(app);"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\trequireSession,",
+						"\t// psytogen:hook-imports",
+						"} from \"../Auth/hooks.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\thandle,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { status as orderStatus } from \"./services/status.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.ts",
+					"anchor": "routes",
+					"lines": [
+						"app.route({",
+						"\tmethod: \"GET\",",
+						"\turl: \"/order/status\",",
+						"\tonRequest: [requireSession],",
+						"\thandler: handle(orderStatus),",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const statusSurface = defineSurface({",
+						"\tname: \"GET /order/status\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/routes.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"status answers by its access\", async () => {",
+						"\tconst call = statusFor({",
+						"\t\tmethod: \"GET\",",
+						"\t\turl: \"/order/status\",",
+						"\t});",
+						"\texpect(await call(null)).toBe(401);",
+						"\texpect(await call(sessionWith(null))).toBe(200);",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.getTool",
+			"options": {
+				"binding": "mcp",
+				"offers": "get"
+			},
+			"written": [
+				"backend/src/modules/Auth/commands/index.ts",
+				"backend/src/modules/Auth/commands/issueKey.test.ts",
+				"backend/src/modules/Auth/commands/issueKey.ts",
+				"backend/src/modules/Auth/commands/listKeys.test.ts",
+				"backend/src/modules/Auth/commands/listKeys.ts",
+				"backend/src/modules/Auth/commands/revokeKey.test.ts",
+				"backend/src/modules/Auth/commands/revokeKey.ts",
+				"backend/src/modules/Auth/services/issueKey.ts",
+				"backend/src/modules/Auth/services/listKeys.ts",
+				"backend/src/modules/Auth/services/revokeKey.ts",
+				"backend/src/providers/command/command.ts",
+				"backend/src/providers/command/module.ts",
+				"backend/src/wiring/command-runner/commands.test.ts",
+				"backend/src/wiring/command-runner/commands.ts",
+				"backend/src/wiring/command-runner/main.ts",
+				"backend/src/wiring/command-runner/module.ts",
+				"backend/src/wiring/mcp/mcp.test.ts",
+				"backend/src/wiring/mcp/mcp.ts",
+				"backend/src/wiring/mcp/module.ts",
+				"backend/src/wiring/mcp/surfaces.ts",
+				"backend/src/wiring/mcp/tools.ts",
+				"backend/test/integrated/mcp.test.ts",
+				"package.json"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/mcp/mcp.ts",
+					"anchor": "hook-imports",
+					"lines": [
+						"import { requireSession } from \"../../modules/Auth/hooks.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/mcp.ts",
+					"anchor": "hooks",
+					"lines": ["onRequest: [requireSession],"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/psytogen.ts",
+					"anchor": "modulePaths",
+					"lines": ["\"backend/src/wiring/mcp\","],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": ["import { mountMcp } from \"../mcp/mcp.ts\";"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["mountMcp(app);"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { get as orderGet } from \"../../modules/Order/services/get.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "tools",
+					"lines": [
+						"tool({ name: \"order_getTool\", service: orderGet, approval: true }),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "CLAUDE.md",
+					"anchor": "runtime",
+					"lines": [
+						"- MCP: the module `Mcp` in `backend/src/wiring/mcp/` serves every tool in its `tools.ts` on",
+						"  `POST /mcp`; each tool runs the service it offers for the request's caller. The endpoint needs a",
+						"  session: a client that is not a browser sends `Authorization: Bearer <key>`, a key from",
+						"  `pnpm command auth.issueKey --as <user id> '{\"user\":\"<user id>\",\"name\":\"<key name>\"}'`.",
+						"  Detail: `pnpm psytogen project-mcp --help`."
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const order_getToolTool = defineSurface({",
+						"\tname: \"order_getTool\",",
+						"\tmodule: \"Mcp\",",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			],
+			"dependencies": ["@modelcontextprotocol/server@2.3.1"]
+		},
+		{
+			"surface": "Order.findTool",
+			"options": {
+				"binding": "mcp",
+				"offers": "find"
+			},
+			"written": [],
+			"skipped": [
+				"backend/src/modules/Auth/commands/index.ts",
+				"backend/src/modules/Auth/commands/issueKey.test.ts",
+				"backend/src/modules/Auth/commands/issueKey.ts",
+				"backend/src/modules/Auth/commands/listKeys.test.ts",
+				"backend/src/modules/Auth/commands/listKeys.ts",
+				"backend/src/modules/Auth/commands/revokeKey.test.ts",
+				"backend/src/modules/Auth/commands/revokeKey.ts",
+				"backend/src/modules/Auth/services/issueKey.ts",
+				"backend/src/modules/Auth/services/listKeys.ts",
+				"backend/src/modules/Auth/services/revokeKey.ts",
+				"backend/src/providers/command/command.ts",
+				"backend/src/providers/command/module.ts",
+				"backend/src/wiring/command-runner/commands.test.ts",
+				"backend/src/wiring/command-runner/commands.ts",
+				"backend/src/wiring/command-runner/main.ts",
+				"backend/src/wiring/command-runner/module.ts",
+				"backend/src/wiring/mcp/mcp.test.ts",
+				"backend/src/wiring/mcp/mcp.ts",
+				"backend/src/wiring/mcp/module.ts",
+				"backend/src/wiring/mcp/surfaces.ts",
+				"backend/src/wiring/mcp/tools.ts",
+				"backend/test/integrated/mcp.test.ts"
+			],
+			"insertions": [
+				{
+					"file": "backend/src/wiring/mcp/mcp.ts",
+					"anchor": "hook-imports",
+					"lines": [
+						"import { requireSession } from \"../../modules/Auth/hooks.ts\";"
+					],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/mcp/mcp.ts",
+					"anchor": "hooks",
+					"lines": ["onRequest: [requireSession],"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/psytogen.ts",
+					"anchor": "modulePaths",
+					"lines": ["\"backend/src/wiring/mcp\","],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": ["import { mountMcp } from \"../mcp/mcp.ts\";"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["mountMcp(app);"],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"../../modules/Order/services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "tools",
+					"lines": [
+						"tool({ name: \"order_findTool\", service: orderFind, approval: true }),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "CLAUDE.md",
+					"anchor": "runtime",
+					"lines": [
+						"- MCP: the module `Mcp` in `backend/src/wiring/mcp/` serves every tool in its `tools.ts` on",
+						"  `POST /mcp`; each tool runs the service it offers for the request's caller. The endpoint needs a",
+						"  session: a client that is not a browser sends `Authorization: Bearer <key>`, a key from",
+						"  `pnpm command auth.issueKey --as <user id> '{\"user\":\"<user id>\",\"name\":\"<key name>\"}'`.",
+						"  Detail: `pnpm psytogen project-mcp --help`."
+					],
+					"outcome": "present"
+				},
+				{
+					"file": "backend/src/wiring/mcp/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const order_findToolTool = defineSurface({",
+						"\tname: \"order_findTool\",",
+						"\tmodule: \"Mcp\",",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		}
+	],
+	"mcpNoAuth": [
+		{
+			"surface": "Order.find",
+			"options": {
+				"binding": "trpc"
+			},
+			"written": [
+				"backend/src/modules/Order/router.test.ts",
+				"backend/src/modules/Order/services/find.ts",
+				"backend/src/modules/Order/surfaces.ts"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "builder-imports",
+					"lines": ["publicProcedure,"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import {",
+						"\tserve,",
+						"\t// psytogen:offer-imports",
+						"} from \"../../providers/offers/offers.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"./services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.ts",
+					"anchor": "procedures",
+					"lines": [
+						"find: publicProcedure.input(orderFind.input).query(serve(orderFind)),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const findSurface = defineSurface({",
+						"\tname: \"order.find\",",
+						"\tmodule: \"Order\",",
+						"});"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/modules/Order/router.test.ts",
+					"anchor": "tests",
+					"lines": [
+						"test(\"find answers by its access\", async () => {",
+						"\tconst call = callerFor({",
+						"\t\tpath: \"find\",",
+						"\t});",
+						"\tawait expect(call()).resolves.toEqual({",
+						"\t\tid: \"one\",",
+						"\t});",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			]
+		},
+		{
+			"surface": "Order.findTool",
+			"options": {
+				"binding": "mcp",
+				"offers": "find"
+			},
+			"written": [
+				"backend/src/wiring/mcp/mcp.test.ts",
+				"backend/src/wiring/mcp/mcp.ts",
+				"backend/src/wiring/mcp/module.ts",
+				"backend/src/wiring/mcp/surfaces.ts",
+				"backend/src/wiring/mcp/tools.ts"
+			],
+			"skipped": [],
+			"insertions": [
+				{
+					"file": "backend/psytogen.ts",
+					"anchor": "modulePaths",
+					"lines": ["\"backend/src/wiring/mcp\","],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "route-imports",
+					"lines": ["import { mountMcp } from \"../mcp/mcp.ts\";"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/server/app.ts",
+					"anchor": "routes",
+					"lines": ["mountMcp(app);"],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "imports",
+					"lines": [
+						"import { find as orderFind } from \"../../modules/Order/services/find.ts\";"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/tools.ts",
+					"anchor": "tools",
+					"lines": [
+						"tool({ name: \"order_findTool\", service: orderFind, approval: true }),"
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "CLAUDE.md",
+					"anchor": "runtime",
+					"lines": [
+						"- MCP: the module `Mcp` in `backend/src/wiring/mcp/` serves every tool in its `tools.ts` on",
+						"  `POST /mcp`; each tool runs the service it offers for the request's caller. The endpoint is",
+						"  open to every caller.",
+						"  Detail: `pnpm psytogen project-mcp --help`."
+					],
+					"outcome": "inserted"
+				},
+				{
+					"file": "backend/src/wiring/mcp/surfaces.ts",
+					"anchor": "surfaces",
+					"lines": [
+						"export const order_findToolTool = defineSurface({",
+						"\tname: \"order_findTool\",",
+						"\tmodule: \"Mcp\",",
+						"});"
+					],
+					"outcome": "inserted"
+				}
+			],
+			"dependencies": ["@modelcontextprotocol/server@2.3.1"]
+		}
+	]
+}

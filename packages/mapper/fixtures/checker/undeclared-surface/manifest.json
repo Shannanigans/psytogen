@@ -1,0 +1,33 @@
+{
+	"version": 3,
+	"service": { "name": "undeclared-surface", "path": "" },
+	"layers": [{ "kind": "layer", "name": "modules", "mayImport": [] }],
+	"clients": [],
+	"stores": [],
+	"modules": [
+		{
+			"kind": "module",
+			"name": "Orders",
+			"path": "modules/orders",
+			"layer": "modules",
+			"imports": [],
+			"pages": [],
+			"tables": [],
+			"entities": [],
+			"surfaces": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"module": "Orders",
+					"binding": "trpc",
+					"shape": "",
+					"writes": []
+				}
+			]
+		}
+	],
+	"unmanaged": {
+		"modules": [{ "name": "Legacy", "path": "legacy" }],
+		"files": []
+	}
+}

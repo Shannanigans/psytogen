@@ -1,0 +1,5 @@
+GET /health                   200
+{"state":"paused"}
+
+POST /api/auth/sign-in/email  503
+{"message":"the project is being updated and takes no changes for a moment; next: try again shortly"}

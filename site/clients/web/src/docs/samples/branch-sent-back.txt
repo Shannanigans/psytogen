@@ -1,0 +1,6 @@
+$ pnpm psytogen diff main agents-may-refund --format text
++ modules.Order.services.refund.steps.5: write insertRefunds([{ id, text: "refunded by the agent", by: null }])
++ modules.Order.services.refund.writes.refunds
++ modules.Order.surfaces["order.refund"].writes.refunds
+differences: 3 · added 3 · removed 0 · changed 0
+sightings: added 0 · removed 0 · deviations 0 → 0

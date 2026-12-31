@@ -1,0 +1,18 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "./packages/mapper" },
+		{ "path": "./packages/generator" },
+		{ "path": "./packages/cli" },
+		{ "path": "./packages/cli/tsconfig.test.json" },
+		{ "path": "./packages/observatory/tsconfig.model.json" },
+		{ "path": "./packages/observatory" },
+		{ "path": "./packages/observatory/tsconfig.test.json" },
+		{ "path": "./packages/flow" },
+		{ "path": "./packages/flow/tsconfig.test.json" },
+		{ "path": "./packages/model" },
+		{ "path": "./packages/model/tsconfig.test.json" },
+		{ "path": "./packages/runtime" },
+		{ "path": "./packages/runtime/tsconfig.test.json" }
+	]
+}

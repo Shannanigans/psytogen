@@ -1,0 +1,23 @@
+{
+	"deviations": [
+		{
+			"kind": "forbidden-import",
+			"file": "client/src/app.ts",
+			"specifier": "@fixture/backend/router",
+			"fromLayer": "client",
+			"toLayer": "modules"
+		}
+	],
+	"unresolved": [],
+	"undeclaredInUnmanaged": [],
+	"importsIntoUnmanaged": [
+		{
+			"file": "client/src/session.ts",
+			"specifier": "../../backend/src/providers/trpc/context.ts",
+			"target": "backend/src/providers/trpc/context.ts",
+			"module": "trpc"
+		}
+	],
+	"excused": [],
+	"unwritten": []
+}

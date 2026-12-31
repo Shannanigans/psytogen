@@ -1,0 +1,6 @@
+To: ada@example.com
+Subject: Confirm your email address
+
+Someone, we hope you, signed up at 127.0.0.1:39781 with this email address. If it was you, open this link within the hour and enter the password you chose:
+
+http://127.0.0.1:39781/verify-email?token=…

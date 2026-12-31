@@ -1,0 +1,78 @@
+{
+	"id": "Order.fulfil:Order-1",
+	"facts": [
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 1,
+			"kind": "flow_started",
+			"payload": {
+				"type": "flow_started",
+				"flow": "Order.fulfil",
+				"input": {
+					"id": "Order-1"
+				},
+				"version": "1"
+			},
+			"recordedAt": "2026-12-14T14:38:49.807Z"
+		},
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 2,
+			"kind": "step_started",
+			"payload": {
+				"type": "step_started",
+				"step": "create",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-14T14:38:49.808Z"
+		},
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 3,
+			"kind": "step_completed",
+			"payload": {
+				"type": "step_completed",
+				"step": "create",
+				"result": "Order-1",
+				"worker": "eval",
+				"entities": []
+			},
+			"recordedAt": "2026-12-14T14:38:49.809Z"
+		},
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 4,
+			"kind": "wait_started",
+			"payload": {
+				"type": "wait_started",
+				"name": "pause",
+				"until": 1797259129810,
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-14T14:38:49.810Z"
+		},
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 5,
+			"kind": "wait_ended",
+			"payload": {
+				"type": "wait_ended",
+				"name": "pause",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-14T14:38:49.811Z"
+		},
+		{
+			"entityId": "Order.fulfil:Order-1",
+			"seq": 6,
+			"kind": "wait_started",
+			"payload": {
+				"type": "wait_started",
+				"name": "paid",
+				"kind": "signal",
+				"worker": "eval"
+			},
+			"recordedAt": "2026-12-14T14:38:49.812Z"
+		}
+	]
+}

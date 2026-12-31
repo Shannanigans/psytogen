@@ -1,0 +1,173 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"files": {
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/dist",
+			"!.claude",
+			"!releases",
+			"!site",
+			"!**/*.expected.html",
+			"!docs",
+			"!**/evals/**/*.json",
+			"!**/guarantees/**/*.json",
+			"!packages/generator/templates/read-model/**/*.ts",
+			"!packages/generator/templates/table/**/*.ts",
+			"!packages/generator/templates/corpus/**/*.ts",
+			"!packages/generator/templates/entity/facts.ts",
+			"!packages/generator/templates/agent/module/rule.ts",
+			"!packages/generator/templates/agent-type/flows/agent-type.tools.ts",
+			"!packages/generator/templates/command/offer.ts",
+			"!packages/generator/templates/flow/create/service.ts",
+			"!packages/generator/templates/flow/create/service.test.ts",
+			"!packages/generator/templates/flow/start/service.ts",
+			"!packages/generator/templates/flow/start/service.test.ts",
+			"!packages/generator/templates/flow/reaction/flow.ts",
+			"!packages/generator/templates/flow/reaction/service.ts",
+			"!packages/generator/templates/agent-type/module/services/start.ts",
+			"!packages/generator/templates/agent-type/module/services/send.ts",
+			"!packages/generator/templates/agent-type/module/services/run.ts",
+			"!packages/generator/templates/agent-type/module/services/stop.ts",
+			"!packages/generator/templates/agent-type/module/services/resume.ts",
+			"!packages/generator/templates/agent-type/eval/eval.ts",
+			"!packages/generator/templates/migration/**/*.ts",
+			"!packages/generator/templates/agent-type/flows/agent-type.test.ts",
+			"!packages/generator/templates/agent-type/offer/get.test.ts",
+			"!packages/generator/templates/agent-type/offer/reads.test.ts",
+			"!packages/generator/templates/agent-type/start/agent-type.start.test.ts",
+			"!packages/generator/templates/flow/module/services/signal.ts",
+			"!packages/generator/templates/flow/module/services/flowFollow.ts",
+			"!packages/generator/templates/flow/module/services/flowList.ts",
+			"!packages/generator/templates/clients/*/page",
+			"!!packages/generator/templates/project/biome.json"
+		]
+	},
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"packages/generator/templates/surface/**",
+				"packages/generator/templates/flow/module/**",
+				"packages/generator/templates/eval/evals.ts"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUnusedImports": "off",
+						"noUnusedVariables": "off",
+						"noUnusedFunctionParameters": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/flow/test/fixtures/flows/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"fetch": "Flow code reaches outside only through a step.",
+									"Date": "Time is read from the facts.",
+									"process": "Flow code reaches outside only through a step.",
+									"performance": "Flow code reaches outside only through a step.",
+									"crypto": "Flow code reaches outside only through a step.",
+									"setTimeout": "Flow code reaches outside only through a step."
+								}
+							}
+						},
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"node:fs": "Flow code reaches outside only through a step."
+								}
+							}
+						}
+					},
+					"correctness": {
+						"noNodejsModules": "error"
+					},
+					"nursery": {
+						"noJsRestrictedProperties": {
+							"level": "error",
+							"options": {
+								"entries": [
+									{
+										"object": "globalThis",
+										"property": "Date",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "globalThis",
+										"property": "Math",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "globalThis",
+										"property": "fetch",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "globalThis",
+										"property": "process",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "globalThis",
+										"property": "performance",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "globalThis",
+										"property": "crypto",
+										"message": "Flow code reaches outside only through a step."
+									},
+									{
+										"object": "Math",
+										"property": "random",
+										"message": "A replay must repeat."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"packages/*/fixtures/**/backend/src/modules/*/services/*.ts",
+				"!packages/*/fixtures/**/backend/src/modules/*/services/*.test.ts",
+				"packages/generator/templates/**/services/*.ts",
+				"!packages/generator/templates/**/services/*.test.ts"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"useYield": "off"
+					}
+				}
+			}
+		}
+	]
+}

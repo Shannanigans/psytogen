@@ -1,0 +1,22 @@
+$ pnpm psytogen map --format text --around service:Order.refund
+...
+files
+  backend/prisma/schema.prisma
+  backend/src/modules/Agent/router.ts
+  backend/src/modules/Agent/services/send.ts
+  backend/src/modules/Order/facts.ts
+  backend/src/modules/Order/flows/triage.ts
+  backend/src/modules/Order/readModels/orders.ts
+  backend/src/modules/Order/repository.ts
+  backend/src/modules/Order/router.ts
+  backend/src/modules/Order/services/refund.ts
+  backend/src/modules/Order/services/triageRun.ts
+  backend/src/modules/Order/services/triageSend.ts
+  backend/src/modules/Order/services/triageStart.ts
+  backend/src/modules/Order/tables/refunds.ts
+tests
+  backend/src/modules/Order/facts.test.ts
+  backend/src/modules/Order/flows/triage.test.ts
+  backend/src/modules/Order/readModels/orders.test.ts
+  backend/src/modules/Order/router.test.ts
+  backend/src/modules/Order/services/refund.test.ts

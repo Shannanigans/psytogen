@@ -1,0 +1,41 @@
+{
+  "person": "F3hwALZLNviXbs8wc872gNGvBeAfSx4V",
+  "items": [
+    {
+      "from": "acceptances",
+      "id": "Acceptance:F3hwALZLNviXbs8wc872gNGvBeAfSx4V",
+      "what": "PolicyAccepted",
+      "at": "2026-12-30T18:47:23.575Z",
+      "data": {
+        "policy": "terms",
+        "version": 1,
+        "hash": "a1cf9d05912ff3348d239dd48d5e404e5958344ff3c9f9b781517c8b688440e3"
+      }
+    },
+    {
+      "from": "accounts",
+      "id": "F3hwALZLNviXbs8wc872gNGvBeAfSx4V",
+      "what": "account",
+      "at": "2026-12-30T18:47:21.869Z",
+      "data": {
+        "name": "Ada",
+        "role": null,
+        "email": "ada@example.com",
+        "image": null,
+        "lastActive": "2026-12-30",
+        "emailVerified": true
+      }
+    },
+    {
+      "from": "accounts",
+      "id": "YOMzBP0dktt5TULsFEnIfhkX2l5VqCeQ",
+      "what": "session",
+      "at": "2026-12-30T18:47:23.558Z",
+      "data": {
+        "expiresAt": "2027-01-06T18:47:23.558",
+        "ipAddress": "127.0.0.1",
+        "userAgent": "node"
+      }
+    }
+  ]
+}

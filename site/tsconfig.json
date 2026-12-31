@@ -1,0 +1,8 @@
+{
+	"files": [],
+	"references": [
+		{ "path": "./clients/web" },
+		// psytogen:references
+		{ "path": "./backend" }
+	]
+}

@@ -1,0 +1,25 @@
+model MeaningIndex {
+  id     String        @id
+  seq    Int
+  agent  String
+  party  String
+  day    String
+  model  String?
+  chunks MeaningChunk[]
+
+  @@index([party, agent, day])
+  @@map("meaning_index")
+}
+
+/// Its DDL is the hand-written migration `<stamp>_meaning_chunk`, outside Prisma's
+/// migrations: a column changed here is changed there by hand.
+model MeaningChunk {
+  document_id String
+  chunk       Int
+  text        String
+  embedding   Unsupported("halfvec({{dims}})")?
+  document    MeaningIndex @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@id([document_id, chunk])
+  @@map("meaning_chunk")
+}

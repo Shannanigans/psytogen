@@ -1,0 +1,549 @@
+{
+	"version": 1,
+	"a": {
+		"ref": "main",
+		"commit": "1111111111111111111111111111111111111111",
+		"manifest": {
+			"version": 3,
+			"service": { "name": "shop", "path": "" },
+			"layers": [
+				{ "kind": "layer", "name": "features", "mayImport": ["services"] },
+				{ "kind": "layer", "name": "services", "mayImport": [] }
+			],
+			"clients": [
+				{
+					"kind": "client",
+					"name": "web",
+					"path": "web",
+					"layer": "features",
+					"form": "spa",
+					"pages": [
+						{
+							"kind": "page",
+							"name": "Home",
+							"client": "web",
+							"path": "/",
+							"reads": ["Order"],
+							"tools": []
+						}
+					]
+				}
+			],
+			"stores": [
+				{
+					"kind": "store",
+					"name": "main",
+					"engine": "postgres",
+					"tables": [
+						{
+							"kind": "table",
+							"name": "order_fact",
+							"store": "main",
+							"derived": false,
+							"relations": []
+						},
+						{
+							"kind": "table",
+							"name": "order_view",
+							"store": "main",
+							"derived": true,
+							"relations": []
+						}
+					]
+				}
+			],
+			"modules": [
+				{
+					"kind": "module",
+					"name": "Orders",
+					"path": "modules/orders",
+					"layer": "features",
+					"imports": ["Pricing"],
+					"pages": ["Home"],
+					"tables": ["order_fact", "order_view"],
+					"entities": [
+						{
+							"kind": "entity",
+							"name": "Order",
+							"module": "Orders",
+							"history": false,
+							"facts": [],
+							"tables": ["order_fact"]
+						}
+					],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "orders.list",
+							"module": "Orders",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Pricing",
+					"path": "modules/pricing",
+					"layer": "services",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "price.quote",
+							"module": "Pricing",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Billing",
+					"path": "modules/billing",
+					"layer": "services",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": []
+				}
+			],
+			"unmanaged": {
+				"modules": [{ "name": "Legacy", "path": "legacy" }],
+				"files": []
+			}
+		},
+		"check": {
+			"version": 1,
+			"options": {
+				"service": "",
+				"include": [],
+				"external": [],
+				"reader": "fastify-trpc"
+			},
+			"coverage": { "managed": 6, "total": 7 },
+			"sightings": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"binding": "trpc",
+					"file": "modules/orders/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "price.quote",
+					"binding": "trpc",
+					"file": "modules/pricing/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "billing.charge",
+					"binding": "trpc",
+					"file": "modules/billing/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "legacy.old",
+					"binding": "trpc",
+					"file": "legacy/router.ts"
+				}
+			],
+			"reading": {
+				"pages": [],
+				"tables": [
+					{
+						"kind": "table",
+						"name": "order_fact",
+						"store": "db",
+						"relations": []
+					}
+				],
+				"unresolved": [],
+				"writes": [
+					{
+						"table": "order_fact",
+						"op": "delete",
+						"file": "modules/orders/erase.ts"
+					}
+				]
+			},
+			"report": {
+				"deviations": [
+					{
+						"kind": "undeclared-surface",
+						"name": "billing.charge",
+						"binding": "trpc",
+						"file": "modules/billing/surfaces.ts"
+					},
+					{
+						"kind": "facts-mutated",
+						"table": "order_fact",
+						"op": "delete",
+						"file": "modules/orders/erase.ts"
+					}
+				],
+				"unresolved": [],
+				"undeclaredInUnmanaged": [
+					{
+						"kind": "surface",
+						"name": "legacy.old",
+						"binding": "trpc",
+						"file": "legacy/router.ts"
+					}
+				],
+				"importsIntoUnmanaged": [],
+				"excused": [],
+				"unwritten": []
+			}
+		}
+	},
+	"b": {
+		"ref": ":worktree",
+		"commit": null,
+		"manifest": {
+			"version": 3,
+			"service": { "name": "shop", "path": "" },
+			"layers": [
+				{ "kind": "layer", "name": "features", "mayImport": ["services"] },
+				{ "kind": "layer", "name": "services", "mayImport": [] }
+			],
+			"clients": [
+				{
+					"kind": "client",
+					"name": "web",
+					"path": "web",
+					"layer": "features",
+					"form": "spa",
+					"pages": [
+						{
+							"kind": "page",
+							"name": "Home",
+							"client": "web",
+							"path": "/",
+							"reads": ["Order"],
+							"tools": []
+						}
+					]
+				}
+			],
+			"stores": [
+				{
+					"kind": "store",
+					"name": "main",
+					"engine": "postgres",
+					"tables": [
+						{
+							"kind": "table",
+							"name": "order_fact",
+							"store": "main",
+							"derived": false,
+							"relations": []
+						},
+						{
+							"kind": "table",
+							"name": "order_view",
+							"store": "main",
+							"derived": true,
+							"relations": []
+						},
+						{
+							"kind": "table",
+							"name": "Invoice",
+							"store": "main",
+							"derived": false,
+							"stateful": true,
+							"relations": []
+						}
+					]
+				}
+			],
+			"modules": [
+				{
+					"kind": "module",
+					"name": "Orders",
+					"path": "modules/orders",
+					"layer": "features",
+					"imports": ["Pricing"],
+					"pages": ["Home"],
+					"tables": ["order_fact", "order_view"],
+					"entities": [
+						{
+							"kind": "entity",
+							"name": "Order",
+							"module": "Orders",
+							"history": false,
+							"facts": [],
+							"tables": ["order_fact"]
+						}
+					],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "orders.list",
+							"module": "Orders",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						},
+						{
+							"kind": "surface",
+							"name": "orders.place",
+							"module": "Orders",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				},
+				{
+					"kind": "module",
+					"name": "Pricing",
+					"path": "modules/pricing",
+					"layer": "services",
+					"imports": [],
+					"pages": [],
+					"tables": [],
+					"entities": [],
+					"surfaces": [
+						{
+							"kind": "surface",
+							"name": "price.quote",
+							"module": "Pricing",
+							"binding": "trpc",
+							"shape": "",
+							"writes": []
+						}
+					]
+				}
+			],
+			"unmanaged": {
+				"modules": [{ "name": "Legacy", "path": "legacy" }],
+				"files": []
+			}
+		},
+		"check": {
+			"version": 1,
+			"options": {
+				"service": "",
+				"include": [],
+				"external": [],
+				"reader": "fastify-trpc"
+			},
+			"coverage": { "managed": 6, "total": 8 },
+			"sightings": [
+				{
+					"kind": "surface",
+					"name": "orders.list",
+					"binding": "trpc",
+					"file": "modules/orders/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "orders.place",
+					"binding": "trpc",
+					"file": "modules/orders/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "price.quote",
+					"binding": "trpc",
+					"file": "modules/pricing/surfaces.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "legacy.new",
+					"binding": "trpc",
+					"file": "legacy/router.ts"
+				},
+				{
+					"kind": "surface",
+					"name": "legacy.old",
+					"binding": "trpc",
+					"file": "legacy/router.ts"
+				}
+			],
+			"reading": {
+				"pages": [
+					{
+						"kind": "page",
+						"name": "/orders",
+						"client": "web",
+						"path": "/orders",
+						"reads": [],
+						"tools": [],
+						"resolved": {
+							"expression": "urls.orders()",
+							"helper": "client/src/urls.ts"
+						}
+					}
+				],
+				"tables": [
+					{
+						"kind": "table",
+						"name": "order_fact",
+						"store": "db",
+						"relations": []
+					},
+					{
+						"kind": "table",
+						"name": "Invoice",
+						"store": "db",
+						"relations": []
+					}
+				],
+				"unresolved": [],
+				"writes": []
+			},
+			"report": {
+				"deviations": [
+					{
+						"kind": "forbidden-import",
+						"file": "modules/pricing/rates.ts",
+						"specifier": "../orders/index.js",
+						"fromLayer": "services",
+						"toLayer": "features"
+					},
+					{ "kind": "unmanaged-file", "file": "scripts/seed.ts" }
+				],
+				"unresolved": [
+					{ "file": "modules/orders/module.ts", "specifier": "./missing.js" }
+				],
+				"undeclaredInUnmanaged": [
+					{
+						"kind": "surface",
+						"name": "legacy.new",
+						"binding": "trpc",
+						"file": "legacy/router.ts"
+					},
+					{
+						"kind": "surface",
+						"name": "legacy.old",
+						"binding": "trpc",
+						"file": "legacy/router.ts"
+					}
+				],
+				"importsIntoUnmanaged": [
+					{
+						"file": "modules/orders/index.ts",
+						"specifier": "../../legacy/util.js",
+						"target": "legacy/util.ts",
+						"module": "Legacy"
+					}
+				],
+				"excused": [],
+				"unwritten": []
+			}
+		}
+	},
+	"differences": [
+		{
+			"path": ["modules", "Billing"],
+			"kind": "removed",
+			"before": {
+				"kind": "module",
+				"name": "Billing",
+				"path": "modules/billing",
+				"layer": "services",
+				"imports": [],
+				"pages": [],
+				"tables": [],
+				"entities": [],
+				"surfaces": []
+			}
+		},
+		{
+			"path": ["modules", "Orders", "surfaces", "orders.place"],
+			"kind": "added",
+			"after": {
+				"kind": "surface",
+				"name": "orders.place",
+				"module": "Orders",
+				"binding": "trpc",
+				"shape": "",
+				"writes": []
+			}
+		},
+		{
+			"path": ["stores", "main", "tables", "Invoice"],
+			"kind": "added",
+			"after": {
+				"kind": "table",
+				"name": "Invoice",
+				"store": "main",
+				"derived": false,
+				"stateful": true,
+				"relations": []
+			}
+		}
+	],
+	"sightingDifferences": [
+		{
+			"kind": "removed",
+			"what": "surface",
+			"key": "billing.charge\u0000trpc",
+			"file": "modules/billing/surfaces.ts"
+		},
+		{
+			"kind": "added",
+			"what": "surface",
+			"key": "legacy.new\u0000trpc",
+			"file": "legacy/router.ts"
+		},
+		{
+			"kind": "added",
+			"what": "surface",
+			"key": "orders.place\u0000trpc",
+			"file": "modules/orders/surfaces.ts"
+		},
+		{ "kind": "added", "what": "page", "key": "web\u0000/orders" },
+		{ "kind": "added", "what": "table", "key": "Invoice" },
+		{
+			"kind": "removed",
+			"what": "write",
+			"key": "order_fact\u0000delete\u0000modules/orders/erase.ts",
+			"file": "modules/orders/erase.ts"
+		},
+		{
+			"kind": "removed",
+			"what": "deviation",
+			"key": "facts-mutated modules/orders/erase.ts: order_fact is declared facts but the code calls delete on it",
+			"file": "modules/orders/erase.ts"
+		},
+		{
+			"kind": "added",
+			"what": "deviation",
+			"key": "forbidden-import modules/pricing/rates.ts: imports ../orders/index.js, from layer services into layer features",
+			"file": "modules/pricing/rates.ts"
+		},
+		{
+			"kind": "removed",
+			"what": "deviation",
+			"key": "undeclared-surface modules/billing/surfaces.ts: billing.charge (trpc) is sighted but not declared",
+			"file": "modules/billing/surfaces.ts"
+		},
+		{
+			"kind": "added",
+			"what": "deviation",
+			"key": "unmanaged-file scripts/seed.ts: no declaration covers it",
+			"file": "scripts/seed.ts"
+		},
+		{
+			"kind": "added",
+			"what": "unresolved",
+			"key": "modules/orders/module.ts\u0000./missing.js",
+			"file": "modules/orders/module.ts"
+		},
+		{
+			"kind": "added",
+			"what": "import",
+			"key": "modules/orders/index.ts\u0000../../legacy/util.js",
+			"file": "modules/orders/index.ts"
+		}
+	]
+}

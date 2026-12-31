@@ -1,0 +1,3 @@
+"backend/src/modules/OrderLine",
+orderLine: orderLineRouter,
+import { moduleRouter as orderLineRouter } from "../../modules/OrderLine/router.ts";

@@ -1,0 +1,7 @@
+Entities
+entity   | module   | history | surfaces | pages | tables
+Waitlist | Waitlist | yes     | -        | -     | facts
+
+Facts
+entity   | fact           | version | fields
+Waitlist | WaitlistJoined | 1       | id Schema.String

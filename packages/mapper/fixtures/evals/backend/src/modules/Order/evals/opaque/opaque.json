@@ -1,0 +1,46 @@
+{
+	"eval": "opaque",
+	"flow": "Order.fulfil",
+	"results": [
+		{
+			"case": "recorded",
+			"point": "elsewhere",
+			"change": "none",
+			"cutAt": 1,
+			"verdict": "pass",
+			"score": 1,
+			"reason": "the scripted judge",
+			"spend": {
+				"recorded": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"replayed": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"person": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				},
+				"judge": {
+					"calls": 0,
+					"unpriced": 0,
+					"credits": 0,
+					"input": 0,
+					"output": 0
+				}
+			},
+			"differing": []
+		}
+	]
+}

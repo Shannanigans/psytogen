@@ -1,0 +1,45 @@
+{
+	"name": "@psytogen/runtime",
+	"description": "What a Psytogen project's server runs beside its flows: agents, the worker, retrieval, limits, health and telemetry.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git",
+		"directory": "packages/runtime"
+	},
+	"private": true,
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./conversation": {
+			"types": "./dist/conversation.d.ts",
+			"default": "./dist/conversation.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"dependencies": {
+		"@psytogen/flow": "workspace:*",
+		"effect": "4.0.5"
+	},
+	"peerDependencies": {
+		"@modelcontextprotocol/client": "2.3.1"
+	},
+	"peerDependenciesMeta": {
+		"@modelcontextprotocol/client": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@modelcontextprotocol/client": "2.3.1",
+		"@psytogen/mapper": "workspace:*",
+		"@types/node": "24.19.2"
+	}
+}

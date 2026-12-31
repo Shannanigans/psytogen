@@ -1,0 +1,91 @@
+{
+	"reading": {
+		"sightings": [],
+		"sessions": false,
+		"tables": [
+			{
+				"kind": "table",
+				"name": "Ledger",
+				"store": "db",
+				"relations": [{ "to": "Tally", "cardinality": "1-n" }]
+			},
+			{
+				"kind": "table",
+				"name": "Tally",
+				"store": "db",
+				"relations": []
+			}
+		],
+		"pages": [],
+		"unresolved": [],
+		"writes": [
+			{
+				"table": "Tally",
+				"op": "cascade",
+				"file": "backend/prisma/schema.prisma"
+			},
+			{
+				"table": "Ledger",
+				"op": "create",
+				"file": "backend/src/modules/Books/books.ts"
+			},
+			{
+				"table": "Ledger",
+				"op": "delete",
+				"file": "backend/src/modules/Books/books.ts"
+			},
+			{
+				"table": "Tally",
+				"op": "update",
+				"file": "backend/src/modules/Books/books.ts"
+			}
+		]
+	},
+	"deviations": [
+		{
+			"kind": "facts-mutated",
+			"table": "Ledger",
+			"op": "delete",
+			"file": "backend/src/modules/Books/books.ts"
+		},
+		{
+			"kind": "write-misplaced",
+			"table": "Ledger",
+			"op": "create",
+			"file": "backend/src/modules/Books/books.ts",
+			"facts": true
+		},
+		{
+			"kind": "write-misplaced",
+			"table": "Tally",
+			"op": "update",
+			"file": "backend/src/modules/Books/books.ts"
+		}
+	],
+	"excusedVariant": {
+		"deviations": [
+			{
+				"kind": "write-misplaced",
+				"table": "Ledger",
+				"op": "create",
+				"file": "backend/src/modules/Books/books.ts",
+				"facts": true
+			},
+			{
+				"kind": "write-misplaced",
+				"table": "Tally",
+				"op": "update",
+				"file": "backend/src/modules/Books/books.ts"
+			}
+		],
+		"excused": [
+			{
+				"table": "Ledger",
+				"op": "delete",
+				"file": "backend/src/modules/Books/books.ts",
+				"why": "erasure of a ledger entry on request"
+			}
+		],
+		"unwritten": []
+	}
+}

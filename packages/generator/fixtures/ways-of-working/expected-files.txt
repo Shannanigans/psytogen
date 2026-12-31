@@ -1,0 +1,16 @@
+docs/MODEL.md
+docs/ROADMAP.md
+docs/arcs/README.md
+docs/briefs/BRIEF-TEMPLATE.md
+docs/briefs/README.md
+docs/specs/README.md
+docs/ways-of-working/README.md
+docs/ways-of-working/THE-ALGORITHM.md
+docs/ways-of-working/THE-BRIEF.md
+docs/ways-of-working/THE-CODE.md
+docs/ways-of-working/THE-DELIVERY-RULES.md
+docs/ways-of-working/THE-FORGE-ARC.md
+docs/ways-of-working/THE-LINEAR-ARC.md
+docs/ways-of-working/THE-PLAN.md
+docs/ways-of-working/THE-ROLES.md
+docs/ways-of-working/THE-SPEC.md

@@ -1,0 +1,3 @@
+"backend/src/modules/Order",
+order: orderRouter,
+import { moduleRouter as orderRouter } from "../../modules/Order/router.ts";

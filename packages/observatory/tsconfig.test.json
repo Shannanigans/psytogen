@@ -1,0 +1,17 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"composite": true,
+		"noEmit": true,
+		"rootDir": "src",
+		"types": ["vite/client"]
+	},
+	"include": [
+		"src/map.test.ts",
+		"src/around.test.ts",
+		"src/lit.test.ts",
+		"src/flow-layout.test.ts",
+		"src/ruler.test.ts"
+	],
+	"references": [{ "path": "./tsconfig.model.json" }]
+}

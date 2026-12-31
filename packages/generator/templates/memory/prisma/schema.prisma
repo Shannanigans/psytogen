@@ -1,0 +1,11 @@
+model Memory {
+  id    String @id
+  seq   Int
+  state Json
+  agent String
+  party String
+  day   String
+
+  @@index([party, agent, day])
+  @@map("memory")
+}

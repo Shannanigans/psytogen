@@ -1,0 +1,16 @@
+packages:
+  - backend
+  - clients/*
+allowBuilds:
+  '@prisma/engines': false
+  prisma: false
+overrides:
+  '@psytogen/cli': {{cli}}
+  '@psytogen/flow': {{cli}}
+  '@psytogen/generator': {{cli}}
+  '@psytogen/mapper': {{cli}}
+  '@psytogen/model': {{cli}}
+  '@psytogen/observatory': {{cli}}
+  '@psytogen/runtime': {{cli}}
+  '@prisma/config>effect': 3.22.6
+  mysql2: 3.25.0

@@ -1,0 +1,18 @@
+{
+	"deviations": [
+		{
+			"kind": "forbidden-import",
+			"file": "modules/orders/index.ts",
+			"specifier": "../../routes/http/index.js",
+			"fromLayer": "modules",
+			"toLayer": "routes"
+		}
+	],
+	"unresolved": [
+		{ "file": "providers/db/index.ts", "specifier": "./missing.js" }
+	],
+	"undeclaredInUnmanaged": [],
+	"importsIntoUnmanaged": [],
+	"excused": [],
+	"unwritten": []
+}

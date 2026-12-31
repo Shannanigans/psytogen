@@ -1,0 +1,36 @@
+{
+	"name": "psytogen",
+	"description": "One opinionated stack for building agentic systems, and one map of what was built.",
+	"license": "FSL-1.1-ALv2",
+	"homepage": "https://psytogen.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Shannanigans/psytogen.git"
+	},
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@11.23.0",
+	"scripts": {
+		"typecheck": "node scripts/typecheck.mjs",
+		"test:unit": "vitest run",
+		"test:integrated": "vitest run --config vitest.integrated.config.ts",
+		"test:generated": "vitest run --config vitest.generated.config.ts",
+		"test:live": "vitest run --config vitest.live.config.ts",
+		"evals": "vitest run --config vitest.evals.config.ts",
+		"parity": "vitest run --config vitest.parity.config.ts",
+		"comments": "node scripts/comments.mjs",
+		"fixtures": "node scripts/fixtures.mjs",
+		"view:demo": "node scripts/view-demo.mjs",
+		"lint": "biome check .",
+		"check": "pnpm typecheck && pnpm test:unit && pnpm lint && pnpm psytogen check packages/cli",
+		"gates": "sh scripts/gates.sh",
+		"release": "rm -rf packages/*/dist packages/*/*.tsbuildinfo && pnpm typecheck && node scripts/pack.mjs",
+		"psytogen": "node packages/cli/dist/main.js"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.15",
+		"@psytogen/mapper": "workspace:*",
+		"typescript": "7.0.2",
+		"vitest": "5.0.5"
+	}
+}

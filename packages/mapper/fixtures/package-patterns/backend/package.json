@@ -1,0 +1,14 @@
+{
+	"name": "@fixture/backend",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./api/*": "./src/orders/*.ts",
+		"./deep": {
+			"import": {
+				"types": "./src/orders/deep.ts"
+			}
+		},
+		"./api/exact": "./src/orders/router.ts"
+	}
+}

@@ -1,0 +1,44 @@
+{
+	"name": "@demo/backend",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./router": "./src/api/router/router.ts"
+	},
+	"scripts": {
+		"dev": "NODE_ENV=development node --watch-path=src src/wiring/server/index.ts",
+		"start": "NODE_ENV=production node src/wiring/server/index.ts",
+		"typecheck": "tsc -b",
+		"test:unit": "vitest run --config ../vitest.config.ts",
+		"test:integrated": "vitest run --config ../vitest.integrated.config.ts",
+		"postinstall": "prisma generate",
+		"db:generate": "prisma generate",
+		"db:migrate": "prisma generate && NODE_ENV=development node migrate.ts",
+		"db:deploy": "prisma migrate deploy",
+		"auth:generate": "NODE_ENV=development node src/modules/Auth/generate.ts && prisma format"
+	},
+	"dependencies": {
+		"@fastify/cors": "11.4.2",
+		"@fastify/middie": "9.3.6",
+		"@fastify/static": "10.1.12",
+		"@prisma/adapter-pg": "7.10.1",
+		"@prisma/client": "7.10.1",
+		"@psytogen/flow": "link:/f",
+		"@psytogen/mapper": "link:/m",
+		"@psytogen/runtime": "link:/r",
+		"@trpc/server": "11.19.0",
+		"better-auth": "1.7.16",
+		"effect": "4.0.5",
+		"fastify": "5.12.7",
+		"pg": "8.23.1",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"react-router": "8.5.3"
+	},
+	"devDependencies": {
+		"@types/pg": "8.23.1",
+		"auth": "1.7.16",
+		"prisma": "7.10.1",
+		"vite": "8.3.7"
+	}
+}

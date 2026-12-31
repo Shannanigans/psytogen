@@ -1,0 +1,22 @@
+{
+	"deviations": [
+		{
+			"kind": "undeclared-surface",
+			"name": "orders.cancel",
+			"binding": "trpc",
+			"file": "modules/orders/router.ts"
+		}
+	],
+	"unresolved": [],
+	"undeclaredInUnmanaged": [
+		{
+			"kind": "surface",
+			"name": "legacy.ping",
+			"binding": "http",
+			"file": "legacy/routes.ts"
+		}
+	],
+	"importsIntoUnmanaged": [],
+	"excused": [],
+	"unwritten": []
+}
