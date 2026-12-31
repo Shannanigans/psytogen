@@ -1,6 +1,6 @@
 import { urls } from "@site/backend/paths/web";
 import { expect, test } from "vitest";
-import { DOC_PAGES } from "./docs/pages.ts";
+import { DOC_PAGES, FLOW_PAGES } from "./docs/pages.ts";
 import { CODING_AGENT, GROUPS, PROJECT_AGENTS } from "./features.ts";
 
 test("the harness page's five groups hold each feature of a project's agents once", () => {
@@ -29,7 +29,7 @@ const NAMED: Readonly<Record<string, readonly string[]>> = {
 };
 
 test("each feature of a project's agents names one or two documentation pages that explain it, each a page that exists", () => {
-	const paths = new Set(DOC_PAGES.map(({ path }) => path));
+	const paths = new Set([...DOC_PAGES, ...FLOW_PAGES].map(({ path }) => path));
 	expect(Object.keys(NAMED)).toHaveLength(PROJECT_AGENTS.length);
 	for (const feature of PROJECT_AGENTS) {
 		const named = NAMED[feature.name];

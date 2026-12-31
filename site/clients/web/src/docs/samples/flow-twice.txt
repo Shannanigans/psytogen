@@ -1,0 +1,5 @@
+$ pnpm command order.answer '{"id":"1","name":"approve","payload":{"by":"Ada"},"key":"click-1"}'
+{"id":"Order.approve:1"}
+
+$ pnpm command order.answer '{"id":"1","name":"approve","payload":{"by":"Ada"},"key":"click-1"}'
+{"id":"Order.approve:1"}

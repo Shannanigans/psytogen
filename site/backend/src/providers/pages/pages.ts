@@ -157,4 +157,16 @@ export const webDocrootPage = definePage({
 	reads: [],
 	tools: [],
 });
+export const webDoclifecyclePage = definePage({
+	name: "doclifecycle",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+export const webDocguaranteesPage = definePage({
+	name: "docguarantees",
+	client: "web",
+	reads: [],
+	tools: [],
+});
 // psytogen:pages

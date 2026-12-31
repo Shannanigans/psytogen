@@ -11,6 +11,8 @@ import DocdeployingPage from "./DocdeployingPage.tsx";
 import DocevalsPage from "./DocevalsPage.tsx";
 import DoceventsPage from "./DoceventsPage.tsx";
 import DocflowsPage from "./DocflowsPage.tsx";
+import DocguaranteesPage from "./DocguaranteesPage.tsx";
+import DoclifecyclePage from "./DoclifecyclePage.tsx";
 import DocmodelsPage from "./DocmodelsPage.tsx";
 import DocpersonalPage from "./DocpersonalPage.tsx";
 import DocreadmodelPage from "./DocreadmodelPage.tsx";
@@ -43,9 +45,9 @@ const LINKED: Readonly<
 		forms: ["declaration", "declarations"],
 		own: urls.observatory(),
 	},
-	flow: { forms: ["flow", "flows"], own: urls.docflows() },
-	step: { forms: ["step", "steps"], own: urls.docflows() },
-	instance: { forms: ["instance", "instances"], own: urls.docchanging() },
+	flow: { forms: ["flow", "flows"] },
+	step: { forms: ["step", "steps"] },
+	instance: { forms: ["instance", "instances"] },
 	kind: { forms: ["agent type", "agent types"], own: urls.docagents() },
 	delegate: { forms: ["delegate", "delegates"], own: urls.docagents() },
 	port: { forms: ["port", "ports"], own: urls.docmodels() },
@@ -70,6 +72,8 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.docevents()]: DoceventsPage,
 	[urls.docreadmodel()]: DocreadmodelPage,
 	[urls.docflows()]: DocflowsPage,
+	[urls.doclifecycle()]: DoclifecyclePage,
+	[urls.docguarantees()]: DocguaranteesPage,
 	[urls.docwaits()]: DocwaitsPage,
 	[urls.docagents()]: DocagentsPage,
 	[urls.docthreads()]: DocthreadsPage,
@@ -89,8 +93,6 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 
 const ORDINARY: Readonly<Record<string, readonly string[]>> = {
 	[urls.future()]: ["two steps below", "furthest step"],
-	[urls.docflows()]: ["Node's modules"],
-	[urls.docwaits()]: ["runs a check"],
 	[urls.docdeploying()]: [
 		"script's steps",
 		"a step fails",

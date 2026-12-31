@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import {
 	existsSync,
 	mkdirSync,
@@ -13,10 +13,10 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { printFlows } from "./flows.mjs";
 import { printPassages } from "./passages.mjs";
+import { newProject, PROJECT, run, VERSION, wordsOf } from "./scratch.mjs";
 
-const PROJECT = "my-dispatch-app";
-const VERSION = "0.14.0";
 const VIEW_PORT = 4791;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -66,23 +66,6 @@ const READ = [
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), "psytogen-print-")));
 let root = join(scratch, "map", PROJECT);
 const cli = () => realpathSync(join(root, "node_modules/@psytogen/cli"));
-
-const wordsOf = (line) =>
-	[...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
-
-function run(cwd, command, args, env = {}) {
-	const done = spawnSync(command, args, {
-		cwd,
-		env: { ...process.env, ...env },
-		encoding: "utf8",
-		maxBuffer: 1 << 28,
-	});
-	if (done.status !== 0)
-		throw new Error(
-			`${command} ${args.join(" ")}: exit ${done.status}\n${done.stdout}${done.stderr}`,
-		);
-	return done.stdout;
-}
 
 const git = (...args) => run(root, "git", args);
 const preloading = (file, env) => ({
@@ -362,10 +345,9 @@ function start(directory, line) {
 	const parent = join(scratch, directory);
 	mkdirSync(parent, { recursive: true });
 	root = join(parent, PROJECT);
-	const command = ["dlx", `@psytogen/cli@${VERSION}`, ...wordsOf(line)];
-	const said = run(parent, "pnpm", command);
+	const said = newProject(parent, line);
 	git("init", "-q");
-	return `$ pnpm ${command.join(" ")}\n${said}`;
+	return said;
 }
 
 /** What `ls` answers on a terminal 80 columns wide. */
@@ -537,6 +519,7 @@ try {
 		),
 	});
 	printPassages();
+	await printFlows();
 	process.stdout.write(`written: ${OUT}\n`);
 } finally {
 	if (existsSync(scratch) && process.env.KEEP !== "1")

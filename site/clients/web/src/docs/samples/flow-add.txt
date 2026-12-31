@@ -1,0 +1,11 @@
+$ pnpm psytogen add module Order
+written 6 · skipped 0
+
+$ pnpm psytogen add entity Order
+written 11 · skipped 0
+
+$ pnpm psytogen add flow Order.fulfil
+written 41 · skipped 3
+  backend/src/providers/pages/module.ts
+  backend/src/providers/pages/pages.ts
+  backend/src/providers/pages/urls.ts

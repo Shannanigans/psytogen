@@ -1,7 +1,9 @@
 import { urls } from "@site/backend/paths/web";
-import { LivePage } from "../docs/LivePage.tsx";
+import { Link } from "react-router";
+import { DocFrame, References } from "../docs/DocFrame.tsx";
 import { docPage } from "../docs/pages.ts";
 import { Sample } from "../docs/Sample.tsx";
+import { Journal } from "../docs/Table.tsx";
 import { Word } from "../docs/Word.tsx";
 import { pageMeta } from "../seo/site.ts";
 
@@ -14,112 +16,159 @@ export const meta = pageMeta(
 
 export default function DocchangingPage() {
 	return (
-		<LivePage
+		<DocFrame
 			path={PAGE.path}
-			what={
-				<>
-					<p>
-						A <Word id="flow">flow</Word> is code whose{" "}
-						<Word id="step">steps</Word> are recorded, and one started run of it
-						is an instance. An instance can stay open for days, waiting for a
-						person, so new code often arrives while older instances are
-						unfinished.
-					</p>
-					<p>
-						Each flow states a version in its code, and an instance is only ever
-						run by the version it began under. When you change what a flow does
-						you raise the version, and you decide what becomes of the instances
-						already open: the old code finishes them, they cross to the new
-						version, or you end them. A command, the <Word id="plan">plan</Word>
-						, checks that you did, and a deploy begins with it.
-					</p>
-				</>
-			}
-			example={
-				<>
-					<p>
-						The flow <code>Order.fulfil</code> records an order, then waits for
-						an admin's approval. Two orders are waiting. An engineer adds a
-						step, <code>stock</code>, before the approval and forgets the
-						version. The plan stops the deploy, and the version already live
-						goes on serving:
-					</p>
-					<Sample name="planUnsaid">
-						printed by a deploy of a generated project, lines left out at …
-					</Sample>
-					<p>
-						The engineer raises the version to 2, runs{" "}
-						<code>psytogen add migration Order.fulfil --from 1</code>, which
-						writes how the open instances cross, and asks what would happen to
-						each:
-					</p>
-					<Sample name="migrateDry">
-						a shell command and what it printed: nothing is written
-					</Sample>
-					<p>
-						Each order keeps the answer of <code>create</code>, runs{" "}
-						<code>stock</code> and waits for its approval again. The next deploy
-						carried both.
-					</p>
-				</>
-			}
-			how={
-				<>
-					<li>
-						An instance records the version it began under. A server runs the
-						instances of the version its own code states and leaves any other
-						waiting, with nothing of it lost.
-					</li>
-					<li>
-						When a deploy ends well the project keeps an outline of each flow:
-						its input, its waits, and the names, order and conditions of its
-						steps. The next plan compares the new code with it.
-					</li>
-					<li>
-						A flow that differs, its version the same, stops the deploy while
-						instances of it are open. You raise the version, or name that one
-						change as safe in the deploy's script.
-					</li>
-					<li>
-						A flow whose version was raised stops the deploy too, until a
-						migration says how its open instances cross, or you say that they
-						are to be left waiting.
-					</li>
-					<li>
-						As written, a migration carries every recorded answer, so a finished
-						step is not run again. Where the flow's input changed, you write the
-						function that makes the new input from the old.
-					</li>
-					<li>
-						<code>psytogen migrate</code> writes nothing unless asked to. It
-						replays the new code over each open instance's record and prints
-						what would be carried and which step would run first.
-					</li>
-					<li>
-						The deploy's last step carries the open instances across. To let the
-						old code finish them instead, keep a server of the old version
-						running beside the new one until <code>psytogen versions</code>{" "}
-						counts none open.
-					</li>
-				</>
-			}
-			not={
+			lead={
 				<p>
-					The plan does not see what a step does inside, nor a value worked out
-					between two steps. If a waiting instance would run differently because
-					of one, raise the version yourself. Nor can it tell whether a change
-					matters to the instances that are open, so it sometimes stops a
-					harmless one. The first deploy has no earlier outline to compare with:
-					the plan names the flows it could not compare, and does not stop.
+					A <Word id="flow">flow</Word> can wait for days, so new code often
+					arrives while older <Word id="instance">instances</Word> are
+					unfinished. Each flow states a <Word id="version">version</Word>, and
+					an instance is only run by code of the version it began under. Under
+					any other it waits, and loses nothing.
 				</p>
 			}
-			reference={[
-				"topics/project-upgrade",
-				"commands/plan",
-				"commands/add-migration",
-				"commands/migrate",
-				"commands/versions",
-				"commands/end",
+			parts={[
+				{
+					id: "change-it",
+					title: "1. Change the code, raise the version",
+					body: (
+						<p>
+							The approval flow of{" "}
+							<Link to={`${urls.docwaits()}#signals`}>
+								the page on messages
+							</Link>{" "}
+							gains a last <Word id="step">step</Word> above its last{" "}
+							<code>return</code>,{" "}
+							<code>
+								{
+									'yield* step("notify", Effect.succeed({ result: { told: input.id } }))'
+								}
+							</code>
+							, and its version goes from 1 to 2. Raise it for any change that a
+							waiting instance would not follow. One instance is waiting for its
+							approval.
+						</p>
+					),
+				},
+				{
+					id: "ask-the-plan",
+					title: "2. Ask what a deploy would meet",
+					body: (
+						<>
+							<p>
+								The <Word id="plan">plan</Word> reads the database you deploy to
+								and changes nothing. In a project with <code>add deploy</code>,
+								every deploy begins with it, and stops if it says so.
+							</p>
+							<Sample name="flowPlanStops" label="Terminal">
+								the plan, which would stop the deploy
+							</Sample>
+						</>
+					),
+				},
+				{
+					id: "say-how",
+					title: "3. Say how open instances cross",
+					body: (
+						<>
+							<Sample name="flowMigration" label="Terminal">
+								adding a migration from version 1
+							</Sample>
+							<p>
+								As written, it carries every recorded result, so a finished step
+								is not run again. If the flow's input changed, you write the
+								function that makes the new from the old. Then look before you
+								cross:
+							</p>
+							<Sample name="flowMigrateDry" label="Terminal">
+								what would happen: nothing is written
+							</Sample>
+						</>
+					),
+				},
+				{
+					id: "cross",
+					title: "4. Carry them across",
+					body: (
+						<>
+							<p>
+								The steps <code>add deploy</code> writes end with this. By hand
+								it is the same command, told to write:
+							</p>
+							<Sample name="flowMigrate" label="Terminal">
+								the crossing
+							</Sample>
+							<Sample name="flowPlanGoes" label="Terminal">
+								the plan, now clear
+							</Sample>
+							<p>
+								The instance goes on as <code>#2</code>. <code>price</code> was
+								carried and is not run again; its wait kept its deadline. Once
+								approved, it ran the new step:
+							</p>
+							<Journal run="migrated" caption="the instance at version 2" />
+							<p>
+								There are two other ways. Keep a server of the old version
+								beside the new until <code>psytogen versions</code> counts none
+								open. Or end the instances with <code>psytogen end</code>.
+							</p>
+						</>
+					),
+				},
+				{
+					id: "what-is-compared",
+					title: "If you forget the version",
+					body: (
+						<>
+							<p>
+								Each deploy that ends well keeps an outline of each flow. The
+								next plan compares a flow with its outline when the version is
+								the same and instances are open, and stops the deploy if they
+								differ:
+							</p>
+							<Sample name="planUnsaid" label="Terminal">
+								printed by a deploy of a generated project, lines left out at …
+							</Sample>
+							<ul className="sequence">
+								<li>
+									<b>Compared:</b> the input, the waits and who answers each,
+									and the body in order: the names of its steps, the text of its
+									timers and waits, and the conditions around them.
+								</li>
+								<li>
+									<b>Not compared:</b> what a step does inside, and a value
+									worked out between two steps. Raise the version yourself for
+									these.
+								</li>
+								<li>
+									<b>Never compared:</b> the flows Psytogen writes the body of,
+									which are conversations with an agent and deliveries to
+									another system.
+								</li>
+								<li>
+									With no outline kept, as at the first deploy, the plan names
+									the flow and does not stop.
+								</li>
+							</ul>
+						</>
+					),
+				},
+				{
+					id: "reference",
+					title: "Reference",
+					body: (
+						<References
+							files={[
+								"topics/project-upgrade",
+								"commands/plan",
+								"commands/add-migration",
+								"commands/migrate",
+								"commands/versions",
+								"commands/end",
+							]}
+						/>
+					),
+				},
 			]}
 		/>
 	);

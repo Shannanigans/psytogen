@@ -1,7 +1,7 @@
 import { urls } from "@site/backend/paths/web";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { DOC_PAGES, LIVE_PAGES } from "../docs/pages.ts";
+import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import { anchorOf, GROUPS } from "../explorer/groups.ts";
 import { OTHER_PAGES, SECTIONS } from "../sections.ts";
 import { CHOICES, choose, chooseNext } from "../Theme.tsx";
@@ -35,7 +35,7 @@ export function goToRows(go: (to: string) => void): readonly Row[] {
 	return [
 		...SECTIONS.map(row("Documentation", "section")),
 		...OTHER_PAGES.map(row("Pages", "page")),
-		...[...DOC_PAGES, ...LIVE_PAGES]
+		...[...DOC_PAGES, ...FLOW_PAGES, ...LIVE_PAGES]
 			.map(({ title, path }) => ({ name: title, to: path }))
 			.map(row("Features", "page")),
 		...CHOICES.map(({ name, value }) => ({

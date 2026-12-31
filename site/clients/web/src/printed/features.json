@@ -167,7 +167,15 @@
 	{
 		"id": "flows",
 		"title": "Durable flows",
-		"pages": ["docflows", "docwaits", "docchanging", "docevals"],
+		"pages": [
+			"docflows",
+			"doclifecycle",
+			"docguarantees",
+			"docwaits",
+			"docthreads",
+			"docchanging",
+			"docevals"
+		],
 		"entries": [
 			{
 				"file": "commands/add-flow.md",
@@ -209,7 +217,7 @@
 	{
 		"id": "agents",
 		"title": "Agents and models",
-		"pages": ["docagents", "docthreads", "docmodels"],
+		"pages": ["docagents", "docmodels"],
 		"entries": [
 			{
 				"file": "commands/add-agent.md",

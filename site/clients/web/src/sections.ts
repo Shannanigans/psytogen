@@ -1,11 +1,24 @@
 import { urls } from "@site/backend/paths/web";
 import { GUIDES } from "./docs/guides.ts";
-import { DOC_PAGES, LIVE_PAGES, VOCABULARY_PAGE } from "./docs/pages.ts";
+import {
+	DOC_PAGES,
+	FLOW_PAGES,
+	LIVE_PAGES,
+	VOCABULARY_PAGE,
+} from "./docs/pages.ts";
 
-const TITLED = [VOCABULARY_PAGE, ...DOC_PAGES, ...LIVE_PAGES, ...GUIDES];
+const TITLED = [
+	VOCABULARY_PAGE,
+	...DOC_PAGES,
+	...FLOW_PAGES,
+	...LIVE_PAGES,
+	...GUIDES,
+];
+
+const pageAt = (path: string) => TITLED.find((each) => each.path === path);
 
 function titled(path: string): string {
-	const page = TITLED.find((each) => each.path === path);
+	const page = pageAt(path);
 	if (page === undefined) throw new Error(`${path}: no page of this address`);
 	return page.title;
 }
@@ -16,6 +29,8 @@ export interface Section {
 	readonly press: string;
 	/** Pages without a line of their own in the rail, shown under this one. */
 	readonly holds?: readonly string[];
+	/** Whether the rail lists every page it holds while one of them is open. */
+	readonly lists?: true;
 }
 
 export const SECTIONS: readonly Section[] = [
@@ -26,6 +41,13 @@ export const SECTIONS: readonly Section[] = [
 		to: urls.docs(),
 		press: "f",
 		holds: [...DOC_PAGES, ...LIVE_PAGES].map(({ path }) => path),
+	},
+	{
+		name: "Durable flows",
+		to: urls.docflows(),
+		press: "d",
+		holds: FLOW_PAGES.map(({ path }) => path),
+		lists: true,
 	},
 	{
 		name: titled(urls.gives()),
@@ -76,10 +98,14 @@ export function titleOf(to: string): string {
 	const line =
 		lines.find((each) => each.to === to) ??
 		lines.find((each) => each.to === page);
-	return line?.name ?? titled(page);
+	return pageAt(to)?.title ?? line?.name ?? titled(page);
 }
 
 /** The documentation's pages in the rail's order, each section before the pages it holds. */
-export const READING_ORDER: readonly string[] = SECTIONS.filter(
-	({ to }) => !to.includes("#"),
-).flatMap(({ to, holds = [] }) => [to, ...holds]);
+export const READING_ORDER: readonly string[] = [
+	...new Set(
+		SECTIONS.filter(({ to }) => !to.includes("#")).flatMap(
+			({ to, holds = [] }) => [to, ...holds],
+		),
+	),
+];

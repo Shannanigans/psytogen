@@ -28,5 +28,7 @@ test("every page's path", () => {
 	expect(urls.yours()).toBe("/fixed-and-yours");
 	expect(urls.start()).toBe("/start");
 	expect(urls.docroot()).toBe("/docs/root");
+	expect(urls.doclifecycle()).toBe("/docs/flow-lifecycle");
+	expect(urls.docguarantees()).toBe("/docs/flow-guarantees");
 	// psytogen:page-urls
 });

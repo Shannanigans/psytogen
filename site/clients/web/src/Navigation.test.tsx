@@ -27,7 +27,7 @@ test.each([
 	[`${urls.docroot()}/`, "Root"],
 	[urls.docvocab(), "Vocabulary"],
 	[urls.docs(), "Features supported"],
-	["/docs/threads/", "Threads"],
+	["/docs/threads/", "Child flows and long histories"],
 	[urls.docevents(), "The event store"],
 	[urls.yours(), "What is fixed and what is yours"],
 	[urls.gives(), "Consolidation benefits"],

@@ -25,5 +25,7 @@ export const urls = {
 	yours: () => "/fixed-and-yours",
 	start: () => "/start",
 	docroot: () => "/docs/root",
+	doclifecycle: () => "/docs/flow-lifecycle",
+	docguarantees: () => "/docs/flow-guarantees",
 	// psytogen:page-urls
 };

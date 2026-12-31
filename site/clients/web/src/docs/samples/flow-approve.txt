@@ -1,0 +1,27 @@
+export const definition = (deps: Deps) =>
+	flow(
+		NAME,
+		(input, { waitFor }) =>
+			Effect.gen(function* () {
+				const price = yield* step("price", Effect.succeed({ result: 40 }));
+				const answer = yield* waitFor("approve", { within: "2 days" });
+				if ("timedOut" in answer) return { status: "stale" as const };
+				return { status: "approved" as const, price, by: answer.payload.by };
+			}),
+		// Change `version` with any change to the body that a waiting run would
+		// not replay.
+		{
+			version: "1",
+			input: Input,
+			waits: {
+				approve: {
+					answer: "anyone",
+					payload: Schema.Struct({ by: Schema.String }),
+				},
+				retry: { answer: "role:admin" },
+			},
+			migrations: {
+				// psytogen:migrations
+			},
+		},
+	);

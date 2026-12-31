@@ -88,7 +88,15 @@ export const FEATURES = [
 	{
 		id: "flows",
 		title: "Durable flows",
-		pages: ["docflows", "docwaits", "docchanging", "docevals"],
+		pages: [
+			"docflows",
+			"doclifecycle",
+			"docguarantees",
+			"docwaits",
+			"docthreads",
+			"docchanging",
+			"docevals",
+		],
 		entries: {
 			"commands/add-flow.md":
 				"Add a flow to a module: one step and one recorded wait, its unit test and its kill test; the server's worker runs it.",
@@ -109,7 +117,7 @@ export const FEATURES = [
 	{
 		id: "agents",
 		title: "Agents and models",
-		pages: ["docagents", "docthreads", "docmodels"],
+		pages: ["docagents", "docmodels"],
 		entries: {
 			"commands/add-agent.md":
 				"Add the agents an admin records, once a project.",

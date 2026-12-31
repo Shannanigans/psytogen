@@ -1,0 +1,10 @@
+Effect.gen(function* () {
+	for (const each of ROUNDS) {
+		const { rest } = yield* step("round", inStep(round, {}), {
+			key: each,
+			timeout: ROUND_WITHIN,
+		});
+		yield* wait("rest", deps.rest(rest), { key: each });
+	}
+	return yield* step("close", continueAs({}));
+}),

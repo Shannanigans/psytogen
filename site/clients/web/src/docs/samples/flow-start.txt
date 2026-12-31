@@ -1,0 +1,2 @@
+$ pnpm command order.start '{"id":"1"}'
+1

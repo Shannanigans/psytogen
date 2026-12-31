@@ -2,7 +2,7 @@ import { urls } from "@site/backend/paths/web";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { GUIDES } from "./docs/guides.ts";
-import { DOC_PAGES, LIVE_PAGES } from "./docs/pages.ts";
+import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "./docs/pages.ts";
 import { External } from "./External.tsx";
 import { Glide } from "./Glide.tsx";
 import { pathOf, SECTIONS, sectionAt } from "./sections.ts";
@@ -32,7 +32,7 @@ export function Navigation() {
 	);
 }
 
-const HELD = [...DOC_PAGES, ...LIVE_PAGES, ...GUIDES];
+const HELD = [...DOC_PAGES, ...FLOW_PAGES, ...LIVE_PAGES, ...GUIDES];
 
 export function DocumentationRail() {
 	const { pathname, hash } = useLocation();
@@ -42,9 +42,12 @@ export function DocumentationRail() {
 	const list = useRef<HTMLOListElement>(null);
 	const current = sectionAt(pathname, told);
 	const here = pathOf(pathname);
-	const inside = current?.holds?.includes(here)
-		? HELD.find(({ path }) => path === here)
-		: undefined;
+	const inside = current?.holds?.includes(here) ?? false;
+	const under = HELD.filter(
+		({ path }) =>
+			inside &&
+			(path === here || (current?.lists && current.holds?.includes(path))),
+	);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: another page is another current line
 	useEffect(() => {
 		const line = list.current?.querySelector<HTMLElement>(
@@ -72,13 +75,17 @@ export function DocumentationRail() {
 								{section.name}
 							</Link>
 						</li>
-						{section === current && inside && (
-							<li className="inside">
-								<Link to={inside.path} aria-current="page">
-									{inside.title}
-								</Link>
-							</li>
-						)}
+						{section === current &&
+							under.map(({ path, title }) => (
+								<li className="inside" key={path}>
+									<Link
+										to={path}
+										aria-current={path === here ? "page" : undefined}
+									>
+										{title}
+									</Link>
+								</li>
+							))}
 					</Fragment>
 				))}
 			</ol>

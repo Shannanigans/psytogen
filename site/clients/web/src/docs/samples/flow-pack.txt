@@ -1,0 +1,19 @@
+export const definition = (deps: Deps) =>
+	flow(
+		NAME,
+		(input) =>
+			Effect.gen(function* () {
+				const boxes = yield* step("box", Effect.succeed({ result: 2 }));
+				return { boxes };
+			}),
+		// Change `version` with any change to the body that a waiting run would
+		// not replay.
+		{
+			version: "1",
+			input: Input,
+			waits: { retry: { answer: "role:admin" } },
+			migrations: {
+				// psytogen:migrations
+			},
+		},
+	);

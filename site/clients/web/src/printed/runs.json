@@ -1,0 +1,478 @@
+{
+	"files": [
+		"backend/src/modules/Order/deps.ts",
+		"backend/src/modules/Order/entity.test.ts",
+		"backend/src/modules/Order/facts.test.ts",
+		"backend/src/modules/Order/flows.ts",
+		"backend/src/modules/Order/flows/biome.json",
+		"backend/src/modules/Order/flows/fulfil.test.ts",
+		"backend/src/modules/Order/flows/fulfil.ts",
+		"backend/src/modules/Order/fulfil.start.test.ts",
+		"backend/src/modules/Order/services/follow.ts",
+		"backend/src/modules/Order/services/fulfilFollow.ts",
+		"backend/src/modules/Order/services/fulfilList.ts",
+		"backend/src/modules/Order/services/fulfilSignal.ts",
+		"backend/src/modules/Order/services/fulfilStart.test.ts",
+		"backend/src/modules/Order/services/fulfilStart.ts",
+		"backend/src/modules/Order/services/get.ts",
+		"backend/src/modules/Order/services/make.ts",
+		"backend/src/modules/Order/surfaces.ts"
+	],
+	"journals": {
+		"crash": [
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.fulfil",
+					"type": "flow_started",
+					"input": { "id": "3" },
+					"version": "1"
+				},
+				"recordedAt": "2026-12-31T21:53:12.971Z"
+			},
+			{
+				"seq": 2,
+				"kind": "step_started",
+				"payload": {
+					"step": "create",
+					"type": "step_started",
+					"worker": "worker-1"
+				},
+				"recordedAt": "2026-12-31T21:53:13.035Z"
+			},
+			{
+				"seq": 3,
+				"kind": "step_completed",
+				"payload": {
+					"step": "create",
+					"type": "step_completed",
+					"result": 0,
+					"worker": "worker-1",
+					"entities": []
+				},
+				"recordedAt": "2026-12-31T21:53:13.039Z"
+			},
+			{
+				"seq": 4,
+				"kind": "wait_started",
+				"payload": {
+					"name": "pause",
+					"type": "wait_started",
+					"until": 1798753994042,
+					"worker": "worker-1"
+				},
+				"recordedAt": "2026-12-31T21:53:13.042Z"
+			},
+			{
+				"seq": 5,
+				"kind": "wait_ended",
+				"payload": {
+					"name": "pause",
+					"type": "wait_ended",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:15.771Z"
+			},
+			{
+				"seq": 6,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": { "id": "3", "recorded": 0 },
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:15.780Z"
+			}
+		],
+		"inbox": [
+			{
+				"seq": 1,
+				"kind": "message_received",
+				"payload": {
+					"key": "click-1",
+					"name": "approve",
+					"type": "message_received",
+					"payload": { "by": "Ada" }
+				},
+				"recordedAt": "2026-12-31T21:53:18.905Z"
+			}
+		],
+		"remind": [
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.remind",
+					"type": "flow_started",
+					"input": { "id": "1" },
+					"version": "1"
+				},
+				"recordedAt": "2026-12-31T21:53:16.768Z"
+			},
+			{
+				"seq": 2,
+				"kind": "step_started",
+				"payload": {
+					"step": "send",
+					"type": "step_started",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:16.833Z"
+			},
+			{
+				"seq": 3,
+				"kind": "step_completed",
+				"payload": {
+					"step": "send",
+					"type": "step_completed",
+					"result": { "to": "1" },
+					"worker": "worker-2",
+					"entities": []
+				},
+				"recordedAt": "2026-12-31T21:53:16.839Z"
+			},
+			{
+				"seq": 4,
+				"kind": "wait_started",
+				"payload": {
+					"name": "rest",
+					"type": "wait_started",
+					"until": 1798753997843,
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:16.843Z"
+			},
+			{
+				"seq": 5,
+				"kind": "wait_ended",
+				"payload": {
+					"name": "rest",
+					"type": "wait_ended",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.844Z"
+			},
+			{
+				"seq": 6,
+				"kind": "wait_started",
+				"payload": {
+					"kind": "signal",
+					"name": "reply",
+					"type": "wait_started",
+					"until": 1798753999848,
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.849Z"
+			},
+			{
+				"seq": 7,
+				"kind": "wait_ended",
+				"payload": {
+					"name": "reply",
+					"type": "wait_ended",
+					"worker": "worker-2",
+					"timedOut": true
+				},
+				"recordedAt": "2026-12-31T21:53:21.764Z"
+			},
+			{
+				"seq": 8,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": { "sent": { "to": "1" }, "reply": { "timedOut": true } },
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:21.770Z"
+			}
+		],
+		"approve": [
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.approve",
+					"type": "flow_started",
+					"input": { "id": "1" },
+					"version": "1"
+				},
+				"recordedAt": "2026-12-31T21:53:17.830Z"
+			},
+			{
+				"seq": 2,
+				"kind": "step_started",
+				"payload": {
+					"step": "price",
+					"type": "step_started",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.893Z"
+			},
+			{
+				"seq": 3,
+				"kind": "step_completed",
+				"payload": {
+					"step": "price",
+					"type": "step_completed",
+					"result": 40,
+					"worker": "worker-2",
+					"entities": []
+				},
+				"recordedAt": "2026-12-31T21:53:17.897Z"
+			},
+			{
+				"seq": 4,
+				"kind": "wait_started",
+				"payload": {
+					"kind": "signal",
+					"name": "approve",
+					"type": "wait_started",
+					"until": 1798926797900,
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.901Z"
+			},
+			{
+				"seq": 5,
+				"kind": "wait_ended",
+				"payload": {
+					"name": "approve",
+					"type": "wait_ended",
+					"signal": 1,
+					"worker": "worker-2",
+					"payload": { "by": "Ada" }
+				},
+				"recordedAt": "2026-12-31T21:53:18.969Z"
+			},
+			{
+				"seq": 6,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": { "by": "Ada", "price": 40, "status": "approved" },
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:18.973Z"
+			}
+		],
+		"deliver": [
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.deliver",
+					"type": "flow_started",
+					"input": { "id": "1" },
+					"version": "1"
+				},
+				"recordedAt": "2026-12-31T21:53:17.297Z"
+			},
+			{
+				"seq": 2,
+				"kind": "step_started",
+				"payload": {
+					"step": "pack",
+					"type": "step_started",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.367Z"
+			},
+			{
+				"seq": 3,
+				"kind": "step_completed",
+				"payload": {
+					"from": { "Order.pack:1": 1 },
+					"step": "pack",
+					"type": "step_completed",
+					"result": "Order.pack:1",
+					"worker": "worker-2",
+					"entities": ["Order.pack:1"]
+				},
+				"recordedAt": "2026-12-31T21:53:17.373Z"
+			},
+			{
+				"seq": 4,
+				"kind": "wait_started",
+				"payload": {
+					"from": "Order.pack:1",
+					"kind": "signal",
+					"name": "packed",
+					"type": "wait_started",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.381Z"
+			},
+			{
+				"seq": 5,
+				"kind": "wait_ended",
+				"payload": {
+					"from": "flow:Order.pack:1",
+					"name": "packed",
+					"took": "ended:Order.pack:1",
+					"type": "wait_ended",
+					"signal": 1,
+					"worker": "worker-2",
+					"payload": { "ended": "completed", "result": { "boxes": 2 } }
+				},
+				"recordedAt": "2026-12-31T21:53:17.487Z"
+			},
+			{
+				"seq": 6,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": {
+						"packed": { "ended": "completed", "result": { "boxes": 2 } }
+					},
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.491Z"
+			},
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.pack",
+					"type": "flow_started",
+					"input": { "id": "1" },
+					"parent": "Order.deliver:1",
+					"version": "1"
+				},
+				"recordedAt": "2026-12-31T21:53:17.373Z"
+			},
+			{
+				"seq": 2,
+				"kind": "step_started",
+				"payload": {
+					"step": "box",
+					"type": "step_started",
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.428Z"
+			},
+			{
+				"seq": 3,
+				"kind": "step_completed",
+				"payload": {
+					"step": "box",
+					"type": "step_completed",
+					"result": 2,
+					"worker": "worker-2",
+					"entities": []
+				},
+				"recordedAt": "2026-12-31T21:53:17.431Z"
+			},
+			{
+				"seq": 4,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": { "boxes": 2 },
+					"worker": "worker-2"
+				},
+				"recordedAt": "2026-12-31T21:53:17.435Z"
+			}
+		],
+		"migrated": [
+			{
+				"seq": 1,
+				"kind": "flow_started",
+				"payload": {
+					"flow": "Order.approve",
+					"type": "flow_started",
+					"input": { "id": "2" },
+					"version": "2",
+					"snapshot": {
+						"at": 1798753998371,
+						"from": "Order.approve:2",
+						"open": [
+							{
+								"at": 1798753998443,
+								"kind": "wait_started",
+								"payload": {
+									"kind": "signal",
+									"name": "approve",
+									"type": "wait_started",
+									"until": 1798926798442,
+									"worker": "worker-2"
+								}
+							}
+						],
+						"spent": 0,
+						"passed": [
+							{
+								"at": 1798753998438,
+								"kind": "step_completed",
+								"payload": {
+									"step": "price",
+									"type": "step_completed",
+									"result": 40,
+									"worker": "worker-2",
+									"entities": []
+								}
+							}
+						]
+					}
+				},
+				"recordedAt": "2026-12-31T21:53:26.965Z"
+			},
+			{
+				"seq": 2,
+				"kind": "wait_started",
+				"payload": {
+					"kind": "signal",
+					"name": "approve",
+					"type": "wait_started",
+					"until": 1798926798442,
+					"worker": "worker-3"
+				},
+				"recordedAt": "2026-12-31T21:53:29.124Z"
+			},
+			{
+				"seq": 3,
+				"kind": "wait_ended",
+				"payload": {
+					"name": "approve",
+					"type": "wait_ended",
+					"signal": 1,
+					"worker": "worker-3",
+					"payload": { "by": "Ada" }
+				},
+				"recordedAt": "2026-12-31T21:53:29.685Z"
+			},
+			{
+				"seq": 4,
+				"kind": "step_started",
+				"payload": {
+					"step": "notify",
+					"type": "step_started",
+					"worker": "worker-3"
+				},
+				"recordedAt": "2026-12-31T21:53:29.696Z"
+			},
+			{
+				"seq": 5,
+				"kind": "step_completed",
+				"payload": {
+					"step": "notify",
+					"type": "step_completed",
+					"result": { "told": "2" },
+					"worker": "worker-3",
+					"entities": []
+				},
+				"recordedAt": "2026-12-31T21:53:29.703Z"
+			},
+			{
+				"seq": 6,
+				"kind": "flow_completed",
+				"payload": {
+					"type": "flow_completed",
+					"result": { "by": "Ada", "price": 40, "status": "approved" },
+					"worker": "worker-3"
+				},
+				"recordedAt": "2026-12-31T21:53:29.709Z"
+			}
+		]
+	}
+}

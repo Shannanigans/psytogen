@@ -1,4 +1,0 @@
-$ pnpm psytogen migrate Order.fulfil
-would migrate Order.fulfil:11111111111140008000000000000001 from version "1" to "2" as Order.fulfil:11111111111140008000000000000001#2: carries create; first asks for step stock
-would migrate Order.fulfil:11111111111140008000000000000002 from version "1" to "2" as Order.fulfil:11111111111140008000000000000002#2: carries create; first asks for step stock
-would migrate 2 of Order.fulfil's open instances of another version than "2"; nothing written, --apply migrates them

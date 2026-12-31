@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type Tone = "holds" | "fails" | undefined;
+export type Tone = "holds" | "fails" | "usual" | undefined;
 
 const toned = (part: string, tone: Tone) =>
 	tone === undefined ? part : `${part} ${tone}`;

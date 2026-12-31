@@ -1,0 +1,4 @@
+$ pnpm psytogen add migration Order.approve --from 1
+written 4 · skipped 0
+by hand: backend/src/modules/Order/flows/approve.from-1.ts carries the input version "1" was started with as it stands; where the flow's input does not read it, psytogen migrate refuses, so write its transform there (pnpm psytogen project-upgrade --help)
+by hand: backend/src/modules/Order/flows/approve.from-1.test.ts is skipped, and shows nothing, until it has the history of an instance version "1" started: pnpm psytogen history <flow id> --out backend/src/modules/Order/flows/approve.from-1.history.json

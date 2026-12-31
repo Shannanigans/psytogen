@@ -24,24 +24,9 @@ export const DOC_PAGES: readonly DocPage[] = [
 		says: "An entity's facts folded into a shape made for reading, kept in one of four ways.",
 	},
 	{
-		path: urls.docflows(),
-		title: "Durable flows",
-		says: "Code whose steps are recorded, so that after a crash it carries on without running a finished step again.",
-	},
-	{
-		path: urls.docwaits(),
-		title: "Waits",
-		says: "A flow stopping until a timer ends or a signal comes, such as a person's answer.",
-	},
-	{
 		path: urls.docagents(),
 		title: "Agents and delegates",
 		says: "Which agents exist is data an admin records, how each behaves is code, and an agent hands a task to another only once the person approves.",
-	},
-	{
-		path: urls.docthreads(),
-		title: "Threads",
-		says: "One conversation carried across segments, each closing into the next with a summary and the last few messages.",
 	},
 	{
 		path: urls.docevals(),
@@ -55,12 +40,41 @@ export const DOC_PAGES: readonly DocPage[] = [
 	},
 ];
 
-export const LIVE_PAGES: readonly DocPage[] = [
+/** The section Durable flows, in the order it is read. */
+export const FLOW_PAGES: readonly DocPage[] = [
+	{
+		path: urls.docflows(),
+		title: "Writing a flow",
+		says: "A flow from nothing to its trace: the command that adds it, its code read step by step, a run, and a server stopped partway.",
+	},
+	{
+		path: urls.doclifecycle(),
+		title: "The states of a flow",
+		says: "Every state a started flow can be in, what moves it from one to the next, and the command for each that needs you.",
+	},
+	{
+		path: urls.docguarantees(),
+		title: "What is guaranteed",
+		says: "What Temporal's pages promise of durable execution, sentence by sentence, each tested on Psytogen's engine, with the result.",
+	},
+	{
+		path: urls.docwaits(),
+		title: "Time and messages",
+		says: "How a flow waits for a time or for a person, repeats a job, and what each wait gives back.",
+	},
+	{
+		path: urls.docthreads(),
+		title: "Child flows and long histories",
+		says: "A flow that starts another and waits for its end, work done once, and a long flow or conversation closing into its next segment.",
+	},
 	{
 		path: urls.docchanging(),
 		title: "Flow migration",
-		says: "A flow's code is changed while started runs of it are still open: its version, what stops a deploy, and how the open ones cross.",
+		says: "What to do when a flow's code changes while started runs of it are open, in the order a deploy asks for it.",
 	},
+];
+
+export const LIVE_PAGES: readonly DocPage[] = [
 	{
 		path: urls.docsignin(),
 		title: "Auth",
@@ -88,7 +102,12 @@ export const LIVE_PAGES: readonly DocPage[] = [
 	},
 ];
 
-const EVERY_PAGE = [VOCABULARY_PAGE, ...DOC_PAGES, ...LIVE_PAGES];
+const EVERY_PAGE = [
+	VOCABULARY_PAGE,
+	...DOC_PAGES,
+	...FLOW_PAGES,
+	...LIVE_PAGES,
+];
 
 export function docPage(path: string): DocPage {
 	const page = EVERY_PAGE.find((candidate) => candidate.path === path);

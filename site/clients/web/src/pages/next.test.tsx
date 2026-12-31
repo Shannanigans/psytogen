@@ -41,8 +41,8 @@ function besideOf(html: string, which: "Previous" | "Next") {
 /** The rail as drawn at each section, opened: its own line, then the pages it holds. */
 const inTheRail = SECTIONS.filter(({ to }) => !to.includes("#")).flatMap(
 	({ to, holds = [] }) =>
-		[to, ...holds].map((path) => {
-			const line = linksIn(drawn(path, DocumentationRail)).find(
+		[...new Set([to, ...holds])].map((path) => {
+			const line = linksIn(drawn(path, DocumentationRail)).findLast(
 				(each) => each.to === path,
 			);
 			return { to: path, text: line?.text };

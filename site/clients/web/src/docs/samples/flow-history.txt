@@ -1,0 +1,81 @@
+$ pnpm psytogen history Order.fulfil:1
+{
+	"id": "Order.fulfil:1",
+	"facts": [
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 1,
+			"kind": "flow_started",
+			"payload": {
+				"flow": "Order.fulfil",
+				"type": "flow_started",
+				"input": {
+					"id": "1"
+				},
+				"version": "1"
+			},
+			"recordedAt": "2026-12-31T21:50:31.378Z"
+		},
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 2,
+			"kind": "step_started",
+			"payload": {
+				"step": "create",
+				"type": "step_started",
+				"worker": "worker-1"
+			},
+			"recordedAt": "2026-12-31T21:50:32.597Z"
+		},
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 3,
+			"kind": "step_completed",
+			"payload": {
+				"step": "create",
+				"type": "step_completed",
+				"result": 0,
+				"worker": "worker-1",
+				"entities": []
+			},
+			"recordedAt": "2026-12-31T21:50:32.608Z"
+		},
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 4,
+			"kind": "wait_started",
+			"payload": {
+				"name": "pause",
+				"type": "wait_started",
+				"until": 1798753833612,
+				"worker": "worker-1"
+			},
+			"recordedAt": "2026-12-31T21:50:32.613Z"
+		},
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 5,
+			"kind": "wait_ended",
+			"payload": {
+				"name": "pause",
+				"type": "wait_ended",
+				"worker": "worker-1"
+			},
+			"recordedAt": "2026-12-31T21:50:33.615Z"
+		},
+		{
+			"entityId": "Order.fulfil:1",
+			"seq": 6,
+			"kind": "flow_completed",
+			"payload": {
+				"type": "flow_completed",
+				"result": {
+					"id": "1",
+					"recorded": 0
+				},
+				"worker": "worker-1"
+			},
+			"recordedAt": "2026-12-31T21:50:33.621Z"
+		}
+	]
+}

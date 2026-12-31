@@ -1,0 +1,24 @@
+export const definition = (deps: Deps) =>
+	flow(
+		NAME,
+		(input, { waitFor }) =>
+			Effect.gen(function* () {
+				const sent = yield* step(
+					"send",
+					Effect.succeed({ result: { to: input.id } }),
+				);
+				yield* wait("rest", "1 second");
+				const reply = yield* waitFor("reply", { within: "2 seconds" });
+				return { sent, reply };
+			}),
+		// Change `version` with any change to the body that a waiting run would
+		// not replay.
+		{
+			version: "1",
+			input: Input,
+			waits: { reply: { answer: "anyone" }, retry: { answer: "role:admin" } },
+			migrations: {
+				// psytogen:migrations
+			},
+		},
+	);

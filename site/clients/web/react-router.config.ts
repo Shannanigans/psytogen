@@ -30,6 +30,8 @@ export default {
 		urls.yours(),
 		urls.start(),
 		urls.docroot(),
+		urls.doclifecycle(),
+		urls.docguarantees(),
 		// psytogen:prerender
 	],
 } satisfies Config;

@@ -1,0 +1,9 @@
+$ pnpm psytogen plan
+flows with instances open at another version: none
+flows not compared, no deploy having kept what they were at this version: Order.approve; next: where you changed one, what is open of it goes on by this code: raise its version unless it may
+facts this code cannot read: none
+the database's migrations to apply: none
+read models to rebuild once this version runs: none
+settings not set here: none
+steps before this version starts: no deploy/pre-deploy.sh; psytogen add deploy writes one
+plan: clear; nothing written

@@ -6,12 +6,17 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { LIVE_SECTIONS } from "../docs/LivePage.tsx";
-import { LIVE_PAGES } from "../docs/pages.ts";
+import { FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import DocbackupsPage from "./DocbackupsPage.tsx";
 import DocchangingPage from "./DocchangingPage.tsx";
 import DocdeployingPage from "./DocdeployingPage.tsx";
+import DocflowsPage from "./DocflowsPage.tsx";
+import DocguaranteesPage from "./DocguaranteesPage.tsx";
+import DoclifecyclePage from "./DoclifecyclePage.tsx";
 import DocpersonalPage from "./DocpersonalPage.tsx";
 import DocsigninPage from "./DocsigninPage.tsx";
+import DocthreadsPage from "./DocthreadsPage.tsx";
+import DocwaitsPage from "./DocwaitsPage.tsx";
 import DocwatchingPage from "./DocwatchingPage.tsx";
 import GivesPage from "./GivesPage.tsx";
 import ObservatoryPage from "./ObservatoryPage.tsx";
@@ -20,17 +25,26 @@ import StartPage from "./StartPage.tsx";
 import YoursPage from "./YoursPage.tsx";
 
 const MOST_WORDS = 550;
+const MOST_FLOW_WORDS = 600;
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SAMPLES = join(HERE, "..", "docs", "samples");
 const CLI = join(HERE, "../../../../node_modules/@psytogen/cli");
 
 const COMPONENTS: readonly ComponentType[] = [
-	DocchangingPage,
 	DocsigninPage,
 	DocpersonalPage,
 	DocdeployingPage,
 	DocbackupsPage,
 	DocwatchingPage,
+];
+
+const FLOWS: readonly ComponentType[] = [
+	DocflowsPage,
+	DoclifecyclePage,
+	DocguaranteesPage,
+	DocwaitsPage,
+	DocthreadsPage,
+	DocchangingPage,
 ];
 
 const textOf = (html: string) =>
@@ -53,15 +67,32 @@ const PAGES = LIVE_PAGES.map((page, at) => ({
 	html: htmlOf(COMPONENTS[at] as ComponentType),
 }));
 
+const FLOW_SECTION = FLOW_PAGES.map((page, at) => ({
+	...page,
+	html: htmlOf(FLOWS[at] as ComponentType),
+}));
+
+const wordsOf = (html: string) =>
+	textOf(
+		html
+			.slice(html.indexOf("</nav>"))
+			.replace(/<(figure|table)[\s\S]*?<\/\1>/g, " ")
+			.replace(/<\/(p|li|h2|dt|dd|a)>/g, " "),
+	)
+		.trim()
+		.split(/\s+/).length;
+
 const GUIDES = [ObservatoryPage, GivesPage, ReadingPage, YoursPage, StartPage];
 
-const shown = [...PAGES.map(({ html }) => html), ...GUIDES.map(htmlOf)].flatMap(
-	(html) =>
-		[
-			...html.matchAll(
-				/<pre class="(?:wrapped|columns|code)">([\s\S]*?)<\/pre>/g,
-			),
-		].map(([, sample = ""]) => textOf(sample)),
+const shown = [
+	...[...PAGES, ...FLOW_SECTION].map(({ html }) => html),
+	...GUIDES.map(htmlOf),
+].flatMap((html) =>
+	[
+		...html.matchAll(
+			/<pre class="(?:wrapped|columns|code)">([\s\S]*?)<\/pre>/g,
+		),
+	].map(([, sample = ""]) => textOf(sample)),
 );
 
 describe.each(PAGES)("$path", ({ title, html }) => {
@@ -87,6 +118,14 @@ describe.each(PAGES)("$path", ({ title, html }) => {
 			expect(existsSync(join(CLI, file)), file).toBe(true);
 	});
 });
+
+test.each(FLOW_SECTION)(
+	"$path is its title and is read in a few minutes",
+	({ title, html }) => {
+		expect(textOf(/<h1>[\s\S]*?<\/h1>/.exec(html)?.[0] ?? "")).toBe(title);
+		expect(wordsOf(html)).toBeLessThanOrEqual(MOST_FLOW_WORDS);
+	},
+);
 
 test("each sample is shown whole and once, and holds no path of the machine it was run on and no address but that machine's", () => {
 	const samples = readdirSync(SAMPLES).map((file) =>

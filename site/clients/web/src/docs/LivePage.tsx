@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { Reference } from "../Reference.tsx";
-import { Next } from "./Next.tsx";
-import { docPage } from "./pages.ts";
+import { DocFrame, References } from "./DocFrame.tsx";
 
 export const LIVE_SECTIONS = [
 	{ id: "what-it-is", title: "What it is" },
@@ -31,47 +29,15 @@ export function LivePage({
 		"an-example": example,
 		"how-it-works": <ol className="sequence">{how}</ol>,
 		"what-it-does-not-do": not,
-		reference: (
-			<div className="ref">
-				{reference.map((file) => (
-					<Reference key={file} path={`packages/cli/reference/${file}.md`} />
-				))}
-			</div>
-		),
+		reference: <References files={reference} />,
 	};
 	return (
-		<main>
-			<section className="wrap intro">
-				<div className="intro-head">
-					<div className="label">Docs</div>
-				</div>
-				<h1>{docPage(path).title}</h1>
-			</section>
-
-			<div className="wrap body">
-				<nav className="rail" aria-label="On this page">
-					<div className="label">On this page</div>
-					<ul>
-						{LIVE_SECTIONS.map(({ id, title }) => (
-							<li key={id}>
-								<a className="nav" href={`#${id}`}>
-									{title}
-								</a>
-							</li>
-						))}
-					</ul>
-				</nav>
-
-				<div className="subs">
-					{LIVE_SECTIONS.map(({ id, title }) => (
-						<section className="sub" aria-labelledby={id} key={id}>
-							<h2 id={id}>{title}</h2>
-							{bodies[id]}
-						</section>
-					))}
-					<Next />
-				</div>
-			</div>
-		</main>
+		<DocFrame
+			path={path}
+			parts={LIVE_SECTIONS.map((section) => ({
+				...section,
+				body: bodies[section.id],
+			}))}
+		/>
 	);
 }

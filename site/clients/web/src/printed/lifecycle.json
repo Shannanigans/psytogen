@@ -1,0 +1,404 @@
+{
+	"states": [
+		{
+			"state": "open",
+			"open": true
+		},
+		{
+			"state": "running",
+			"open": true
+		},
+		{
+			"state": "retrying",
+			"open": true
+		},
+		{
+			"state": "waiting",
+			"open": true
+		},
+		{
+			"state": "failing",
+			"open": true
+		},
+		{
+			"state": "held",
+			"open": true
+		},
+		{
+			"state": "completed",
+			"open": false
+		},
+		{
+			"state": "failed",
+			"open": false
+		},
+		{
+			"state": "ended",
+			"open": false
+		},
+		{
+			"state": "closed",
+			"open": false
+		}
+	],
+	"moves": [
+		{
+			"from": "open",
+			"to": "running",
+			"usual": true,
+			"causes": ["a step starts"]
+		},
+		{
+			"from": "open",
+			"to": "retrying",
+			"usual": false,
+			"causes": ["a step starts"]
+		},
+		{
+			"from": "open",
+			"to": "waiting",
+			"usual": true,
+			"causes": ["a wait opens"]
+		},
+		{
+			"from": "open",
+			"to": "failing",
+			"usual": true,
+			"causes": ["a run of the flow fails"]
+		},
+		{
+			"from": "open",
+			"to": "held",
+			"usual": true,
+			"causes": ["the fifth run in a row fails, or the code cannot go on"]
+		},
+		{
+			"from": "open",
+			"to": "completed",
+			"usual": true,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "open",
+			"to": "failed",
+			"usual": true,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "open",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "open",
+			"to": "closed",
+			"usual": true,
+			"causes": ["the last step starts the next segment", "psytogen migrate"]
+		},
+		{
+			"from": "running",
+			"to": "open",
+			"usual": true,
+			"causes": ["the step's result is recorded", "the step has no try left"]
+		},
+		{
+			"from": "running",
+			"to": "retrying",
+			"usual": true,
+			"causes": ["a try of the step fails, and it has another"]
+		},
+		{
+			"from": "running",
+			"to": "waiting",
+			"usual": false,
+			"causes": ["a wait opens"]
+		},
+		{
+			"from": "running",
+			"to": "failing",
+			"usual": true,
+			"causes": ["a run of the flow fails"]
+		},
+		{
+			"from": "running",
+			"to": "held",
+			"usual": true,
+			"causes": ["the fifth run in a row fails, or the code cannot go on"]
+		},
+		{
+			"from": "running",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "running",
+			"to": "failed",
+			"usual": false,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "running",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "running",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		},
+		{
+			"from": "retrying",
+			"to": "open",
+			"usual": true,
+			"causes": ["the step's result is recorded", "the step has no try left"]
+		},
+		{
+			"from": "retrying",
+			"to": "running",
+			"usual": false,
+			"causes": [
+				"a step starts",
+				"the step's result is recorded",
+				"the step has no try left"
+			]
+		},
+		{
+			"from": "retrying",
+			"to": "waiting",
+			"usual": false,
+			"causes": ["a wait opens"]
+		},
+		{
+			"from": "retrying",
+			"to": "failing",
+			"usual": true,
+			"causes": ["a run of the flow fails"]
+		},
+		{
+			"from": "retrying",
+			"to": "held",
+			"usual": true,
+			"causes": ["the fifth run in a row fails, or the code cannot go on"]
+		},
+		{
+			"from": "retrying",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "retrying",
+			"to": "failed",
+			"usual": false,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "retrying",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "retrying",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		},
+		{
+			"from": "waiting",
+			"to": "open",
+			"usual": true,
+			"causes": ["the time comes, or the signal does"]
+		},
+		{
+			"from": "waiting",
+			"to": "running",
+			"usual": false,
+			"causes": ["the time comes, or the signal does"]
+		},
+		{
+			"from": "waiting",
+			"to": "retrying",
+			"usual": false,
+			"causes": ["the time comes, or the signal does"]
+		},
+		{
+			"from": "waiting",
+			"to": "failing",
+			"usual": true,
+			"causes": ["a run of the flow fails"]
+		},
+		{
+			"from": "waiting",
+			"to": "held",
+			"usual": true,
+			"causes": ["the fifth run in a row fails, or the code cannot go on"]
+		},
+		{
+			"from": "waiting",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "waiting",
+			"to": "failed",
+			"usual": false,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "waiting",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "waiting",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		},
+		{
+			"from": "failing",
+			"to": "open",
+			"usual": true,
+			"causes": ["the time comes, or the signal does"]
+		},
+		{
+			"from": "failing",
+			"to": "running",
+			"usual": true,
+			"causes": ["a step starts"]
+		},
+		{
+			"from": "failing",
+			"to": "retrying",
+			"usual": true,
+			"causes": ["a step starts"]
+		},
+		{
+			"from": "failing",
+			"to": "waiting",
+			"usual": true,
+			"causes": ["a wait opens"]
+		},
+		{
+			"from": "failing",
+			"to": "held",
+			"usual": true,
+			"causes": ["the fifth run in a row fails, or the code cannot go on"]
+		},
+		{
+			"from": "failing",
+			"to": "completed",
+			"usual": true,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "failing",
+			"to": "failed",
+			"usual": true,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "failing",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "failing",
+			"to": "closed",
+			"usual": true,
+			"causes": ["the last step starts the next segment", "psytogen migrate"]
+		},
+		{
+			"from": "held",
+			"to": "open",
+			"usual": true,
+			"causes": ["psytogen resume"]
+		},
+		{
+			"from": "held",
+			"to": "running",
+			"usual": true,
+			"causes": ["psytogen resume"]
+		},
+		{
+			"from": "held",
+			"to": "retrying",
+			"usual": true,
+			"causes": ["psytogen resume"]
+		},
+		{
+			"from": "held",
+			"to": "waiting",
+			"usual": true,
+			"causes": ["psytogen resume"]
+		},
+		{
+			"from": "held",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "held",
+			"to": "failed",
+			"usual": false,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "held",
+			"to": "ended",
+			"usual": true,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "held",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		},
+		{
+			"from": "failed",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "failed",
+			"to": "ended",
+			"usual": false,
+			"causes": ["psytogen end"]
+		},
+		{
+			"from": "failed",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		},
+		{
+			"from": "ended",
+			"to": "completed",
+			"usual": false,
+			"causes": ["the body returns"]
+		},
+		{
+			"from": "ended",
+			"to": "failed",
+			"usual": false,
+			"causes": ["the body fails for good"]
+		},
+		{
+			"from": "ended",
+			"to": "closed",
+			"usual": true,
+			"causes": ["psytogen migrate"]
+		}
+	]
+}

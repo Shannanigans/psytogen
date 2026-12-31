@@ -1,0 +1,26 @@
+export const definition = (deps: Deps) =>
+	flow(
+		NAME,
+		(input, { waitFor }) =>
+			Effect.gen(function* () {
+				const child = `Order.pack:${input.id}`;
+				yield* step(
+					"pack",
+					started(pack(deps), child, { id: input.id }).pipe(
+						Effect.as({ result: child }),
+					),
+				);
+				const packed = yield* waitFor("packed", { from: child });
+				return { packed };
+			}),
+		// Change `version` with any change to the body that a waiting run would
+		// not replay.
+		{
+			version: "1",
+			input: Input,
+			waits: { packed: { answer: "flow" }, retry: { answer: "role:admin" } },
+			migrations: {
+				// psytogen:migrations
+			},
+		},
+	);

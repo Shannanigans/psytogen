@@ -8,16 +8,13 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { excerpt } from "../docs/excerpt.ts";
-import { DOC_PAGES, LIVE_PAGES } from "../docs/pages.ts";
+import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import DocagentsPage from "./DocagentsPage.tsx";
 import DocevalsPage from "./DocevalsPage.tsx";
 import DoceventsPage from "./DoceventsPage.tsx";
-import DocflowsPage from "./DocflowsPage.tsx";
 import DocmodelsPage from "./DocmodelsPage.tsx";
 import DocreadmodelPage from "./DocreadmodelPage.tsx";
 import DocsPage from "./DocsPage.tsx";
-import DocthreadsPage from "./DocthreadsPage.tsx";
-import DocwaitsPage from "./DocwaitsPage.tsx";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SRC = join(HERE, "..");
@@ -56,29 +53,9 @@ const PAGES: Readonly<
 		file: "DocreadmodelPage.tsx",
 		shows: [],
 	},
-	[urls.docflows()]: {
-		Component: DocflowsPage,
-		file: "DocflowsPage.tsx",
-		shows: [
-			{
-				file: "backend/src/modules/Waitlist/services/join.ts",
-				name: "step",
-			},
-		],
-	},
-	[urls.docwaits()]: {
-		Component: DocwaitsPage,
-		file: "DocwaitsPage.tsx",
-		shows: [],
-	},
 	[urls.docagents()]: {
 		Component: DocagentsPage,
 		file: "DocagentsPage.tsx",
-		shows: [],
-	},
-	[urls.docthreads()]: {
-		Component: DocthreadsPage,
-		file: "DocthreadsPage.tsx",
 		shows: [],
 	},
 	[urls.docevals()]: {
@@ -258,7 +235,7 @@ test("/docs holds each command and each topic of the installed reference once an
 			...listed("topics").map((name) => `topics/${name}.md`),
 		].toSorted(),
 	);
-	for (const { path } of [...DOC_PAGES, ...LIVE_PAGES])
+	for (const { path } of [...DOC_PAGES, ...FLOW_PAGES, ...LIVE_PAGES])
 		expect(main).toContain(`href="${path}"`);
 });
 
@@ -271,31 +248,6 @@ test("the printed features and vocabulary are what the installed reference says 
 	);
 	expect(checked.stderr).toBe("");
 	expect(checked.status).toBe(0);
-});
-
-test("/docs/threads explains a close as compaction, says a summary is written by default and may be replaced, and its diagram's label says the same", () => {
-	const threads = RENDERED.find(({ path }) => path === urls.docthreads());
-	const text = textOf(threads?.main ?? "");
-	expect(text).toContain("compaction");
-	expect(text).toContain(
-		"a summary of the conversation so far and the last RECENT messages",
-	);
-	expect(text).toContain("A summary is written by default and may be replaced");
-	expect(text).toContain(
-		"holds the conversation for a person rather than forget",
-	);
-	expect(text).not.toContain("no summary:");
-	expect(text).toContain("a summary and the last few messages · by default");
-	expect(threads?.main).toContain(
-		"the summary is written by default, and a project may replace how",
-	);
-});
-
-test("/docs/durable-flows says in its first section that the worker runs a flow", () => {
-	const flows = RENDERED.find(({ path }) => path === urls.docflows());
-	expect(textOf(flows?.by["what-it-is"] ?? "")).toContain(
-		"the worker, a loop in the project's own server, picks it up and runs it",
-	);
 });
 
 test("/docs/read-models gives each of the four ways a read model is kept a step of its own, in the order its diagram draws them", () => {
@@ -326,8 +278,8 @@ describe("the documentation's sources", () => {
 	];
 	const read = (file: string) => readFileSync(file, "utf8");
 
-	test("a diagram for each page, each a component of its own", () => {
-		expect(DIAGRAMS).toHaveLength(RENDERED.length);
+	test("a diagram for each page and one of a flow's states, each a component of its own", () => {
+		expect(DIAGRAMS).toHaveLength(RENDERED.length + 1);
 	});
 
 	test("name no option of a command, and no custom property outside var(", () => {

@@ -1,0 +1,3 @@
+$ pnpm psytogen migrate Order.approve
+would migrate Order.approve:2 from version "1" to "2" as Order.approve:2#2: carries price; first asks for signal wait approve
+would migrate 1 of Order.approve's open instances of another version than "2"; nothing written, --apply migrates them

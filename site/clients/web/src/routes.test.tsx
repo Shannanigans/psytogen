@@ -12,6 +12,8 @@ import * as DocdeployingRoute from "./pages/DocdeployingPage.tsx";
 import * as DocevalsRoute from "./pages/DocevalsPage.tsx";
 import * as DoceventsRoute from "./pages/DoceventsPage.tsx";
 import * as DocflowsRoute from "./pages/DocflowsPage.tsx";
+import * as DocguaranteesRoute from "./pages/DocguaranteesPage.tsx";
+import * as DoclifecycleRoute from "./pages/DoclifecyclePage.tsx";
 import * as DocmodelsRoute from "./pages/DocmodelsPage.tsx";
 import * as DocpersonalRoute from "./pages/DocpersonalPage.tsx";
 import * as DocreadmodelRoute from "./pages/DocreadmodelPage.tsx";
@@ -63,6 +65,8 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.docdeploying()]: DocdeployingRoute.default,
 	[urls.docbackups()]: DocbackupsRoute.default,
 	[urls.docwatching()]: DocwatchingRoute.default,
+	[urls.doclifecycle()]: DoclifecycleRoute.default,
+	[urls.docguarantees()]: DocguaranteesRoute.default,
 	[urls.privacy()]: PrivacyRoute.default,
 	[urls.gives()]: GivesRoute.default,
 	[urls.reading()]: ReadingRoute.default,
@@ -271,24 +275,24 @@ test("the read models page's meta", () => {
 test("the durable flows page renders its heading", () => {
 	const Component = DocflowsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Durable flows</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Writing a flow</h1>");
 });
 
 test("the durable flows page's meta", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocflowsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: durable flows" });
+	expect(tags).toContainEqual({ title: "Psytogen: writing a flow" });
 });
 test("the waits page renders its heading", () => {
 	const Component = DocwaitsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Waits</h1>");
+	expect(renderToString(<Stub />)).toContain("<h1>Time and messages</h1>");
 });
 
 test("the waits page's meta", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocwaitsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: waits" });
+	expect(tags).toContainEqual({ title: "Psytogen: time and messages" });
 });
 test("the agents and delegates page renders its heading", () => {
 	const Component = DocagentsRoute.default;
@@ -304,13 +308,17 @@ test("the agents and delegates page's meta", () => {
 test("the threads page renders its heading", () => {
 	const Component = DocthreadsRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
-	expect(renderToString(<Stub />)).toContain("<h1>Threads</h1>");
+	expect(renderToString(<Stub />)).toContain(
+		"<h1>Child flows and long histories</h1>",
+	);
 });
 
 test("the threads page's meta", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocthreadsRoute.meta({ location });
-	expect(tags).toContainEqual({ title: "Psytogen: threads" });
+	expect(tags).toContainEqual({
+		title: "Psytogen: child flows and long histories",
+	});
 });
 test("the evals page renders its heading", () => {
 	const Component = DocevalsRoute.default;
@@ -495,5 +503,27 @@ test("the docroot page's meta and headers", () => {
 	expect(tags).toContainEqual({
 		title: "Psytogen: every command and the files it writes",
 	});
+});
+test("the doclifecycle page renders its heading", () => {
+	const Component = DoclifecycleRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain("<h1>The states of a flow</h1>");
+});
+
+test("the doclifecycle page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = DoclifecycleRoute.meta({ location });
+	expect(tags).toContainEqual({ title: "Psytogen: the states of a flow" });
+});
+test("the docguarantees page renders its heading", () => {
+	const Component = DocguaranteesRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain("<h1>What is guaranteed</h1>");
+});
+
+test("the docguarantees page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = DocguaranteesRoute.meta({ location });
+	expect(tags).toContainEqual({ title: "Psytogen: what is guaranteed" });
 });
 // psytogen:page-tests

@@ -1,0 +1,112 @@
+{
+	"leader": "Temporal",
+	"cases": [
+		{
+			"code": "G1",
+			"source": "Temporal's positioning: durable execution",
+			"sentence": "Durable Execution runs your code to completion across crashes and outages",
+			"says": "A flow whose run dies inside its second step is finished by another worker, and the first step, already recorded, does not run again.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G2",
+			"source": "Temporal: a waiting workflow holds no compute",
+			"sentence": "while waiting, the agent consumes no compute resources",
+			"says": "A flow waiting for a signal has no run going: its run ends at the wait, and another begins when the signal has come.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G3",
+			"source": "Temporal: timers on human-in-the-loop steps",
+			"sentence": "Time limits placed on human-in-the-loop steps survive any execution disruptions",
+			"says": "A timer outlives the worker that started it: another worker carries the flow on once the time has passed, and not before.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G4",
+			"source": "Temporal: signals buffered before the workflow starts",
+			"sentence": "Signals sent to a delayed Workflow are buffered but the Workflow code has not started",
+			"says": "A signal sent after a flow is started and before it first runs is kept, and the flow takes it.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G5",
+			"source": "Temporal: a signal to a completed workflow",
+			"sentence": "they will get a \"workflow execution already completed\" error",
+			"says": "A signal to a flow that has completed is refused, and nothing is recorded.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G6a",
+			"source": "Temporal's worker versioning: a pinned workflow",
+			"sentence": "A Pinned Workflow is guaranteed to complete on a single Worker Deployment Version",
+			"says": "Code of another version does not run a flow: one started and waiting at version 1 is refused by version 2.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G6b",
+			"source": "Temporal's worker versioning: a pinned workflow, for a flow that offers tools",
+			"sentence": "A Pinned Workflow is guaranteed to complete on a single Worker Deployment Version",
+			"says": "The same holds for a flow that offers tools to a model.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G7",
+			"source": "Temporal: updates deduplicated by their id",
+			"sentence": "the Server deduplicates retried Updates automatically by Update ID, so a retry does not run the handler twice",
+			"says": "A signal sent twice with one key is recorded once, so it answers one wait and not two.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G8",
+			"source": "Temporal: cancellation",
+			"sentence": "Cancellation allows cleanup logic to run before the Workflow completes",
+			"says": "A flow that lists a cancel signal can take it at a wait, run a clean-up step and return.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G9",
+			"source": "Temporal: termination",
+			"sentence": "Termination stops the Workflow immediately with no cleanup",
+			"says": "A flow ended from outside runs nothing more and records nothing more.",
+			"verdict": "PART",
+			"reason": "a step under way is not stopped: on Postgres the end is refused until the worker's run stops (endFlow), and with no lock the step goes on, its answer refused",
+			"lacks": "A step already running when the flow is ended is not stopped. On Postgres the command to end a flow is refused while a worker is running it, and you give it again."
+		},
+		{
+			"code": "G10",
+			"source": "Temporal: continue-as-new",
+			"sentence": "The new Workflow Execution has the same Workflow Id, but a different Run Id, and has its own Event History",
+			"says": "A long flow can go on in a new segment with a journal of its own, and signals sent to the first id reach it.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G11",
+			"source": "Temporal: child workflows",
+			"sentence": "A Workflow Execution can be both a Parent and a Child Workflow Execution because any Workflow can spawn another Workflow",
+			"says": "A step can start a child flow, and the child can send its answer to a wait of its parent.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G12",
+			"source": "Temporal's worker versioning: replay safety",
+			"sentence": "Workflow state is replay safe, so history survives Worker restarts within a run",
+			"says": "A recorded flow can be replayed: the same code follows its journal, and code that no longer does is found.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G13",
+			"source": "a customer's reason on Temporal's pages: retries",
+			"sentence": "Retries, durable state, multi-day timers, deployment safety, partial failure, concurrency, and side-effect safety",
+			"says": "A step given three tries that fails twice succeeds on the third, and both failures are recorded. This case tests retries alone.",
+			"verdict": "PASS"
+		},
+		{
+			"code": "G14",
+			"source": "Temporal's TypeScript SDK: condition with a timeout",
+			"sentence": "`condition()` takes a predicate and a timeout, returning `false` on timeout",
+			"says": "A wait with a deadline tells the flow that time ran out, and a signal cannot pass itself off as that.",
+			"verdict": "PASS"
+		}
+	]
+}

@@ -1,0 +1,54 @@
+$ pnpm psytogen trace Order.fulfil:1 --format json
+{
+  "traceId": "d8d9572f441e67f435c8def1f8fe7603",
+  "flow": "Order.fulfil",
+  "id": "Order.fulfil:1",
+  "last": "2026-12-31T21:50:33.621Z",
+  "spans": [
+    {
+      "id": "f577cef9c3dc14de",
+      "seq": 1,
+      "name": "flow Order.fulfil",
+      "kind": "flow",
+      "start": "2026-12-31T21:50:31.378Z",
+      "end": "2026-12-31T21:50:33.621Z",
+      "attributes": {
+        "psytogen.flow": "Order.fulfil",
+        "psytogen.flow.id": "Order.fulfil:1",
+        "psytogen.flow.version": "1",
+        "psytogen.worker": "worker-1"
+      },
+      "events": []
+    },
+    {
+      "id": "7a7b65dd1b08abc4",
+      "parent": "f577cef9c3dc14de",
+      "seq": 2,
+      "name": "step create",
+      "kind": "step",
+      "start": "2026-12-31T21:50:32.597Z",
+      "end": "2026-12-31T21:50:32.608Z",
+      "attributes": {
+        "psytogen.step": "create",
+        "psytogen.worker": "worker-1"
+      },
+      "events": []
+    },
+    {
+      "id": "d88e292fc9fffe7f",
+      "parent": "f577cef9c3dc14de",
+      "seq": 4,
+      "name": "wait pause",
+      "kind": "wait",
+      "start": "2026-12-31T21:50:32.613Z",
+      "end": "2026-12-31T21:50:33.615Z",
+      "attributes": {
+        "psytogen.wait": "pause",
+        "psytogen.wait.kind": "timer",
+        "psytogen.wait.until": "2026-12-31T21:50:33.612Z",
+        "psytogen.worker": "worker-1"
+      },
+      "events": []
+    }
+  ]
+}
