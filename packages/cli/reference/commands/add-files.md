@@ -130,7 +130,7 @@ file's hash together, so a message naming one reads erased while no mark
 names the person or the file and no one's marks can be listed. A run that
 fails part way leaves no file unmarked, and the next finishes it. It
 answers how many it erased, and erasing a person whole calls it. No
-command or surface offers it.
+surface offers it.
 
 **With GDPR support.** Where [`add gdpr`](add-gdpr.md) ran, before this
 command or after it, a person's own export links to each of their files, and

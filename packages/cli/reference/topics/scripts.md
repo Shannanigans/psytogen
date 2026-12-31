@@ -127,8 +127,9 @@ Each script's bullet; `CLAUDE.md` keeps a short line for each.
   recipe among them; every line names the release, and none a path of this
   machine. It installs
   each with `pnpm install --prefer-offline` from the release's tarballs and the
-  machine's pnpm store (no manifest of it, nor its lockfile, then naming `link:`
-  but its client's own server, or a path of this machine), whose `postinstall`
+  machine's pnpm store (no `package.json` of it, nor its lockfile, then
+  naming `link:` but its client's own server, or a path of this machine), whose
+  `postinstall`
   generates Prisma's client (the schema engine fetched into `~/.cache/prisma`
   once per machine and version), and runs its typecheck, unit tests, lint
   (`pnpm lint`, the project's `biome check . --error-on-warnings`, so a

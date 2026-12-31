@@ -15,8 +15,9 @@ keeps a short bullet and points here.
   database, the schema, the server or compose are a server's project's.
 - Psytogen's packages: `@psytogen/cli`, `flow`, `generator`, `mapper`, `model`,
   `observatory` and `runtime`, all at one version, which `pnpm psytogen
-  --version` prints. Each manifest names the ones it uses by that exact version,
-  and the seven `overrides:` of `pnpm-workspace.yaml` say where each comes from,
+  --version` prints. Each `package.json` names the ones it uses by that exact
+  version, and the seven `overrides:` of `pnpm-workspace.yaml` say where each
+  comes from,
   alone: its version, so the registry, npm's unless your own configuration names
   a mirror; or `file:vendor/psytogen/psytogen-<name>.tgz`, a tarball the project
   commits, where `psytogen new` was given `--psytogen <directory>`. Such a
@@ -53,13 +54,14 @@ keeps a short bullet and points here.
   another working copy on the machine (a second project, a worktree, a project
   `psytogen new` wrote from the same release) installed the same tarballs
   before, `pnpm install` over a `node_modules` already there finds them in the
-  store and leaves in place each of Psytogen's packages no manifest of the
-  project names (the generator and the observatory, and the flow
+  store and leaves in place each of Psytogen's packages no `package.json`
+  of the project names (the generator and the observatory, and the flow
   engine and the run time until the server names them), with the lockfile and
   the command line updated and exit 0.
-  So that such an install is never silent, the seven manifests of a release name
-  one build (`psytogenBuild`), and the command line, before any command but
-  `--help`, compares its own with that of each package it loads (the flow
+  So that such an install is never silent, the `package.json` of each of a
+  release's seven packages names one build (`psytogenBuild`), and the command
+  line, before any command but `--help`, compares its own with that of each
+  package it loads (the flow
   engine, the generator, the mapper and the observatory): where one
   names another build or none it runs nothing, one line on stderr, exit 2,
   `psytogen: node_modules holds more than one build of Psytogen:
@@ -68,7 +70,7 @@ keeps a short bullet and points here.
   Where a package left behind lacks a name the command line imports from it,
   the command line cannot be loaded beside it, and the same line is the answer
   to every command, `--help` too.
-  A command line whose own manifest names no build (Psytogen's checkout)
+  A command line whose own `package.json` names no build (Psytogen's checkout)
   compares nothing.
   A tarball replaced with no `pnpm install` after it fails a fresh
   `pnpm install --frozen-lockfile` on the integrity the lockfile holds (pnpm's

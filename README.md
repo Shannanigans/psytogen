@@ -27,7 +27,7 @@ tables, long jobs, agents and pages are read from the code and drawn on one map.
 - **Journal**: the record of everything a flow has done, kept as facts.
 - **Repository**: the functions of one entity's data; each reads it, or prepares a write the service commits.
 - **Gateway**: a module's function that reaches a system outside the project.
-- **Sighting**: one place in the code where something the map draws was found, such as a surface, a page or a table.
+- **Sighting**: one place in the code where something the map draws was found, such as a surface, a service or a flow.
 
 ## One change, read two ways
 

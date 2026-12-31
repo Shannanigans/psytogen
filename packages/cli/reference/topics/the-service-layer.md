@@ -1075,8 +1075,9 @@ writes as the map holds it, `reads user`, `writes Order`;
 kind); `▲` on a
 refusal, `●` on the answer, `╱` on an unread body.
 
-A surface or a command that offers a service draws it after its name in its
-summary on the page, `order.status → Order.status`, and, opened, a field
+A surface that offers a service, a command among them, draws it after its
+name in its summary on the page, `order.status → Order.status`, and, opened, a
+field
 `offers`, a surface's after its `access`, a command's after its `needs`; a
 surface's, where its service admits as read, a
 field `admits` after its `offers`, the service's. Wherever surfaces are counted

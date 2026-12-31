@@ -110,6 +110,7 @@ from the code and never also declared; the declaration holds only what code cann
   - `add adapter <Module>.<port>.<name> [root]` — another adapter: [add adapter](packages/cli/reference/commands/add-adapter.md)
   - `add template <Module>.<name> [root]` — a template and its slots: [add template](packages/cli/reference/commands/add-template.md)
 - What several commands share is a topic of the reference:
+  - [vocabulary](packages/cli/reference/topics/vocabulary.md): what each word of the reference means
   - [readers](packages/cli/reference/topics/readers.md): the readers, their units and lists, unread text
   - [the walk](packages/cli/reference/topics/the-walk.md): a flow in its one form, and a command's needs
   - [declarations](packages/cli/reference/topics/declarations.md): what is declared, what is read, and what `check` reports of each

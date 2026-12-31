@@ -261,6 +261,21 @@ describe("the reference's files", () => {
 	});
 });
 
+test("the vocabulary holds each word once, in alphabetical order, and each entry links to files there are, at least one", () => {
+	const entries = fileText("topics/vocabulary.md").split(/^## /m).slice(1);
+	const words = entries.map((entry) => entry.split("\n")[0] ?? "");
+	expect(words).toEqual(
+		[...new Set(words)].sort((a, b) => a.localeCompare(b, "en")),
+	);
+	for (const [index, entry] of entries.entries()) {
+		const links = [...entry.matchAll(/\]\(([^)#]+)[^)]*\)/g)].map(([, path]) =>
+			join("topics", path ?? ""),
+		);
+		expect(links.length, words[index]).toBeGreaterThan(0);
+		for (const link of links) expect(files(), words[index]).toContain(link);
+	}
+});
+
 describe("CLAUDE.md, the briefing", () => {
 	test("it is at most 4,000 words and no line of it is longer than 1,200 characters", () => {
 		const briefing = readFileSync(BRIEFING, "utf8");

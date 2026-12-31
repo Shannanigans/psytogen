@@ -255,10 +255,11 @@ route's card the scheme it is proven by, its gate *a signature, not a
 session* and who may call *whoever signs*; the text map marks the gateway
 `(received as <publisher> signs)`; `diff` shows a scheme changed under the
 gateway's `webhook`. `check` reports a webhook named other than its gateway's
-`<Module>.<name>`, a surface, a command or an agent's tool offering a
-receiving service other than its route (it would run it unproven), and a
-webhook with no scheme, another, or one not written in place (a name, or an
-options object with a spread), or a `receive` in another form, as a line
+`<Module>.<name>`, a surface of any binding, a command or an
+agent's tool among them, offering a receiving service other than its route (it
+would run it unproven), and a webhook with no scheme, another, or one not
+written in place (a name, or an options object with a spread), or a `receive` in
+another form, as a line
 naming this one ([declarations](../topics/declarations.md)).
 
 Refused, nothing written: a project with no server, or no journal

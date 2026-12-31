@@ -155,8 +155,9 @@ A gateway's webhook named other than its gateway's `<Module>.<name>` is
 `webhook-misnamed` at the gateway's file, `webhook-misnamed <file>: the
 webhook of the gateway <Module>.<name> is named <webhook>, so its calls are
 from outside:<webhook>/<source>; name it <Module>.<name>`, failing `declared`;
-a surface, a command or an agent's tool offering a service that a webhook's
-route runs is `receive-unproven` at the file sighting it (a command's
+a surface of any binding, a command or an agent's tool among them, offering a
+service that a webhook's route runs is `receive-unproven` at the file sighting
+it (a command's
 registry, an agent type's flow), `receive-unproven <file>: <surface> offers
 <service>, which POST /<path> runs as its outside system once a call is proven;
 offered here, it runs for any caller with no proof: offer it by that route

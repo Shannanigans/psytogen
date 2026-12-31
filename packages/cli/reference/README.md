@@ -103,6 +103,7 @@ the topic's file. What does not fit the usage is under `## Reference`.
 
 ## Topics
 
+- [vocabulary](topics/vocabulary.md): what each word of the reference means
 - [readers](topics/readers.md): the readers, their units and lists
 - [the walk](topics/the-walk.md): a flow in its one form, and a command's needs
 - [declarations](topics/declarations.md): what is declared and what read
