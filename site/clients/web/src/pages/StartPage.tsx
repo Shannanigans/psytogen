@@ -23,8 +23,9 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					One command writes a project called shop, with a server, its database,
-					sign-in and one React client. It ends by printing what to type next.
+					One command writes a project called <code>my-dispatch-app</code>, with
+					a server, its database, sign-in and one React client. It ends by
+					printing what to type next.
 				</p>
 				<Sample name="startNew">an empty directory, and one command</Sample>
 				<p>
@@ -41,8 +42,7 @@ const PARTS = [
 			<>
 				<p>
 					The commands that add to a project run on your own machine, so run{" "}
-					<code>pnpm install</code> first. Then add a{" "}
-					<Word id="module">module</Word> for orders and the{" "}
+					<code>pnpm install</code> first. Then add a module for orders and the{" "}
 					<Word id="entity">entity</Word> it keeps, a{" "}
 					<Word id="flow">flow</Word> that carries out an order, and a page that
 					shows one.

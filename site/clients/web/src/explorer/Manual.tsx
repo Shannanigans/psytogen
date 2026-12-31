@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { External } from "../External.tsx";
 import first from "../printed/reference/add-entity.md?raw";
 import { type Block, blocksOf, type Inline, slugOf } from "./blocks.ts";
 import { printedOf } from "./files.ts";
@@ -31,7 +32,11 @@ function Part({ of }: { of: Inline }) {
 		case "strong":
 			return <strong>{of.text}</strong>;
 		case "link":
-			return <a href={of.to}>{of.text}</a>;
+			return of.to.startsWith("#") ? (
+				<a href={of.to}>{of.text}</a>
+			) : (
+				<External to={of.to}>{of.text}</External>
+			);
 	}
 }
 

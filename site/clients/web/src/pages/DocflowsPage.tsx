@@ -73,18 +73,17 @@ export default function DocflowsPage() {
 							of its work, such as a call to another service or a write to the
 							database, and when it finishes its result is kept in the flow's
 							journal, the record of what it has done. The journal is kept as{" "}
-							<Word id="fact">facts</Word>, records of what happened, in the
-							same table as every other <Word id="entity">entity</Word>'s
-							history. Starting a flow only records it: the worker, a loop in
-							the project's own server, picks it up and runs it; each time is a
-							pass.
+							facts, records of what happened, in the same table as every other{" "}
+							<Word id="entity">entity</Word>'s history. Starting a flow only
+							records it: the worker, a loop in the project's own server, picks
+							it up and runs it; each time is a pass.
 						</p>
 						<p>
 							This is durable execution. If the server stops partway, the flow
 							carries on at the next pass, and each step the journal holds gives
 							back its result and does not run again. Work that takes a payment,{" "}
-							<Word id="wait">waits</Word> days for an approval and then ships
-							an order is written as one function, from top to bottom.
+							waits days for an approval and then ships an order is written as
+							one function, from top to bottom.
 						</p>
 					</section>
 
@@ -119,9 +118,8 @@ export default function DocflowsPage() {
 								finds every such call.
 							</li>
 							<li>
-								A step can start a child flow, which reports back as a{" "}
-								<Word id="signal">signal</Word>, a named message, that a wait in
-								the parent takes.
+								A step can start a child flow, which reports back as a signal, a
+								named message, that a wait in the parent takes.
 							</li>
 							<li>
 								A pass that fails is tried again after a growing delay; after

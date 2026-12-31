@@ -1,7 +1,7 @@
-$ pnpm dlx @psytogen/cli@0.14.0 new shop --client web --kind spa --base /
+$ pnpm dlx @psytogen/cli@0.14.0 new my-dispatch-app --client web --kind spa --base /
 written 166 · skipped 0
 next:
-  cd shop
+  cd my-dispatch-app
   cp .env.example .env
   docker compose up -d --wait  (the server on http://127.0.0.1:3000, the client web on http://localhost:5173)
 or, the server on this machine (never both at once: they take the same ports):

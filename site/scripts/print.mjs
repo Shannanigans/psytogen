@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { printPassages } from "./passages.mjs";
 
 const PROJECT = "my-dispatch-app";
 const VERSION = "0.14.0";
@@ -21,6 +22,7 @@ const VIEW_PORT = 4791;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = join(HERE, "..");
 const OUT = join(SITE, "clients/web/src/printed");
+const SAMPLES = join(SITE, "clients/web/src/docs/samples");
 const INSTALLED = realpathSync(join(SITE, "node_modules/@psytogen/cli"));
 const RULE = "backend/src/modules/Order/rule.ts";
 
@@ -360,8 +362,19 @@ function start(directory, line) {
 	const parent = join(scratch, directory);
 	mkdirSync(parent, { recursive: true });
 	root = join(parent, PROJECT);
-	run(parent, "pnpm", ["dlx", `@psytogen/cli@${VERSION}`, ...wordsOf(line)]);
+	const command = ["dlx", `@psytogen/cli@${VERSION}`, ...wordsOf(line)];
+	const said = run(parent, "pnpm", command);
 	git("init", "-q");
+	return `$ pnpm ${command.join(" ")}\n${said}`;
+}
+
+/** What `ls` answers on a terminal 80 columns wide. */
+function listing(cwd, path) {
+	const listed = run(cwd, "sh", ["-c", 'ls -C "$1" | expand', "sh", path], {
+		COLUMNS: "80",
+		LC_ALL: "C",
+	});
+	return `$ ls ${path}\n${listed.replace(/ +$/gm, "")}`;
 }
 
 function install() {
@@ -370,13 +383,21 @@ function install() {
 }
 
 try {
-	start("map", NEW);
+	writeFileSync(join(SAMPLES, "start-new.txt"), start("map", NEW));
 	commit(NEW);
 	install();
 	for (const line of GROWN) {
 		grow(line);
 		commit(line);
 	}
+	const MODULES = "backend/src/modules";
+	writeFileSync(
+		join(SAMPLES, "two-modules.txt"),
+		[
+			listing(dirname(root), `${PROJECT}/${MODULES}/Order`),
+			listing(dirname(SITE), `site/${MODULES}/Waitlist`),
+		].join("\n"),
+	);
 
 	const checked = psytogen("check");
 	const [placed, routed] = await served(["map/bands", "map/bands/square"]);
@@ -515,7 +536,7 @@ try {
 				]),
 		),
 	});
-	run(SITE, "pnpm", ["exec", "biome", "format", "--write", OUT]);
+	printPassages();
 	process.stdout.write(`written: ${OUT}\n`);
 } finally {
 	if (existsSync(scratch) && process.env.KEEP !== "1")

@@ -67,12 +67,11 @@ export default function DocthreadsPage() {
 							A thread is one conversation with an agent, carried across the
 							segments it is cut into. A segment is one{" "}
 							<Word id="flow">flow</Word>, a function whose{" "}
-							<Word id="step">steps</Word> are recorded as{" "}
-							<Word id="fact">facts</Word> in its{" "}
-							<Word id="journal">journal</Word>, which grows with every message.
-							After a set number of messages the segment closes: a next segment
-							starts from what the close hands on, and the thread records that
-							the next is its holder, the segment holding the conversation now.
+							<Word id="step">steps</Word> are recorded as facts in its journal,
+							which grows with every message. After a set number of messages the
+							segment closes: a next segment starts from what the close hands
+							on, and the thread records that the next is its holder, the
+							segment holding the conversation now.
 						</p>
 						<p>
 							Other systems call a close compaction. Nothing is removed by it:
@@ -109,9 +108,8 @@ export default function DocthreadsPage() {
 							<li>
 								The same write records on the thread, kept under the
 								conversation's first id, that the next segment is the holder
-								now, and carries over any <Word id="signal">signal</Word>, a
-								named message such as the person's, that the closing segment had
-								not taken.
+								now, and carries over any signal, a named message such as the
+								person's, that the closing segment had not taken.
 							</li>
 							<li>
 								The closed segment's facts are kept, and its journal completes.
@@ -127,8 +125,7 @@ export default function DocthreadsPage() {
 							</li>
 							<li>
 								A conversation started under an older version of the agent type
-								is left as it stands, its messages{" "}
-								<Word id="wait">waiting</Word>, until{" "}
+								is left as it stands, its messages waiting, until{" "}
 								<code>psytogen migrate</code> carries it to the newer one, by a
 								migration you add. The turns it answered are carried and not
 								asked again.

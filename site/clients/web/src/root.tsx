@@ -17,7 +17,6 @@ import "./site.css";
 import "./shell.css";
 import "./hero/hero.css";
 import "./explorer/explorer.css";
-import "virtual:site-tokens.css";
 import { useNonce } from "./context.ts";
 import { Ground } from "./Ground.tsx";
 import { Keys } from "./keys/Keys.tsx";
@@ -25,6 +24,7 @@ import { DocumentationRail, Navigation } from "./Navigation.tsx";
 import { PageLink } from "./PageLink.tsx";
 import { sectionAt } from "./sections.ts";
 import { THEME_SCRIPT } from "./Theme.tsx";
+import { siteTokensCss } from "./tokens.ts";
 
 export const EXPERIMENTAL =
 	"Psytogen is experimental: what these pages describe may change.";
@@ -47,6 +47,11 @@ export function Layout({ children }: { children: ReactNode }) {
 					nonce={nonce}
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own constant text, never a visitor's
 					dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+				/>
+				<style
+					nonce={nonce}
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own constant text, never a visitor's
+					dangerouslySetInnerHTML={{ __html: siteTokensCss() }}
 				/>
 				<meta property="csp-nonce" nonce={nonce} />
 				<Meta />

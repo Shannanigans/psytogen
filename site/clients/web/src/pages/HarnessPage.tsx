@@ -92,8 +92,8 @@ export default function HarnessPage() {
 						</p>
 						<FeatureRows features={CODING_AGENT} />
 						<p className="aside">
-							The <Word id="check">check</Word> it runs is the{" "}
-							<Word id="observatory">observatory</Word>'s: see{" "}
+							The <Word id="check">check</Word> it runs is the observatory's:
+							see{" "}
 							<Link to={`${urls.observatory()}#the-check`}>
 								the observatory
 							</Link>
@@ -108,7 +108,7 @@ export default function HarnessPage() {
 							A <Word id="flow">flow</Word> is code that records each{" "}
 							<Word id="step">step</Word> as it runs, so it can stop and carry
 							on. That is what lets an agent's work outlive a crash, a deploy or
-							a long <Word id="wait">wait</Word>.
+							a long wait.
 						</p>
 						<FeatureRows features={GROUPS.execution} linked />
 					</section>

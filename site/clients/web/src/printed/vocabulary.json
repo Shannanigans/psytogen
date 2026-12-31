@@ -1,0 +1,456 @@
+[
+	{
+		"id": "what-a-project-holds",
+		"title": "What a project holds",
+		"words": [
+			{
+				"id": "entity",
+				"word": "Entity",
+				"says": "The record whose facts are its history.",
+				"file": "commands/add-entity.md",
+				"under": "reference"
+			},
+			{
+				"id": "read-model",
+				"word": "Read model",
+				"says": "A model of a module's entity, with its derived table, its projector and its test.",
+				"file": "commands/add-read-model.md",
+				"under": "usage"
+			},
+			{
+				"id": "child-table",
+				"word": "Child table",
+				"says": "A table of a read model that another of its tables relates to by a key in the schema.",
+				"file": "topics/tables.md"
+			},
+			{
+				"id": "table",
+				"word": "Table",
+				"says": "Rows with no history.",
+				"file": "commands/add-table.md",
+				"under": "reference"
+			},
+			{
+				"id": "upcaster",
+				"word": "Upcaster",
+				"says": "A changed shape bumps its kind's version and adds one upcaster, reading a fact recorded at `from` as one at `from + 1`.",
+				"file": "topics/project-flows.md"
+			},
+			{
+				"id": "policy",
+				"word": "Policy",
+				"says": "A document the project puts to its people: its terms, its privacy notice, a consent.",
+				"file": "topics/readers.md",
+				"under": "policies"
+			},
+			{
+				"id": "template",
+				"word": "Template",
+				"says": "One directory directly under its module's templates root, named by the directory's name and read in place, never declared.",
+				"file": "topics/declarations.md",
+				"under": "evals-a-facts-evolution-and-templates"
+			},
+			{
+				"id": "client",
+				"word": "Client",
+				"says": "A project's client is of the form `spa` or `ssr`; a project holds any number, each named, served by the server under its base.",
+				"file": "topics/project-client.md"
+			},
+			{
+				"id": "rule",
+				"word": "Rule",
+				"says": "A module's rules are its `rule.ts`, each built from the words `@psytogen/flow` exports and nothing else.",
+				"file": "topics/access.md",
+				"under": "a-rule-in-its-words"
+			},
+			{
+				"id": "platform-part",
+				"word": "Platform part",
+				"says": "A module of the layer `providers` or `wiring`. It says in one sentence what it does for the server and why it exists.",
+				"file": "topics/declarations.md",
+				"under": "a-platform-parts-purpose"
+			}
+		]
+	},
+	{
+		"id": "services",
+		"title": "Services and what they reach",
+		"words": [
+			{
+				"id": "service",
+				"word": "Service",
+				"says": "One piece of a module's logic, written once and offered by any surface in one line.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "service-layer",
+				"word": "Service layer",
+				"says": "A module's services together.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "surface",
+				"word": "Surface",
+				"says": "A procedure, a route, an MCP tool, an agent's tool or a command offering a service.",
+				"file": "commands/add-surface.md",
+				"under": "usage"
+			},
+			{
+				"id": "repository-function",
+				"word": "Repository function",
+				"says": "One function of one entity's data that reads it or stages a write to it.",
+				"file": "topics/the-service-layer.md",
+				"under": "what-a-service-may-reach"
+			},
+			{
+				"id": "gateway",
+				"word": "Gateway",
+				"says": "A function that reaches a system outside the project.",
+				"file": "topics/the-service-layer.md",
+				"under": "what-a-service-may-reach"
+			},
+			{
+				"id": "outside-system",
+				"word": "Outside system",
+				"says": "A system outside the project, such as a model's API, reached through a gateway.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "port",
+				"word": "Port",
+				"says": "One seam a module reaches a system outside the project through, answered by any of several adapters, each held to the port's contract.",
+				"file": "commands/add-port.md",
+				"under": "reference"
+			},
+			{
+				"id": "adapter",
+				"word": "Adapter",
+				"says": "One more way of answering a port.",
+				"file": "commands/add-adapter.md",
+				"under": "reference"
+			},
+			{
+				"id": "library",
+				"word": "Library",
+				"says": "A package the service or its pure code imports and calls as any code.",
+				"file": "topics/the-service-layer.md",
+				"under": "what-a-service-may-reach"
+			},
+			{
+				"id": "requirement",
+				"word": "Requirement",
+				"says": "A value an Effect needs, named in its type.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "service-declaration",
+				"word": "Project's `service` declaration",
+				"says": "The back end `psytogen.ts` declares.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "compose-service",
+				"word": "Compose service",
+				"says": "A service of `compose.yaml`.",
+				"file": "topics/the-service-layer.md"
+			},
+			{
+				"id": "registry",
+				"word": "Registry",
+				"says": "A top-level `const` object literal whose every property is an object literal of names bound to repository functions.",
+				"file": "topics/the-service-layer.md",
+				"under": "a-services-steps"
+			}
+		]
+	},
+	{
+		"id": "flows",
+		"title": "Flows",
+		"words": [
+			{
+				"id": "flow",
+				"word": "Flow",
+				"says": "Code that reaches outside only through a `step`, and runs again from its top on every resume.",
+				"file": "topics/project-flows.md"
+			},
+			{
+				"id": "step",
+				"word": "Step",
+				"says": "On a resume, a step the journal holds answers from it, running nothing.",
+				"file": "topics/project-flows.md"
+			},
+			{
+				"id": "lint-door",
+				"word": "Lint door",
+				"says": "Flow code is under the lint door: no `Date`, `Math.random`, `fetch`, `process` or Node module.",
+				"file": "topics/project-flows.md"
+			},
+			{
+				"id": "instance",
+				"word": "Instance",
+				"says": "An instance is started at the `version` its flow's call states, and that version alone runs it.",
+				"file": "topics/project-upgrade.md",
+				"under": "a-flow-changed-while-its-instances-run"
+			},
+			{
+				"id": "version",
+				"word": "Version",
+				"says": "A change to the body that a waiting instance would not replay raises `version`.",
+				"file": "topics/project-upgrade.md",
+				"under": "a-flow-changed-while-its-instances-run"
+			},
+			{
+				"id": "drain",
+				"word": "Drain",
+				"says": "To let each instance finish on the version it started at.",
+				"file": "topics/project-upgrade.md",
+				"under": "a-flow-changed-while-its-instances-run"
+			},
+			{
+				"id": "migrate",
+				"word": "Migrate",
+				"says": "To carry an instance to the new version from the step it stands at.",
+				"file": "topics/project-upgrade.md",
+				"under": "a-flow-changed-while-its-instances-run"
+			},
+			{
+				"id": "held",
+				"word": "Held flow",
+				"says": "The fifth failed run holds the flow, needing a person, until a signal `retry` resumes it.",
+				"file": "topics/project-flows.md"
+			},
+			{
+				"id": "follow",
+				"word": "Follow",
+				"says": "A streamed answer that a page keeps open to be sent a flow's or an entity's events as they land.",
+				"file": "topics/project-limits.md",
+				"under": "what-a-follow-holds"
+			},
+			{
+				"id": "cap",
+				"word": "Cap",
+				"says": "A cap a project sets on what its flows may start, spend and take.",
+				"file": "topics/project-limits.md"
+			},
+			{
+				"id": "party",
+				"word": "Party",
+				"says": "A party is named by its party id: a user, a flow, an agent or an outside system.",
+				"file": "topics/the-store.md"
+			},
+			{
+				"id": "eval",
+				"word": "Eval",
+				"says": "A flow's recorded history, cut at a point, run forward under a change, and graded by a judge.",
+				"file": "topics/project-evals.md"
+			},
+			{
+				"id": "case",
+				"word": "Case",
+				"says": "A recorded history, beside the eval's file.",
+				"file": "commands/eval.md",
+				"under": "reference"
+			}
+		]
+	},
+	{
+		"id": "agents",
+		"title": "Agents and models",
+		"words": [
+			{
+				"id": "agent",
+				"word": "Agent",
+				"says": "Which agents exist and how each is configured are data an admin records, never code.",
+				"file": "topics/project-agents.md"
+			},
+			{
+				"id": "kind",
+				"word": "Agent type",
+				"says": "A flow that asks a model for the agent it is started for, with its tools and its models.",
+				"file": "commands/add-agent-type.md",
+				"under": "usage"
+			},
+			{
+				"id": "delegate",
+				"word": "Delegate",
+				"says": "A conversation of the same agent type, acting for the same starter, or for itself under its own configuration's role.",
+				"file": "topics/project-agent-types.md"
+			},
+			{
+				"id": "request",
+				"word": "Request",
+				"says": "A call that needs a person: a tool marked `approval: true` is chosen as any tool is, and opens a request in place of running.",
+				"file": "topics/asks-tools-and-cost.md",
+				"under": "approval"
+			},
+			{
+				"id": "note",
+				"word": "Note",
+				"says": "The agent's own words, and they may hold what a tool answered, which nothing else of memory keeps.",
+				"file": "topics/project-agent-types.md"
+			},
+			{
+				"id": "timer",
+				"word": "Timer",
+				"says": "A flow of the project's that waits and sends.",
+				"file": "topics/project-agent-types.md"
+			},
+			{
+				"id": "corpus",
+				"word": "Corpus",
+				"says": "A module of documents' facts, their ingestion, an index of a row a chunk and its retrieval, through the project's embedding model.",
+				"file": "commands/add-corpus.md",
+				"under": "usage"
+			},
+			{
+				"id": "embedding-model",
+				"word": "Embedding model",
+				"says": "A contract of its own: it answers one vector of `dimensions` numbers per value, in the values' order.",
+				"file": "topics/asks-tools-and-cost.md",
+				"under": "the-embedding-contract"
+			},
+			{
+				"id": "rate",
+				"word": "Rate",
+				"says": "A function of one call's input, output and its UTC instant, answered in credits.",
+				"file": "topics/asks-tools-and-cost.md",
+				"under": "a-rate"
+			},
+			{
+				"id": "correction",
+				"word": "Correction",
+				"says": "A fact beside the call's, never a change to it, and every reader of a cost reads the corrected one.",
+				"file": "commands/reprice.md",
+				"under": "reference"
+			}
+		]
+	},
+	{
+		"id": "reading-a-project",
+		"title": "Reading a project",
+		"words": [
+			{
+				"id": "map",
+				"word": "Map",
+				"says": "The manifest, its text render and site map, or its page.",
+				"file": "commands/map.md",
+				"under": "usage"
+			},
+			{
+				"id": "check",
+				"word": "Check",
+				"says": "The extractor, the reader and the checker, printing every deviation with its detail.",
+				"file": "commands/check.md",
+				"under": "usage"
+			},
+			{
+				"id": "diff",
+				"word": "Diff",
+				"says": "The manifest at two commits and the difference from a to b, drawn as a map.",
+				"file": "commands/diff.md",
+				"under": "usage"
+			},
+			{
+				"id": "observatory-page",
+				"word": "Observatory's page",
+				"says": "The map as a page on this machine.",
+				"file": "commands/view.md",
+				"under": "usage"
+			},
+			{
+				"id": "declaration",
+				"word": "Declaration",
+				"says": "It is read from the service's `psytogen.ts` and, directly inside each directory `modulePaths` lists, the files `module.ts`, `entities.ts`, `surfaces.ts`, `pages.ts`, `flows.ts`, `readModels.ts` and `evals.ts`, and from nowhere else.",
+				"file": "topics/declarations.md",
+				"under": "module-paths"
+			},
+			{
+				"id": "reader",
+				"word": "Reader",
+				"says": "A named list of rule units, run in list order, their readings merged.",
+				"file": "topics/readers.md"
+			},
+			{
+				"id": "coverage",
+				"word": "Coverage",
+				"says": "The tree's T files and the M of them under a declared module or client.",
+				"file": "commands/check.md",
+				"under": "reference"
+			},
+			{
+				"id": "unmanaged-code",
+				"word": "Unmanaged code",
+				"says": "A file no declared module covers.",
+				"file": "topics/tables.md"
+			},
+			{
+				"id": "opt-out",
+				"word": "Opt-out",
+				"says": "`optOuts` lists each file outside its form that is allowed, with why.",
+				"file": "topics/settings.md"
+			},
+			{
+				"id": "entry-point",
+				"word": "Entry point",
+				"says": "Each entry of a workspace package's `package.json` `exports` map.",
+				"file": "topics/readers.md",
+				"under": "entry-points"
+			},
+			{
+				"id": "statement",
+				"word": "Statement",
+				"says": "A tagged template under the tag of `@psytogen/flow`'s store.",
+				"file": "topics/tables.md",
+				"under": "inline-projections"
+			},
+			{
+				"id": "recipe",
+				"word": "Recipe",
+				"says": "`new` and every `add` that writes a file append one line to the recipe: the release that ran the command, then the command.",
+				"file": "topics/the-add-commands.md",
+				"under": "the-recipe"
+			},
+			{
+				"id": "anchor",
+				"word": "Anchor",
+				"says": "A whole line the generator wrote, its trimmed text `// psytogen:<name>`.",
+				"file": "topics/the-add-commands.md",
+				"under": "anchors-briefing-bullets-and-line-endings"
+			},
+			{
+				"id": "theme",
+				"word": "Theme",
+				"says": "The properties a theme may set are one list, and a theme is one CSS file setting those properties and nothing else.",
+				"file": "topics/design-language.md",
+				"under": "the-observatorys-page"
+			}
+		]
+	},
+	{
+		"id": "live",
+		"title": "Once it is live",
+		"words": [
+			{
+				"id": "plan",
+				"word": "Plan",
+				"says": "What a deploy of this code would meet on the database it is deployed to, and whether it may go ahead.",
+				"file": "commands/plan.md",
+				"under": "usage"
+			},
+			{
+				"id": "copy",
+				"word": "Copy",
+				"says": "The whole database as one moment has it, everybody's data, sign-in's sessions and hashes too.",
+				"file": "topics/project-backup.md",
+				"under": "the-copy"
+			},
+			{
+				"id": "live-trace",
+				"word": "Live trace",
+				"says": "What a running server sends as it works.",
+				"file": "topics/project-telemetry.md",
+				"under": "live-traces"
+			}
+		]
+	}
+]

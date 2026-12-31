@@ -1,17 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { reactRouter } from "@react-router/dev/vite";
-import { defineConfig, type Plugin } from "vite";
-import { siteTokensCss } from "./src/tokens.ts";
-
-function siteTokens(): Plugin {
-	const id = "virtual:site-tokens.css";
-	return {
-		name: "site-tokens",
-		resolveId: (source) => (source === id ? `\0${id}` : undefined),
-		load: (resolved) => (resolved === `\0${id}` ? siteTokensCss() : undefined),
-	};
-}
+import { defineConfig } from "vite";
 
 function rootEnv(): NodeJS.Dict<string> {
 	try {
@@ -40,7 +30,7 @@ export default defineConfig(({ mode }) => {
 		);
 	}
 	return {
-		plugins: [siteTokens(), reactRouter()],
+		plugins: [reactRouter()],
 		define: {
 			"import.meta.env.SITE_ORIGIN": JSON.stringify(
 				(origin ?? `http://127.0.0.1:${port}`).replace(/\/+$/, ""),

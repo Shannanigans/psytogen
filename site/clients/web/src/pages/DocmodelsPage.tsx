@@ -68,16 +68,16 @@ export default function DocmodelsPage() {
 							behind a port: one interface a <Word id="flow">flow</Word> calls,
 							so the flow's code names no provider, with an adapter behind it
 							that speaks to the provider. A flow is a function whose{" "}
-							<Word id="step">steps</Word> are recorded in its{" "}
-							<Word id="journal">journal</Word>, and an ask is one of its steps,
-							so the answer is recorded with what it cost.
+							<Word id="step">steps</Word> are recorded in its journal, and an
+							ask is one of its steps, so the answer is recorded with what it
+							cost.
 						</p>
 						<p>
 							Retrieval gives a model text found in a project's own documents. A
-							corpus is a <Word id="module">module</Word> of such documents. An
-							embedding is a vector, a list of numbers standing for a piece of
-							text's meaning, so that pieces near in meaning are near as
-							vectors. Both are kept in the project's own Postgres.
+							corpus is a module of such documents. An embedding is a vector, a
+							list of numbers standing for a piece of text's meaning, so that
+							pieces near in meaning are near as vectors. Both are kept in the
+							project's own Postgres.
 						</p>
 					</section>
 
@@ -136,10 +136,9 @@ export default function DocmodelsPage() {
 							<Word id="kind">agent type</Word> and the caps on what a
 							conversation spends, and binds its model's name in{" "}
 							<code>models.ts</code>. <code>psytogen add corpus</code> writes a
-							corpus: its documents' <Word id="fact">facts</Word>, their
-							ingestion, the index and its retrieval. In a flow's body you ask
-							with <code>ask</code> or <code>askUntil</code>, and each ask is
-							recorded as a step.
+							corpus: its documents' facts, their ingestion, the index and its
+							retrieval. In a flow's body you ask with <code>ask</code> or{" "}
+							<code>askUntil</code>, and each ask is recorded as a step.
 						</p>
 					</section>
 

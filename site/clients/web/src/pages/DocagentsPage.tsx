@@ -75,10 +75,9 @@ export default function DocagentsPage() {
 						<p>
 							How an agent behaves is code, an agent type: a{" "}
 							<Word id="flow">flow</Word>, a function whose{" "}
-							<Word id="step">steps</Word> are recorded in its{" "}
-							<Word id="journal">journal</Word>, that holds one conversation and
-							asks a model at each message. A tool is a function the model may
-							choose to call. What the <Word id="harness">harness</Word> page
+							<Word id="step">steps</Word> are recorded in its journal, that
+							holds one conversation and asks a model at each message. A tool is
+							a function the model may choose to call. What the harness page
 							calls the agent workspace is one rule below: a message sent from a
 							page can use only the tools that page names.
 						</p>
@@ -88,16 +87,12 @@ export default function DocagentsPage() {
 						<h2 id="how-it-works">How it works</h2>
 						<AgentsDiagram />
 						<ol className="sequence">
+							<li>An admin records each agent's configuration as facts.</li>
 							<li>
-								An admin records each agent's configuration as{" "}
-								<Word id="fact">facts</Word>.
-							</li>
-							<li>
-								An agent type is one flow, a conversation: it{" "}
-								<Word id="wait">waits</Word> for a message from its starter, the
-								person who started it, asks the configured model, and loops
-								until it is ended or meets a limit, such as a day with no
-								message.
+								An agent type is one flow, a conversation: it waits for a
+								message from its starter, the person who started it, asks the
+								configured model, and loops until it is ended or meets a limit,
+								such as a day with no message.
 							</li>
 							<li>
 								A start names the agent. The conversation reads that agent's
@@ -134,9 +129,8 @@ export default function DocagentsPage() {
 					<section className="sub" aria-labelledby="what-you-write">
 						<h2 id="what-you-write">What you write</h2>
 						<p>
-							<code>psytogen add agent</code> writes the{" "}
-							<Word id="module">module</Word> that records agents, with the
-							calls that configure and retire one.{" "}
+							<code>psytogen add agent</code> writes the module that records
+							agents, with the calls that configure and retire one.{" "}
 							<code>psytogen add agent-type</code> writes an agent type: its
 							tools in a file beside it, the models a configuration may name,
 							and its caps. The loop itself comes with Psytogen's packages. The

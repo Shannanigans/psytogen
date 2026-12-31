@@ -30,9 +30,9 @@ export default function ObservatoryPage() {
 					An observatory is the place an engineer watches an agentic system
 					from. When agents write most of the code, an engineer cannot read
 					every line. The observatory shows what was built, read from the code,
-					and what it is doing, read from the <Word id="journal">journal</Word>{" "}
-					of the database it is pointed at. It is four tools: the map, the
-					check, the diff and the observatory page.
+					and what it is doing, read from the journal of the database it is
+					pointed at. It is four tools: the map, the check, the diff and the
+					observatory page.
 				</p>
 			</section>
 
@@ -68,8 +68,7 @@ export default function ObservatoryPage() {
 						<h2 id="the-map">The map</h2>
 						<p>
 							<code>psytogen map</code> draws what Psytogen read from the code:{" "}
-							<Word id="module">modules</Word>, API{" "}
-							<Word id="surface">surfaces</Word>, pages,{" "}
+							modules, API <Word id="surface">surfaces</Word>, pages,{" "}
 							<Word id="flow">flows</Word>, tables, and who may access what. It
 							is written as text, as data a program can parse, or as one
 							self-contained page.
@@ -116,8 +115,7 @@ export default function ObservatoryPage() {
 						<p>
 							<code>psytogen diff</code> compares the map between two commits. A
 							branch is reviewed as what was added, a surface, a page, a flow
-							that now <Word id="wait">waits</Word> for a person, before any
-							code is read.
+							that now waits for a person, before any code is read.
 						</p>
 						<p>
 							A long change in the code becomes a short list of what the system
@@ -139,13 +137,13 @@ export default function ObservatoryPage() {
 							project with agents and sign-in it lists agents and users too.
 						</p>
 						<p>
-							It opens each run into its <Word id="step">steps</Word> and{" "}
-							<Word id="fact">facts</Word>, and each <Word id="eval">eval</Word>{" "}
-							into its runs beside the committed result. A held run is resumed
-							or ended there, a run kept as a new case of an eval, and an eval
-							run or accepted, each asking first. It does not reach a deployed
-							project, whose database is given no public address:{" "}
-							<PageLink to={urls.docwatching()} /> says what is used there.
+							It opens each run into its <Word id="step">steps</Word> and facts,
+							and each <Word id="eval">eval</Word> into its runs beside the
+							committed result. A held run is resumed or ended there, a run kept
+							as a new case of an eval, and an eval run or accepted, each asking
+							first. It does not reach a deployed project, whose database is
+							given no public address: <PageLink to={urls.docwatching()} /> says
+							what is used there.
 						</p>
 						<div className="ref">
 							<span className="label">Reference</span>

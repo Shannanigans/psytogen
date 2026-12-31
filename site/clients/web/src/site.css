@@ -119,6 +119,15 @@ a:hover {
 	text-decoration-color: var(--bright);
 }
 
+.external svg {
+	width: 0.7em;
+	height: 0.7em;
+	margin-left: 0.45em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+}
+
 code {
 	font-family: var(--mono);
 	font-size: 0.875em;
@@ -534,6 +543,10 @@ a.word {
 	color: var(--low);
 }
 
+.feature .also a {
+	white-space: nowrap;
+}
+
 .waitlist {
 	border-top: 1px solid var(--seam);
 	border-bottom: 1px solid var(--seam);
@@ -770,4 +783,8 @@ a.word {
 	.steps li {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.feature dt code {
+	font-size: 1em;
 }

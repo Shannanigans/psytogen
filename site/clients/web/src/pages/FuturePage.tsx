@@ -46,13 +46,11 @@ export default function FuturePage() {
 				</div>
 				<h1>{titleOf(urls.future())}</h1>
 				<p>
-					Nothing on this page is built. Today the{" "}
-					<Word id="observatory">observatory</Word> looks at one project at a
-					time, from an engineer's own copy of it: its code, and the{" "}
-					<Word id="journal">journal</Word> of the database it is pointed at.
-					The two steps below widen that: first to a service that watches
-					projects where they are deployed, then to several applications at
-					once.
+					Nothing on this page is built. Today the observatory looks at one
+					project at a time, from an engineer's own copy of it: its code, and
+					the journal of the database it is pointed at. The two steps below
+					widen that: first to a service that watches projects where they are
+					deployed, then to several applications at once.
 				</p>
 				<ul className="steps">
 					<li>
@@ -120,14 +118,13 @@ export default function FuturePage() {
 							A project that runs leaves a journal. The operations service is to
 							be a separate service that reads the journals of running projects
 							and shows them to an engineer: which <Word id="flow">flows</Word>{" "}
-							run, which <Word id="wait">wait</Word>, which failed, and what
-							they cost.
+							run, which wait, which failed, and what they cost.
 						</p>
 						<p>
 							It is to be granted read access to each project. It will not be a{" "}
-							<Word id="module">module</Word> of the project, and it will copy
-							nothing from it. It will show the same things as the{" "}
-							<Word id="map">map</Word>, in the same look.
+							module of the project, and it will copy nothing from it. It will
+							show the same things as the <Word id="map">map</Word>, in the same
+							look.
 						</p>
 					</section>
 

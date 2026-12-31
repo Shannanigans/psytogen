@@ -65,10 +65,10 @@ export default function DocreadmodelPage() {
 						<h2 id="what-it-is">What it is</h2>
 						<p>
 							An <Word id="entity">entity</Word> is one thing the system keeps
-							track of, and its <Word id="fact">facts</Word> are the record of
-							what happened to it, kept in order. Its state is worked out by
-							folding its facts: reading them in order, each one applied to the
-							state the ones before it left.
+							track of, and its facts are the record of what happened to it,
+							kept in order. Its state is worked out by folding its facts:
+							reading them in order, each one applied to the state the ones
+							before it left.
 						</p>
 						<p>
 							A read model is an entity's facts folded into a shape made for
@@ -84,9 +84,9 @@ export default function DocreadmodelPage() {
 						<ReadModelsDiagram />
 						<ol className="sequence">
 							<li>
-								A read model is declared in its <Word id="module">module</Word>,
-								the part of the project that owns its entity, with the entity it
-								is built from and the way it is kept, one of four.
+								A read model is declared in its module, the part of the project
+								that owns its entity, with the entity it is built from and the
+								way it is kept, one of four.
 							</li>
 							<li>
 								<code>inline</code>: it is folded inside the transaction that

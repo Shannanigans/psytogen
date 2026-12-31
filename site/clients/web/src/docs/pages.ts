@@ -9,7 +9,7 @@ export interface DocPage {
 export const VOCABULARY_PAGE: DocPage = {
 	path: urls.docvocab(),
 	title: "Vocabulary",
-	says: "Each of Psytogen's own words in a sentence or two, in the order a newcomer meets them, with the page that says more.",
+	says: "What Psytogen's words mean, each taken from the place in its reference that says so.",
 };
 
 export const DOC_PAGES: readonly DocPage[] = [

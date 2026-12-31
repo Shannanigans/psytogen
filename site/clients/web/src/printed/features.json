@@ -1,0 +1,483 @@
+[
+	{
+		"id": "start",
+		"title": "What a project starts with",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/new.md",
+				"name": "new",
+				"says": "Write a new project: the workspace, a server on Fastify and tRPC, Postgres by compose and better-auth, and `docs/`, the way of working."
+			},
+			{
+				"file": "topics/project.md",
+				"name": "A project",
+				"says": "A generated project's database, schema, modules and scripts."
+			}
+		]
+	},
+	{
+		"id": "sign-in",
+		"title": "Sign-in and access",
+		"pages": ["docsignin"],
+		"entries": [
+			{
+				"file": "topics/project-auth.md",
+				"name": "Auth",
+				"says": "An address is proved before it signs in: a sign-up makes no session; it sends the address a link, good for an hour."
+			},
+			{
+				"file": "topics/access.md",
+				"name": "Access",
+				"says": "A surface's gate is anyone or signed-in; a role is asked in the rule of the service a surface offers."
+			},
+			{
+				"file": "commands/add-provisioning.md",
+				"name": "add provisioning",
+				"says": "Add the commands that make a user and give a role."
+			}
+		]
+	},
+	{
+		"id": "data",
+		"title": "Modules, entities and tables",
+		"pages": ["docevents", "docreadmodel"],
+		"entries": [
+			{
+				"file": "commands/add-module.md",
+				"name": "add module",
+				"says": "Add a declared module, its router and its rule to a project."
+			},
+			{
+				"file": "commands/add-entity.md",
+				"name": "add entity",
+				"says": "Add an entity's core, its facts, fold and repository, to a module."
+			},
+			{
+				"file": "commands/add-table.md",
+				"name": "add table",
+				"says": "Add an ordinary table to a module: rows with no history."
+			},
+			{
+				"file": "commands/add-read-model.md",
+				"name": "add read-model",
+				"says": "Add a read model of a module's entity, with its derived table, its projector and its test."
+			},
+			{
+				"file": "topics/project-read-models.md",
+				"name": "Read models",
+				"says": "Read models, each kept `inline`, `after`, `on-read` or as a `snapshot`, and declared with the derived table it keeps; `on-read` keeps none."
+			},
+			{
+				"file": "topics/tables.md",
+				"name": "Tables",
+				"says": "Tables, their owners and relations."
+			},
+			{
+				"file": "topics/the-store.md",
+				"name": "The store",
+				"says": "The store's tables: the shape `@psytogen/flow` requires of a database."
+			}
+		]
+	},
+	{
+		"id": "services",
+		"title": "Services and what reaches them",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/add-service.md",
+				"name": "add service",
+				"says": "Add a service to a module, which any surface offers in one line."
+			},
+			{
+				"file": "topics/the-service-layer.md",
+				"name": "The service layer",
+				"says": "A service is one piece of a module's logic, written once and offered by any surface in one line."
+			},
+			{
+				"file": "commands/add-surface.md",
+				"name": "add surface",
+				"says": "Add a procedure, a route, an MCP tool, an agent's tool or a command offering a service."
+			},
+			{
+				"file": "topics/project-commands.md",
+				"name": "Commands",
+				"says": "Commands, each written by `psytogen add surface` and run by `pnpm command` through the command runner."
+			},
+			{
+				"file": "topics/project-mcp.md",
+				"name": "MCP provider",
+				"says": "A generated project's MCP provider, which serves the project's tools."
+			},
+			{
+				"file": "commands/add-gateway.md",
+				"name": "add gateway",
+				"says": "Add one function reaching a system outside the project: an API, a mail sender, a payment provider."
+			},
+			{
+				"file": "commands/add-port.md",
+				"name": "add port",
+				"says": "Add a port: one seam a module reaches a system outside the project through, answered by any of several adapters."
+			},
+			{
+				"file": "commands/add-adapter.md",
+				"name": "add adapter",
+				"says": "Add one more way of answering a port."
+			},
+			{
+				"file": "commands/add-template.md",
+				"name": "add template",
+				"says": "Add a template to a module: its text, its slots and a test."
+			}
+		]
+	},
+	{
+		"id": "clients",
+		"title": "Clients and pages",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/add-client.md",
+				"name": "add client",
+				"says": "Add a client: `spa` on Vite, React and React Router, or `ssr`, rendered inside the server."
+			},
+			{
+				"file": "topics/project-client.md",
+				"name": "Client",
+				"says": "A project's clients, each of the form `spa` or `ssr`, each named and served by the server under its base."
+			},
+			{
+				"file": "commands/add-page.md",
+				"name": "add page",
+				"says": "Add a page to a client: its component, route, url, declaration and test."
+			},
+			{
+				"file": "commands/add-seo.md",
+				"name": "add seo",
+				"says": "Add, for the client of form `ssr`, the sitemap index and its files, `robots.txt` and the feed."
+			},
+			{
+				"file": "topics/project-seo.md",
+				"name": "SEO",
+				"says": "`/sitemap.xml`, `/robots.txt` and `/rss.xml`: routes of the module, each offering a service."
+			}
+		]
+	},
+	{
+		"id": "flows",
+		"title": "Durable flows",
+		"pages": ["docflows", "docwaits", "docchanging", "docevals"],
+		"entries": [
+			{
+				"file": "commands/add-flow.md",
+				"name": "add flow",
+				"says": "Add a flow to a module: one step and one recorded wait, its unit test and its kill test; the server's worker runs it."
+			},
+			{
+				"file": "topics/project-flows.md",
+				"name": "Flows",
+				"says": "The body runs again from its top on every resume, a step the journal holds answering from it and running nothing."
+			},
+			{
+				"file": "topics/the-flow-at-run-time.md",
+				"name": "The flow at run time",
+				"says": "Writes, child flows, closes, signals and waits."
+			},
+			{
+				"file": "commands/add-migration.md",
+				"name": "add migration",
+				"says": "Add how an instance started at an older version of a flow crosses to its own."
+			},
+			{
+				"file": "commands/add-eval.md",
+				"name": "add eval",
+				"says": "Add an eval of a flow: its recorded history, cut at a point and run forward under a change."
+			},
+			{
+				"file": "commands/eval.md",
+				"name": "eval",
+				"says": "Run an eval's cases at its points under its changes, only when asked."
+			},
+			{
+				"file": "topics/project-evals.md",
+				"name": "Evals",
+				"says": "A flow's recorded history, cut at a point and run forward under a change, its waits answered as recorded, then by a person, and graded by a judge."
+			}
+		]
+	},
+	{
+		"id": "agents",
+		"title": "Agents and models",
+		"pages": ["docagents", "docthreads", "docmodels"],
+		"entries": [
+			{
+				"file": "commands/add-agent.md",
+				"name": "add agent",
+				"says": "Add the agents an admin records, once a project."
+			},
+			{
+				"file": "topics/project-agents.md",
+				"name": "Agents",
+				"says": "Which agents exist and how each is configured are data an admin records, never code."
+			},
+			{
+				"file": "commands/add-agent-type.md",
+				"name": "add agent-type",
+				"says": "Add an agent type to a module: a flow that asks a model, its tools and its models."
+			},
+			{
+				"file": "topics/project-agent-types.md",
+				"name": "Agent types",
+				"says": "An agent's behaviour is code, stating its tools, its models and rates, its caps, and who answers each wait."
+			},
+			{
+				"file": "topics/asks-tools-and-cost.md",
+				"name": "Asks, tools and cost",
+				"says": "A call that needs a person is one request: a tool marked `approval: true` is chosen as any tool is, and opens a request in place of running."
+			},
+			{
+				"file": "topics/project-limits.md",
+				"name": "Limits",
+				"says": "Every cap a generated project sets on what its flows may start, spend and take."
+			}
+		]
+	},
+	{
+		"id": "retrieval",
+		"title": "Retrieval",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/add-corpus.md",
+				"name": "add corpus",
+				"says": "Add a corpus: its documents, an index and its retrieval, through the project's embedding model."
+			},
+			{
+				"file": "topics/project-retrieval.md",
+				"name": "Retrieval",
+				"says": "A corpus module: a document's facts, its ingestion, a step a stage, and the vectors from the project's embedder."
+			}
+		]
+	},
+	{
+		"id": "personal-data",
+		"title": "Files, policies and GDPR",
+		"pages": ["docpersonal"],
+		"entries": [
+			{
+				"file": "commands/add-files.md",
+				"name": "add files",
+				"says": "Add the store that keeps a person's files through the S3 API."
+			},
+			{
+				"file": "commands/add-policies.md",
+				"name": "add policies",
+				"says": "Add the policies a project puts to its people, which anyone may read."
+			},
+			{
+				"file": "topics/project-policies.md",
+				"name": "Policies",
+				"says": "A project's policies: what it puts to its people, each version dated."
+			},
+			{
+				"file": "commands/add-gdpr.md",
+				"name": "add gdpr",
+				"says": "Add GDPR support to a project with sign-in: who accepted which policy."
+			},
+			{
+				"file": "topics/project-gdpr.md",
+				"name": "GDPR support",
+				"says": "Who accepted which policy, and what a person still owes."
+			},
+			{
+				"file": "commands/backfill.md",
+				"name": "backfill",
+				"says": "The facts already recorded, read for whose personal data each stream holds."
+			}
+		]
+	},
+	{
+		"id": "live",
+		"title": "Deployment, backups and telemetry",
+		"pages": ["docdeploying", "docbackups", "docwatching"],
+		"entries": [
+			{
+				"file": "commands/add-deploy.md",
+				"name": "add deploy",
+				"says": "Add a project's image and the port a provider deploys it by."
+			},
+			{
+				"file": "topics/project-deploy.md",
+				"name": "Deployment",
+				"says": "A project's image, the steps before a version goes live, a provider's blueprint."
+			},
+			{
+				"file": "commands/plan.md",
+				"name": "plan",
+				"says": "What a deploy of this code would meet on the database it is deployed to, and whether it may go ahead."
+			},
+			{
+				"file": "commands/add-backup.md",
+				"name": "add backup",
+				"says": "Add copies of a project's database, taken on a schedule and restored from a shell."
+			},
+			{
+				"file": "topics/project-backup.md",
+				"name": "Backups",
+				"says": "What a copy holds, its schedule, a restore."
+			},
+			{
+				"file": "topics/project-telemetry.md",
+				"name": "Telemetry",
+				"says": "What a server counts, times and traces, and where it sends it."
+			},
+			{
+				"file": "topics/project-upgrade.md",
+				"name": "Upgrade",
+				"says": "A flow changed while its instances run, a newer Psytogen under a project."
+			}
+		]
+	},
+	{
+		"id": "reads",
+		"title": "Reading and checking a project",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/check.md",
+				"name": "check",
+				"says": "Run the extractor, the reader and the checker, and print every deviation with its detail."
+			},
+			{
+				"file": "commands/map.md",
+				"name": "map",
+				"says": "Write the manifest, its text render and site map, or its page."
+			},
+			{
+				"file": "commands/diff.md",
+				"name": "diff",
+				"says": "The manifest at two commits and the difference, drawn as a map."
+			},
+			{
+				"file": "commands/view.md",
+				"name": "view",
+				"says": "Serve the map as a page on this machine and open it in the browser."
+			},
+			{
+				"file": "commands/drift.md",
+				"name": "drift",
+				"says": "The project's recipe replayed beside it; each file that the project changed or lacks."
+			},
+			{
+				"file": "topics/readers.md",
+				"name": "Readers",
+				"says": "A reader is a named list of rule units, run in list order, their readings merged."
+			},
+			{
+				"file": "topics/the-walk.md",
+				"name": "The walk",
+				"says": "A flow in its one form, and a command's needs."
+			},
+			{
+				"file": "topics/declarations.md",
+				"name": "Declarations",
+				"says": "What is declared and what read."
+			},
+			{
+				"file": "topics/mapping-options.md",
+				"name": "Mapping options",
+				"says": "The options of check, map and diff."
+			},
+			{
+				"file": "topics/settings.md",
+				"name": "Settings",
+				"says": "`psytogen.ts` may export settings, the defaults for its service."
+			},
+			{
+				"file": "topics/design-language.md",
+				"name": "Design language",
+				"says": "The one look of the pages and the painted commands."
+			}
+		]
+	},
+	{
+		"id": "running",
+		"title": "Operating a running system",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/trace.md",
+				"name": "trace",
+				"says": "A flow instance's trace, read from its journal."
+			},
+			{
+				"file": "commands/history.md",
+				"name": "history",
+				"says": "A flow instance's recorded history, read from its journal a page at a time."
+			},
+			{
+				"file": "commands/versions.md",
+				"name": "versions",
+				"says": "The count of the journal's facts at each version, and each flow's open instances at each."
+			},
+			{
+				"file": "commands/migrate.md",
+				"name": "migrate",
+				"says": "A flow instance, or every open instance of a flow, shown as it would cross to the version its code states now; with `--apply`, crossed."
+			},
+			{
+				"file": "commands/resume.md",
+				"name": "resume",
+				"says": "A held flow instance resumed by a retry, or every held instance of an agent type."
+			},
+			{
+				"file": "commands/end.md",
+				"name": "end",
+				"says": "A flow instance ended for good, who ended it and why recorded on its journal."
+			},
+			{
+				"file": "commands/refold.md",
+				"name": "refold",
+				"says": "Each flow instance's row held against its journal, and each wrong one told, or with `--apply` written from it."
+			},
+			{
+				"file": "commands/reprice.md",
+				"name": "reprice",
+				"says": "Recorded model calls priced again by the rates the code has now."
+			}
+		]
+	},
+	{
+		"id": "work",
+		"title": "The commands and the way of working",
+		"pages": [],
+		"entries": [
+			{
+				"file": "commands/add-ways-of-working.md",
+				"name": "add ways-of-working",
+				"says": "Write `docs/`, the way of working: its documents, the board, the brief template, a roadmap and a model to fill in."
+			},
+			{
+				"file": "commands/board.md",
+				"name": "board",
+				"says": "The rows of the board, written from each open brief's file name and front matter."
+			},
+			{
+				"file": "topics/the-add-commands.md",
+				"name": "The add commands",
+				"says": "What `new` and every `add` share."
+			},
+			{
+				"file": "topics/exit-codes.md",
+				"name": "Exit codes",
+				"says": "Every command's exit codes."
+			},
+			{
+				"file": "topics/scripts.md",
+				"name": "Scripts",
+				"says": "Each script's whole text."
+			}
+		]
+	}
+]

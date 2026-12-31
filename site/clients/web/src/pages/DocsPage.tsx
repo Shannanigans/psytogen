@@ -1,27 +1,16 @@
 import { urls } from "@site/backend/paths/web";
+import { InReference } from "../docs/InReference.tsx";
 import { Next } from "../docs/Next.tsx";
-import {
-	DOC_PAGES,
-	type DocPage,
-	LIVE_PAGES,
-	VOCABULARY_PAGE,
-} from "../docs/pages.ts";
-import { FeatureRows } from "../FeatureRows.tsx";
+import { SUPPORTED } from "../docs/supported.ts";
+import { Says } from "../FeatureRows.tsx";
 import { PageLink } from "../PageLink.tsx";
 import { titleOf } from "../sections.ts";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
 	"Psytogen: features supported",
-	"Psytogen's documentation at a high level: its words, then the event store, read models, durable flows, waits, agents and subagents, threads, evals and models, each explained with a diagram, and what a project does once it is live.",
+	"Every command Psytogen has and every topic of its reference, each in one sentence.",
 );
-
-const rows = (pages: readonly DocPage[]) =>
-	pages.map(({ path, title, says }) => ({
-		name: title,
-		says,
-		docs: [path] as const,
-	}));
 
 export default function DocsPage() {
 	return (
@@ -32,24 +21,64 @@ export default function DocsPage() {
 				</div>
 				<h1>{titleOf(urls.docs())}</h1>
 				<p>
-					The first page gives Psytogen's words, a sentence or two each. Each
-					page after it explains one part of Psytogen at a high level: what it
-					is, how it works, with a diagram, what you write, and what you can see
-					of it. The last pages are about a project that people are using. The
-					detail stays in the reference, which each page links to.
+					Every command Psytogen has, and every topic its reference covers. A
+					command opens beside the files it writes; a topic opens in the
+					repository. The sentences are shortened from the reference itself.
 				</p>
 				<p>
-					To see a project made before reading how it works, begin with{" "}
-					<PageLink to={urls.start()} />.
+					New here? Begin with <PageLink to={urls.start()} />.
 				</p>
 			</section>
 
-			<section className="wrap docs-list">
-				<FeatureRows features={rows([VOCABULARY_PAGE, ...DOC_PAGES])} linked />
-				<h2 id="once-it-is-live">Once it is live</h2>
-				<FeatureRows features={rows(LIVE_PAGES)} linked />
-				<Next />
-			</section>
+			<div className="wrap body">
+				<nav className="rail" aria-label="On this page">
+					<div className="label">On this page</div>
+					<ul>
+						{SUPPORTED.map(({ id, title }) => (
+							<li key={id}>
+								<a className="nav" href={`#${id}`}>
+									{title}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+
+				<div className="subs">
+					{SUPPORTED.map(({ id, title, pages, entries }) => (
+						<section className="sub" aria-labelledby={id} key={id}>
+							<h2 id={id}>{title}</h2>
+							<dl className="features">
+								{entries.map(({ file, name, says }) => (
+									<div className="feature" key={file}>
+										<dt>
+											<InReference file={file}>
+												{file.startsWith("commands/") ? (
+													<code>{name}</code>
+												) : (
+													name
+												)}
+											</InReference>
+										</dt>
+										<dd>
+											<Says text={says} />
+										</dd>
+									</div>
+								))}
+							</dl>
+							{pages.length > 0 && (
+								<p className="ref">
+									Explained in
+									{pages.map((path) => (
+										<PageLink key={path} to={path} />
+									))}
+								</p>
+							)}
+						</section>
+					))}
+					<Next />
+				</div>
+			</div>
 		</main>
 	);
 }

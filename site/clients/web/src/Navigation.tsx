@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { GUIDES } from "./docs/guides.ts";
 import { DOC_PAGES, LIVE_PAGES } from "./docs/pages.ts";
+import { External } from "./External.tsx";
 import { Glide } from "./Glide.tsx";
 import { pathOf, SECTIONS, sectionAt } from "./sections.ts";
 import { REPOSITORY } from "./source.ts";
@@ -24,7 +25,7 @@ export function Navigation() {
 				>
 					Documentation
 				</Link>
-				<a href={REPOSITORY}>GitHub</a>
+				<External to={REPOSITORY}>GitHub</External>
 			</nav>
 			<ThemeChoice />
 		</header>

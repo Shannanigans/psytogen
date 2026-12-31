@@ -65,12 +65,11 @@ export default function DocwaitsPage() {
 						<h2 id="what-it-is">What it is</h2>
 						<p>
 							A <Word id="flow">flow</Word> is Psytogen's recorded code: each{" "}
-							<Word id="step">step</Word> it finishes is kept in its{" "}
-							<Word id="journal">journal</Word>, so it can stop partway and
-							carry on later. A wait is a point where a flow stops until
-							something happens: a timer ends, or a signal comes. A signal is a
-							named message sent to one flow, and a person's answer, sent from
-							the project's own page, is one.
+							<Word id="step">step</Word> it finishes is kept in its journal, so
+							it can stop partway and carry on later. A wait is a point where a
+							flow stops until something happens: a timer ends, or a signal
+							comes. A signal is a named message sent to one flow, and a
+							person's answer, sent from the project's own page, is one.
 						</p>
 						<p>
 							While a flow waits, nothing of it runs, and its journal says what
@@ -103,7 +102,7 @@ export default function DocwaitsPage() {
 								name the flow does not list and a caller the wait does not
 								admit, records it in the flow's inbox, and runs nothing. Who may
 								answer: the starter, anyone signed in, a holder of a named role,
-								anyone, or only a <Word id="child-flow">child flow</Word>.
+								anyone, or only a child flow.
 							</li>
 							<li>
 								The worker is woken, runs the body again from its top, and the

@@ -5,7 +5,8 @@ import type { ComponentType } from "react";
 import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test } from "vitest";
-import { Reference } from "./Reference.tsx";
+import { slugOf } from "./explorer/blocks.ts";
+import { Navigation } from "./Navigation.tsx";
 import { SOURCE_BASE } from "./source.ts";
 
 const CLI = fileURLToPath(
@@ -24,12 +25,25 @@ const HTML = Object.entries(pages)
 		return { file, html: renderToString(<Stub />) };
 	});
 
-test("a reference file is a link to its address under the release's tag", () => {
-	expect(
-		renderToString(<Reference path="packages/cli/reference/commands/map.md" />),
-	).toBe(
-		`<a href="${SOURCE_BASE}/packages/cli/reference/commands/map.md"><code>packages/cli/reference/commands/map.md</code></a>`,
+test("a link that leaves the site opens in a new tab and shows an arrow saying so, and no link within it does", () => {
+	const Bar = createRoutesStub([{ path: "*", Component: Navigation }]);
+	const html = [renderToString(<Bar />), ...HTML.map((page) => page.html)].join(
+		"",
 	);
+	const links = [...html.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map(
+		([link]) => link,
+	);
+	const leaves = (link: string) => /href="https?:/.test(link);
+	expect(links.filter(leaves).length).toBeGreaterThan(0);
+	for (const link of links)
+		expect(
+			[
+				link.includes('target="_blank"'),
+				link.includes('rel="noopener noreferrer"'),
+				link.includes('aria-label=", opens in a new tab"'),
+			],
+			link,
+		).toEqual(Array(3).fill(leaves(link)));
 });
 
 test("the tag is the version of the command line the site is written by", () => {
@@ -43,15 +57,20 @@ test("each path of the reference a page names is a link, and each link's file is
 	let links = 0;
 	for (const { file, html } of HTML) {
 		expect(html, file).not.toMatch(/(?<!">)<code>packages\//);
-		for (const [, path = ""] of html.matchAll(
-			/href="https:\/\/github\.com\/[^"]*?\/blob\/[^/"]+\/([^"]+)"/g,
+		for (const [, path = "", at] of html.matchAll(
+			/href="https:\/\/github\.com\/[^"]*?\/blob\/[^/"]+\/([^"#]+)(?:#([^"]+))?"/g,
 		)) {
 			links++;
 			expect(path, file).toMatch(/^packages\/cli\/reference\//);
-			expect(
-				existsSync(join(CLI, path.replace("packages/cli/", ""))),
-				`${file}: ${path}`,
-			).toBe(true);
+			const named = join(CLI, path.replace("packages/cli/", ""));
+			expect(existsSync(named), `${file}: ${path}`).toBe(true);
+			if (at !== undefined)
+				expect(
+					[...readFileSync(named, "utf8").matchAll(/^#+ (.*)$/gm)].map(
+						([, heading = ""]) => slugOf(heading),
+					),
+					path,
+				).toContain(at);
 		}
 	}
 	expect(links).toBeGreaterThan(70);

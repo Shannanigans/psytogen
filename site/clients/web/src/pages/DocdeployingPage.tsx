@@ -105,8 +105,8 @@ export default function DocdeployingPage() {
 					<li>
 						The plan stops the deploy where open <Word id="flow">flows</Word>{" "}
 						would have no version to run them, where a flow changed and its
-						version did not, or where the new code cannot read a recorded{" "}
-						<Word id="fact">fact</Word>. The line that stops it says what to do.
+						version did not, or where the new code cannot read a recorded fact.
+						The line that stops it says what to do.
 					</li>
 					<li>
 						The servers are paused. Reading goes on, whatever writes is answered{" "}

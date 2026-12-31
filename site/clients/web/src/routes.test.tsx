@@ -39,8 +39,7 @@ import { EXPERIMENTAL, Layout } from "./root.tsx";
 import routes from "./routes.ts";
 import { PRIVATE } from "./seo/site.ts";
 import { THEME_SCRIPT } from "./Theme.tsx";
-
-vi.mock("virtual:site-tokens.css", () => ({}));
+import { siteTokensCss } from "./tokens.ts";
 
 const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.home()]: HomePage,
@@ -132,12 +131,15 @@ test.each(Object.entries(PAGES))(
 );
 
 test.each(Object.entries(PAGES))(
-	"%s names a chosen theme in its head, once, before its body",
+	"%s names a chosen theme in its head, once, then holds both themes' colours, before its body",
 	(path, Page) => {
 		const html = inLayout(path, Page);
 		const script = `<script>${THEME_SCRIPT}</script>`;
 		expect(html.split(script)).toHaveLength(2);
-		expect(html.indexOf(script)).toBeLessThan(html.indexOf("</head>"));
+		const [head = ""] = html.split("</head>");
+		const colours = head.replaceAll("&quot;", '"').indexOf(siteTokensCss());
+		expect(colours).toBeGreaterThan(head.indexOf(script));
+		expect(head.indexOf(script)).toBeGreaterThan(0);
 	},
 );
 

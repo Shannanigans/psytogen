@@ -55,6 +55,6 @@ test("night is the root's own, day the root's named so, and with none named the 
 	expect(first).toBe(`:root {\n\t${lines("night")}\n}\n`);
 	expect(day).toBe(`:root[data-theme="day"] {\n\t${lines("day")}\n}\n`);
 	expect(system).toBe(
-		`@media (prefers-color-scheme: light) {\n:root:not([data-theme]) {\n\t${lines("day")}\n}\n}\n`,
+		`@media (prefers-color-scheme: light) {\n:root:not([data-theme]) {\n\t${lines("day")}\n}\n}\nhtml {\n\tbackground: var(--brink);\n}\n`,
 	);
 });

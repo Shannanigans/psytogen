@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { urls } from "@site/backend/paths/web";
@@ -7,7 +8,7 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { excerpt } from "../docs/excerpt.ts";
-import { DOC_PAGES, LIVE_PAGES, VOCABULARY_PAGE } from "../docs/pages.ts";
+import { DOC_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import DocagentsPage from "./DocagentsPage.tsx";
 import DocevalsPage from "./DocevalsPage.tsx";
 import DoceventsPage from "./DoceventsPage.tsx";
@@ -234,50 +235,42 @@ for (const page of RENDERED) {
 			});
 		}
 
-		test("#reference: no paragraph, and each file it names is under packages/cli/reference/, in the installed @psytogen/cli's reference", () => {
+		test("#reference: no paragraph, and at least one file named", () => {
 			const reference = page.by.reference ?? "";
 			expect(paragraphsOf(reference)).toEqual([]);
-			const named = [...reference.matchAll(/<code>([^<]+)<\/code>/g)].map(
-				([, path = ""]) => path,
-			);
-			expect(named.length).toBeGreaterThan(0);
-			for (const path of named) {
-				expect(path).toMatch(/^packages\/cli\/reference\//);
-				expect(
-					existsSync(join(CLI, path.replace(/^packages\/cli\//, ""))),
-					path,
-				).toBe(true);
-			}
+			expect(reference).toContain("<code>packages/cli/reference/");
 		});
 	});
 }
 
-test("/docs lists the vocabulary first, then each documentation page in order, then each page about a live project, a link to it whose text is its <h1>", () => {
+test("/docs holds each command and each topic of the installed reference once and no other, and links every documentation page", () => {
 	const main = mainOf(urls.docs(), DocsPage);
-	const [vocabulary = "", ...rows] = [
-		...main.matchAll(/<dt>([\s\S]*?)<\/dt>/g),
-	].map(([, row = ""]) => row);
-	const first = /^<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>$/.exec(vocabulary);
-	expect(first?.[1]).toBe(VOCABULARY_PAGE.path);
-	expect(first?.[2]).toBe(VOCABULARY_PAGE.title);
-	expect(rows).toHaveLength(RENDERED.length + LIVE_PAGES.length);
-	expect(
-		rows
-			.slice(RENDERED.length)
-			.map((row) =>
-				textOf(row.replace(/^<a [^>]*href="([^"]*)"[^>]*>/, "$1 ")),
-			),
-	).toEqual(LIVE_PAGES.map(({ path, title }) => `${path} ${title}`));
-	expect(main.indexOf('<h2 id="once-it-is-live">')).toBeGreaterThan(
-		main.indexOf(`href="${DOC_PAGES.at(-1)?.path}"`),
+	const listed = (directory: string) =>
+		readdirSync(join(CLI, "reference", directory))
+			.filter((file) => file.endsWith(".md"))
+			.map((file) => file.slice(0, -".md".length));
+	const linked = [...main.matchAll(/<dt><a [^>]*?href="([^"]*)"/g)].map(
+		([, href = ""]) => href.replace(/^https:.*\/reference\//, ""),
 	);
-	rows.slice(0, RENDERED.length).forEach((row, at) => {
-		const page = RENDERED[at];
-		const link = /^<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>$/.exec(row);
-		expect(link?.[1]).toBe(page?.path);
-		expect(link?.[2]).toBe(page?.title);
-		expect(page?.main).toContain(`<h1>${page?.title}</h1>`);
-	});
+	expect(linked.toSorted()).toEqual(
+		[
+			...listed("commands").map((name) => `${urls.docroot()}#${name}`),
+			...listed("topics").map((name) => `topics/${name}.md`),
+		].toSorted(),
+	);
+	for (const { path } of [...DOC_PAGES, ...LIVE_PAGES])
+		expect(main).toContain(`href="${path}"`);
+});
+
+test("the printed features and vocabulary are what the installed reference says today, and it defines no word they lack", () => {
+	const site = join(SRC, "..", "..", "..");
+	const checked = spawnSync(
+		process.execPath,
+		[join(site, "scripts/passages.mjs"), "check"],
+		{ encoding: "utf8" },
+	);
+	expect(checked.stderr).toBe("");
+	expect(checked.status).toBe(0);
 });
 
 test("/docs/threads explains a close as compaction, says a summary is written by default and may be replaced, and its diagram's label says the same", () => {

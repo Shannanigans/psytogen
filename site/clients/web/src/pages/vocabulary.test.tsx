@@ -29,8 +29,37 @@ import ReadingPage from "./ReadingPage.tsx";
 import StartPage from "./StartPage.tsx";
 import YoursPage from "./YoursPage.tsx";
 
-const MOST_WORDS = 40;
-const MOST_IN_AN_ENTRY = 45;
+/** The words other pages link at their first use, each in its forms, and the page that is about it. */
+const LINKED: Readonly<
+	Record<string, { readonly forms: readonly string[]; readonly own?: string }>
+> = {
+	entity: { forms: ["entity", "entities"], own: urls.docevents() },
+	"read-model": {
+		forms: ["read model", "read models"],
+		own: urls.docreadmodel(),
+	},
+	surface: { forms: ["surface", "surfaces"] },
+	declaration: {
+		forms: ["declaration", "declarations"],
+		own: urls.observatory(),
+	},
+	flow: { forms: ["flow", "flows"], own: urls.docflows() },
+	step: { forms: ["step", "steps"], own: urls.docflows() },
+	instance: { forms: ["instance", "instances"], own: urls.docchanging() },
+	kind: { forms: ["agent type", "agent types"], own: urls.docagents() },
+	delegate: { forms: ["delegate", "delegates"], own: urls.docagents() },
+	port: { forms: ["port", "ports"], own: urls.docmodels() },
+	corpus: { forms: ["corpus"], own: urls.docmodels() },
+	eval: { forms: ["eval", "evals"], own: urls.docevals() },
+	map: { forms: ["map", "maps"], own: urls.observatory() },
+	check: { forms: ["check"], own: urls.observatory() },
+	diff: { forms: ["diff"], own: urls.observatory() },
+	"observatory-page": {
+		forms: ["observatory page"],
+		own: urls.observatory(),
+	},
+	plan: { forms: ["plan"], own: urls.docdeploying() },
+};
 
 const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.home()]: HomePage,
@@ -134,7 +163,7 @@ function runsOf(html: string): Run[] {
 }
 
 const FORMS = WORDS.flatMap((entry) =>
-	entry.forms.map((form) => ({ form, entry })),
+	(LINKED[entry.id]?.forms ?? []).map((form) => ({ form, entry })),
 ).sort((a, b) => b.form.length - a.form.length);
 
 const USE = new RegExp(
@@ -170,73 +199,24 @@ function usesOf(path: string, main: string) {
 	return uses;
 }
 
-const pathOf = (page: string) => page.split("#")[0];
-
-describe("the vocabulary", () => {
-	test(`holds at most ${MOST_WORDS} words, each id once`, () => {
-		expect(WORDS.length).toBeLessThanOrEqual(MOST_WORDS);
-		const ids = [
-			...VOCABULARY.map(({ id }) => id),
-			...WORDS.map(({ id }) => id),
-		];
-		expect(new Set(ids).size).toBe(ids.length);
-	});
-
-	for (const entry of WORDS) {
-		const sentences = entry.says.split(/(?<=[.?!])\s+(?=[A-Z`])/);
-		const count = entry.says.split(/\s+/).length;
-		test(`${entry.id}: ${sentences.length} sentences, ${count} words, at most two and ${MOST_IN_AN_ENTRY}`, () => {
-			expect(sentences.length).toBeLessThanOrEqual(2);
-			expect(count).toBeLessThanOrEqual(MOST_IN_AN_ENTRY);
-		});
-	}
-});
-
-describe("/docs/vocabulary", () => {
+test("the page draws every word printed from the reference, its sentence, and a link to where the reference says it", () => {
 	const main = mainOf(urls.docvocab(), DocvocabPage);
-
-	test("draws each group under its <h2>, and each word in its group, in order, as a <dt> under the word's id", () => {
-		const groups = main.split(/(?=<h2[\s>])/).slice(1);
-		expect(
-			groups.map((group) => /^<h2[^>]*\sid="([^"]*)"/.exec(group)?.[1]),
-		).toEqual(VOCABULARY.map(({ id }) => id));
-		VOCABULARY.forEach(({ words }, at) => {
-			const drawn = [
-				...(groups[at] ?? "").matchAll(
-					/<div class="feature" id="([^"]*)"><dt>([^<]*)<\/dt>/g,
-				),
-			].map(([, id, word]) => ({ id, word }));
-			expect(drawn).toEqual(words.map(({ id, word }) => ({ id, word })));
-		});
-	});
-
-	test("each word's sentence is drawn, and its page is a link whose text is that page's <h1>, to an id the page holds", () => {
-		for (const entry of WORDS) {
-			const [row = ""] = elements(
-				main,
-				new RegExp(`<div class="feature" id="${entry.id}">`, "g"),
-				"div",
-			);
-			expect(textOf(row), entry.id).toContain(entry.says.replaceAll("`", ""));
-			if (entry.page === undefined) {
-				expect(row, entry.id).not.toContain("<a ");
-				continue;
-			}
-			const link = /<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/.exec(row);
-			expect(link?.[1], entry.id).toBe(entry.page);
-			const [path = "", anchor] = entry.page.split("#");
-			const page = PAGES[path];
-			expect(page, entry.page).toBeDefined();
-			const target = mainOf(path, page as ComponentType);
-			expect(target, entry.page).toContain(`<h1>${link?.[2]}</h1>`);
-			if (anchor !== undefined)
-				expect(target, entry.page).toContain(`id="${anchor}"`);
-		}
-	});
-
-	test("holds no link to its own words", () => {
-		expect(main).not.toMatch(/href="\/docs\/vocabulary#/);
-	});
+	const ids = [...VOCABULARY, ...WORDS].map(({ id }) => id);
+	expect(new Set(ids).size).toBe(ids.length);
+	for (const { id, word, says, file } of WORDS) {
+		const [row = ""] = elements(
+			main,
+			new RegExp(`<div class="feature" id="${id}">`, "g"),
+			"div",
+		);
+		expect(textOf(row), id).toContain(word.replaceAll("`", ""));
+		expect(textOf(row), id).toContain(says.replaceAll("`", ""));
+		expect(row, id).toContain(
+			file.startsWith("commands/")
+				? `href="${urls.docroot()}#${file.slice("commands/".length, -".md".length)}"`
+				: `/packages/cli/reference/${file}`,
+		);
+	}
 });
 
 describe("each word's first use on a page links to its entry", () => {
@@ -246,7 +226,7 @@ describe("each word's first use on a page links to its entry", () => {
 		test(`${path}: ${new Set(uses.map(({ entry }) => entry.id)).size} words used, each linked at its first use alone, none whose page this is`, () => {
 			const seen = new Set<string>();
 			for (const { entry, linked, text } of uses) {
-				const own = entry.page !== undefined && pathOf(entry.page) === path;
+				const own = LINKED[entry.id]?.own === path;
 				const first = !seen.has(entry.id);
 				seen.add(entry.id);
 				const expected = first && !own ? entry.id : undefined;

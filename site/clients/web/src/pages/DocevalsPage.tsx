@@ -65,11 +65,9 @@ export default function DocevalsPage() {
 						<h2 id="what-it-is">What it is</h2>
 						<p>
 							An eval tests a <Word id="flow">flow</Word> against its own past.
-							A history is one recorded run of the flow, every{" "}
-							<Word id="fact">fact</Word> of its{" "}
-							<Word id="journal">journal</Word>, kept in a file beside the eval,
-							and each history is a case. A point names a{" "}
-							<Word id="step">step</Word> or a <Word id="wait">wait</Word> of
+							A history is one recorded run of the flow, every fact of its{" "}
+							journal, kept in a file beside the eval, and each history is a
+							case. A point names a <Word id="step">step</Word> or a wait of
 							that run to cut it after. A change names a form of the flow to run
 							forward from the cut, such as one that asks another model.
 						</p>
@@ -130,11 +128,11 @@ export default function DocevalsPage() {
 						<h2 id="what-you-write">What you write</h2>
 						<p>
 							<code>psytogen add eval</code> writes an eval's file in its flow's{" "}
-							<Word id="module">module</Word> and declares it there. The file
-							holds the points, the changes, the rule for a pass, the scripted
-							person and the judge. Where the flow waits for a person, you write
-							that person's answers into it. <code>psytogen eval</code> runs one
-							eval, and accepts its result when asked to.
+							module and declares it there. The file holds the points, the
+							changes, the rule for a pass, the scripted person and the judge.
+							Where the flow waits for a person, you write that person's answers
+							into it. <code>psytogen eval</code> runs one eval, and accepts its
+							result when asked to.
 						</p>
 					</section>
 

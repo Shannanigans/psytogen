@@ -25,8 +25,7 @@ export default function DocwatchingPage() {
 						The server can send metrics, which are counts and times, and live
 						traces, each following one request through the work it started. What
 						did one <Word id="flow">flow</Word> do? That is read from the{" "}
-						<Word id="journal">journal</Word>, where each{" "}
-						<Word id="step">step</Word> is recorded anyway.
+						journal, where each <Word id="step">step</Word> is recorded anyway.
 					</p>
 					<p>
 						All of it is in every project with a server. There is no command to
@@ -87,8 +86,8 @@ export default function DocwatchingPage() {
 						<code>psytogen view</code> opens the{" "}
 						<Word id="observatory-page">observatory page</Word> on your own
 						machine, over the database you point it at: which runs are open,{" "}
-						<Word id="wait">waiting</Word>, held or failed, and each one's
-						steps. A held run can be resumed there, and an unfinished one ended.
+						waiting, held or failed, and each one's steps. A held run can be
+						resumed there, and an unfinished one ended.
 					</li>
 				</>
 			}

@@ -1,6 +1,5 @@
 export type Theme = "night" | "day";
 
-/** Not imported from `docs/excerpt.ts`, which reads a module only the build provides: `vite.config.ts` imports this file. */
 export type CodeRole =
 	| "ground"
 	| "text"
@@ -127,11 +126,12 @@ const rule = (selector: string, theme: Theme) =>
 		.map((line) => `\t${line}\n`)
 		.join("")}}\n`;
 
-/** With no theme on the root the system's is followed, with JavaScript off too. */
+/** Written into every page's head, ahead of its stylesheets: no page is painted without them. With no theme on the root the system's is followed, with JavaScript off too. */
 export function siteTokensCss(): string {
 	return [
 		rule(":root", "night"),
 		rule(':root[data-theme="day"]', "day"),
 		`@media (prefers-color-scheme: light) {\n${rule(":root:not([data-theme])", "day")}}\n`,
+		"html {\n\tbackground: var(--brink);\n}\n",
 	].join("");
 }

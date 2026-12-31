@@ -1,13 +1,7 @@
 import { urls } from "@site/backend/paths/web";
 import { expect, test } from "vitest";
-import { DOC_PAGES, LIVE_PAGES } from "./docs/pages.ts";
-import {
-	CODING_AGENT,
-	GROUPS,
-	OBSERVATORY,
-	ONCE_LIVE,
-	PROJECT_AGENTS,
-} from "./features.ts";
+import { DOC_PAGES } from "./docs/pages.ts";
+import { CODING_AGENT, GROUPS, PROJECT_AGENTS } from "./features.ts";
 
 test("the harness page's five groups hold each feature of a project's agents once", () => {
 	const grouped = Object.values(GROUPS).flat();
@@ -48,18 +42,12 @@ test("each feature of a project's agents names one or two documentation pages th
 	}
 });
 
-test("no feature of the coding agent's harness or the observatory names a documentation page", () => {
-	for (const feature of [...CODING_AGENT, ...OBSERVATORY])
+test("no feature of the coding agent's harness names a documentation page", () => {
+	for (const feature of CODING_AGENT)
 		expect(feature.docs, feature.name).toBeUndefined();
 });
 
 test("each documentation page is named by at least one feature", () => {
 	const named = new Set(PROJECT_AGENTS.flatMap(({ docs }) => docs ?? []));
 	for (const { path } of DOC_PAGES) expect(named.has(path), path).toBe(true);
-});
-
-test("the features of a live project name its pages, each once, in the pages' order", () => {
-	expect(ONCE_LIVE.map(({ docs }) => docs)).toEqual(
-		LIVE_PAGES.map(({ path }) => [path]),
-	);
 });

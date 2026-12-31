@@ -57,9 +57,9 @@ export default function DocpersonalPage() {
 			how={
 				<>
 					<li>
-						You mark a person's text where a <Word id="fact">fact</Word>{" "}
-						declares it. The export and the erasure both follow the marks, and
-						one list names every place that holds something of a person.
+						You mark a person's text where a fact declares it. The export and
+						the erasure both follow the marks, and one list names every place
+						that holds something of a person.
 					</li>
 					<li>
 						A signed-in person who has not accepted the terms in force is

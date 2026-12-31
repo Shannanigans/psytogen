@@ -1,11 +1,14 @@
+import { InReference } from "../docs/InReference.tsx";
 import { Next } from "../docs/Next.tsx";
 import { VOCABULARY_PAGE } from "../docs/pages.ts";
 import { VOCABULARY } from "../docs/words.ts";
 import { Says } from "../FeatureRows.tsx";
-import { PageLink } from "../PageLink.tsx";
 import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta("Psytogen: vocabulary", VOCABULARY_PAGE.says);
+
+const placeOf = (file: string) =>
+	file.replace(/^(?:commands|topics)\/|\.md$/g, "").replaceAll("-", " ");
 
 export default function DocvocabPage() {
 	return (
@@ -16,8 +19,8 @@ export default function DocvocabPage() {
 				</div>
 				<h1>{VOCABULARY_PAGE.title}</h1>
 				<p>
-					The words Psytogen uses as its own, each in a sentence or two, in the
-					order a newcomer meets them. Each names the page that says more.
+					What Psytogen's words mean, shortened from the place in its reference
+					that says so. Each links there.
 				</p>
 			</section>
 
@@ -40,19 +43,18 @@ export default function DocvocabPage() {
 						<section className="sub" aria-labelledby={group.id} key={group.id}>
 							<h2 id={group.id}>{group.title}</h2>
 							<dl className="features words">
-								{group.words.map((entry) => (
-									<div className="feature" id={entry.id} key={entry.id}>
-										<dt>{entry.word}</dt>
+								{group.words.map(({ id, word, says, file, under }) => (
+									<div className="feature" id={id} key={id}>
+										<dt>
+											<Says text={word} />
+										</dt>
 										<dd>
-											<Says text={entry.says} />
-											{"page" in entry ? (
-												<>
-													{" "}
-													<span className="also">
-														More: <PageLink to={entry.page} />
-													</span>
-												</>
-											) : null}
+											<Says text={says} />{" "}
+											<span className="also">
+												<InReference file={file} under={under}>
+													{placeOf(file)}
+												</InReference>
+											</span>
 										</dd>
 									</div>
 								))}

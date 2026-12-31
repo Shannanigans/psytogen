@@ -18,11 +18,11 @@ const PARTS = [
 			<>
 				<p>
 					A <Word id="step">step</Word> of a <Word id="flow">flow</Word> often
-					has three things to write: the <Word id="fact">fact</Word> of what
-					happened, a message to a person or to another flow, and the row a page
-					reads. In Psytogen they land in one database commit, or none of them
-					does. You write no table of messages still to send, and no key to stop
-					a step that runs twice from writing twice.
+					has three things to write: the fact of what happened, a message to a
+					person or to another flow, and the row a page reads. In Psytogen they
+					land in one database commit, or none of them does. You write no table
+					of messages still to send, and no key to stop a step that runs twice
+					from writing twice.
 				</p>
 				<p>
 					Below, the step named confirm has confirmed an order and told its
@@ -104,12 +104,11 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Every flow records its work in the same form, its{" "}
-					<Word id="journal">journal</Word>. So the tool that draws a run as a
-					trace was written once and works for each flow of each project. So do
-					the ones that replay a run in a test, correct the recorded cost of a
-					model's answer, and carry an open run to newer code by a change you
-					write for that flow.
+					Every flow records its work in the same form, its journal. So the tool
+					that draws a run as a trace was written once and works for each flow
+					of each project. So do the ones that replay a run in a test, correct
+					the recorded cost of a model's answer, and carry an open run to newer
+					code by a change you write for that flow.
 				</p>
 				<Sample name="traceStep">
 					one step of the run above, from its trace
@@ -123,11 +122,11 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Two projects are listed here: a new shop, and this website, which
-					keeps a waitlist. In both, a <Word id="module">module</Word> keeps its
-					rule on who may do what, its facts and its services under the same
-					names. An engineer or a coding agent who has worked in one can look in
-					the same places in the other.
+					Two projects are listed here: a new one that takes orders, and this
+					website, which keeps a waitlist. In both, a module keeps its rule on
+					who may do what, its facts and its services under the same names. An
+					engineer or a coding agent who has worked in one can look in the same
+					places in the other.
 				</p>
 				<Sample name="twoModules" columns>
 					one module from each project
@@ -160,13 +159,12 @@ const PARTS = [
 		title: "Not built yet",
 		body: (
 			<p>
-				The <Word id="operations-service">operations service</Word> is planned,
-				and nothing of it exists. The direction for its agents is that they
-				defend a running system as well as report on it. An immune system works
-				by telling what belongs to the body from what does not. A project of one
-				known form may allow the same, since what is natural to it can be read
-				from its code. The <Link to={urls.future()}>future page</Link> says what
-				else is not built.
+				The operations service is planned, and nothing of it exists. The
+				direction for its agents is that they defend a running system as well as
+				report on it. An immune system works by telling what belongs to the body
+				from what does not. A project of one known form may allow the same,
+				since what is natural to it can be read from its code. The{" "}
+				<Link to={urls.future()}>future page</Link> says what else is not built.
 			</p>
 		),
 	},

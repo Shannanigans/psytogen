@@ -21,9 +21,9 @@ export default function DocchangingPage() {
 					<p>
 						A <Word id="flow">flow</Word> is code whose{" "}
 						<Word id="step">steps</Word> are recorded, and one started run of it
-						is an instance. An instance can stay open for days,{" "}
-						<Word id="wait">waiting</Word> for a person, so new code often
-						arrives while older instances are unfinished.
+						is an instance. An instance can stay open for days, waiting for a
+						person, so new code often arrives while older instances are
+						unfinished.
 					</p>
 					<p>
 						Each flow states a version in its code, and an instance is only ever

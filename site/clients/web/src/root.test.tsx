@@ -1,12 +1,10 @@
 import { urls } from "@site/backend/paths/web";
 import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { handleDataRequest } from "./entry.server.tsx";
 import { ErrorBoundary, headers } from "./root.tsx";
 import { CACHE, PRIVATE } from "./seo/site.ts";
-
-vi.mock("virtual:site-tokens.css", () => ({}));
 
 function shown(error: unknown): string {
 	const Stub = createRoutesStub([
