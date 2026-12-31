@@ -5,13 +5,13 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@psytogen/cli': file:vendor/psytogen/psytogen-cli.tgz
-  '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz
-  '@psytogen/generator': file:vendor/psytogen/psytogen-generator.tgz
-  '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
-  '@psytogen/model': file:vendor/psytogen/psytogen-model.tgz
-  '@psytogen/observatory': file:vendor/psytogen/psytogen-observatory.tgz
-  '@psytogen/runtime': file:vendor/psytogen/psytogen-runtime.tgz
+  '@psytogen/cli': 0.14.0
+  '@psytogen/flow': 0.14.0
+  '@psytogen/generator': 0.14.0
+  '@psytogen/mapper': 0.14.0
+  '@psytogen/model': 0.14.0
+  '@psytogen/observatory': 0.14.0
+  '@psytogen/runtime': 0.14.0
   '@prisma/config>effect': 3.22.6
   mysql2: 3.25.0
 
@@ -20,8 +20,8 @@ importers:
   .:
     dependencies:
       '@psytogen/cli':
-        specifier: file:vendor/psytogen/psytogen-cli.tgz
-        version: file:vendor/psytogen/psytogen-cli.tgz(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.14.0
+        version: 0.14.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@biomejs/biome':
         specifier: 2.5.15
@@ -57,14 +57,14 @@ importers:
         specifier: 7.10.1
         version: 7.10.1(prisma@7.10.1(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2))(typescript@7.0.2)
       '@psytogen/flow':
-        specifier: file:../vendor/psytogen/psytogen-flow.tgz
-        version: file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)
+        specifier: 0.14.0
+        version: 0.14.0(redis@6.4.0)
       '@psytogen/mapper':
-        specifier: file:../vendor/psytogen/psytogen-mapper.tgz
-        version: file:vendor/psytogen/psytogen-mapper.tgz
+        specifier: 0.14.0
+        version: 0.14.0
       '@psytogen/runtime':
-        specifier: file:../vendor/psytogen/psytogen-runtime.tgz
-        version: file:vendor/psytogen/psytogen-runtime.tgz(redis@6.4.0)
+        specifier: 0.14.0
+        version: 0.14.0(redis@6.4.0)
       '@trpc/server':
         specifier: 11.19.0
         version: 11.19.0(typescript@7.0.2)
@@ -100,11 +100,11 @@ importers:
   clients/web:
     dependencies:
       '@psytogen/mapper':
-        specifier: file:../../vendor/psytogen/psytogen-mapper.tgz
-        version: file:vendor/psytogen/psytogen-mapper.tgz
+        specifier: 0.14.0
+        version: 0.14.0
       '@psytogen/runtime':
-        specifier: file:../../vendor/psytogen/psytogen-runtime.tgz
-        version: file:vendor/psytogen/psytogen-runtime.tgz(redis@6.4.0)
+        specifier: 0.14.0
+        version: 0.14.0(redis@6.4.0)
       '@react-router/node':
         specifier: 8.5.3
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)
@@ -572,26 +572,21 @@ packages:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
-  '@psytogen/cli@file:vendor/psytogen/psytogen-cli.tgz':
-    resolution: {integrity: sha512-JORP3jwD7tdarohJg3ognSyb3LNz1OvkH8lkqq6jM/j0VfwbrqYxyMo8dzHnEWPBlJi1kIT6Y3DvHbIISbRnaw==, tarball: file:vendor/psytogen/psytogen-cli.tgz}
-    version: 0.14.0
+  '@psytogen/cli@0.14.0':
+    resolution: {integrity: sha512-JORP3jwD7tdarohJg3ognSyb3LNz1OvkH8lkqq6jM/j0VfwbrqYxyMo8dzHnEWPBlJi1kIT6Y3DvHbIISbRnaw==}
     hasBin: true
 
-  '@psytogen/flow@file:vendor/psytogen/psytogen-flow.tgz':
-    resolution: {integrity: sha512-52w3NljDbgVC3KwVsAq3efzB0qFi3lR6dXu7Kk0rMBNHUNwA+BFMiyWdZQZQ7vukJVXKGsvcNJuTp1GUStI9nA==, tarball: file:vendor/psytogen/psytogen-flow.tgz}
-    version: 0.14.0
+  '@psytogen/flow@0.14.0':
+    resolution: {integrity: sha512-52w3NljDbgVC3KwVsAq3efzB0qFi3lR6dXu7Kk0rMBNHUNwA+BFMiyWdZQZQ7vukJVXKGsvcNJuTp1GUStI9nA==}
 
-  '@psytogen/generator@file:vendor/psytogen/psytogen-generator.tgz':
-    resolution: {integrity: sha512-aStUERZW/rOv/94yvsWZqu75ZLETGQ7Hp7wltSr19jOUuTkrFV351chjThs/CSHKkxRKQLs6KZDy2v1IRy4izg==, tarball: file:vendor/psytogen/psytogen-generator.tgz}
-    version: 0.14.0
+  '@psytogen/generator@0.14.0':
+    resolution: {integrity: sha512-aStUERZW/rOv/94yvsWZqu75ZLETGQ7Hp7wltSr19jOUuTkrFV351chjThs/CSHKkxRKQLs6KZDy2v1IRy4izg==}
 
-  '@psytogen/mapper@file:vendor/psytogen/psytogen-mapper.tgz':
-    resolution: {integrity: sha512-rtgqwA0EI4kY8w+kJxB866bkGVp6sEkjg/S8FRdSbM7s4va4+G8l1cslKrVuuEjpidxA3Pvvx/iorXbaqRTbnA==, tarball: file:vendor/psytogen/psytogen-mapper.tgz}
-    version: 0.14.0
+  '@psytogen/mapper@0.14.0':
+    resolution: {integrity: sha512-rtgqwA0EI4kY8w+kJxB866bkGVp6sEkjg/S8FRdSbM7s4va4+G8l1cslKrVuuEjpidxA3Pvvx/iorXbaqRTbnA==}
 
-  '@psytogen/observatory@file:vendor/psytogen/psytogen-observatory.tgz':
-    resolution: {integrity: sha512-0Cl0YU1S8k7MMAcHU+RqPyAVEwCuPjHEjQaRzeNMdZvhc8tRgWtZ8Bn5zbU0GQDS0UM9qU8IwYkfsND3pDDwLg==, tarball: file:vendor/psytogen/psytogen-observatory.tgz}
-    version: 0.14.0
+  '@psytogen/observatory@0.14.0':
+    resolution: {integrity: sha512-0Cl0YU1S8k7MMAcHU+RqPyAVEwCuPjHEjQaRzeNMdZvhc8tRgWtZ8Bn5zbU0GQDS0UM9qU8IwYkfsND3pDDwLg==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -604,9 +599,8 @@ packages:
       react-router:
         optional: true
 
-  '@psytogen/runtime@file:vendor/psytogen/psytogen-runtime.tgz':
-    resolution: {integrity: sha512-tsSRbzNeNUZ4BClO+Ktx8zDzlA6GPvQBL3E8udwOCzjM5e3QxPpIDiCS6zaa6DBTBnUtnI8WfkvoWj/UN8Q2Zw==, tarball: file:vendor/psytogen/psytogen-runtime.tgz}
-    version: 0.14.0
+  '@psytogen/runtime@0.14.0':
+    resolution: {integrity: sha512-tsSRbzNeNUZ4BClO+Ktx8zDzlA6GPvQBL3E8udwOCzjM5e3QxPpIDiCS6zaa6DBTBnUtnI8WfkvoWj/UN8Q2Zw==}
     peerDependencies:
       '@modelcontextprotocol/client': 2.3.1
     peerDependenciesMeta:
@@ -2554,12 +2548,12 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react-dom'
 
-  '@psytogen/cli@file:vendor/psytogen/psytogen-cli.tgz(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@psytogen/cli@0.14.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)
-      '@psytogen/generator': file:vendor/psytogen/psytogen-generator.tgz
-      '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
-      '@psytogen/observatory': file:vendor/psytogen/psytogen-observatory.tgz(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@psytogen/flow': 0.14.0(redis@6.4.0)
+      '@psytogen/generator': 0.14.0
+      '@psytogen/mapper': 0.14.0
+      '@psytogen/observatory': 0.14.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       effect: 4.0.5
     transitivePeerDependencies:
       - bufferutil
@@ -2569,7 +2563,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@psytogen/flow@file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)':
+  '@psytogen/flow@0.14.0(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.0.5(effect@4.0.5)(redis@6.4.0)
       '@effect/platform-node-shared': 4.0.5(effect@4.0.5)
@@ -2580,24 +2574,24 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@psytogen/generator@file:vendor/psytogen/psytogen-generator.tgz':
+  '@psytogen/generator@0.14.0':
     dependencies:
-      '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)
-      '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
+      '@psytogen/flow': 0.14.0(redis@6.4.0)
+      '@psytogen/mapper': 0.14.0
       oxc-parser: 0.154.0
     transitivePeerDependencies:
       - bufferutil
       - redis
       - utf-8-validate
 
-  '@psytogen/mapper@file:vendor/psytogen/psytogen-mapper.tgz':
+  '@psytogen/mapper@0.14.0':
     dependencies:
       oxc-parser: 0.154.0
 
-  '@psytogen/observatory@file:vendor/psytogen/psytogen-observatory.tgz(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@psytogen/observatory@0.14.0(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)
-      '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
+      '@psytogen/flow': 0.14.0(redis@6.4.0)
+      '@psytogen/mapper': 0.14.0
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -2607,9 +2601,9 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@psytogen/runtime@file:vendor/psytogen/psytogen-runtime.tgz(redis@6.4.0)':
+  '@psytogen/runtime@0.14.0(redis@6.4.0)':
     dependencies:
-      '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz(redis@6.4.0)
+      '@psytogen/flow': 0.14.0(redis@6.4.0)
       effect: 4.0.5
     transitivePeerDependencies:
       - bufferutil

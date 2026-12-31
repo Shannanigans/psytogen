@@ -4,13 +4,20 @@ packages:
 allowBuilds:
   '@prisma/engines': false
   prisma: false
+minimumReleaseAgeExclude:
+  - '@psytogen/cli@0.14.0'
+  - '@psytogen/flow@0.14.0'
+  - '@psytogen/generator@0.14.0'
+  - '@psytogen/mapper@0.14.0'
+  - '@psytogen/observatory@0.14.0'
+  - '@psytogen/runtime@0.14.0'
 overrides:
-  '@psytogen/cli': file:vendor/psytogen/psytogen-cli.tgz
-  '@psytogen/flow': file:vendor/psytogen/psytogen-flow.tgz
-  '@psytogen/generator': file:vendor/psytogen/psytogen-generator.tgz
-  '@psytogen/mapper': file:vendor/psytogen/psytogen-mapper.tgz
-  '@psytogen/model': file:vendor/psytogen/psytogen-model.tgz
-  '@psytogen/observatory': file:vendor/psytogen/psytogen-observatory.tgz
-  '@psytogen/runtime': file:vendor/psytogen/psytogen-runtime.tgz
+  '@psytogen/cli': 0.14.0
+  '@psytogen/flow': 0.14.0
+  '@psytogen/generator': 0.14.0
+  '@psytogen/mapper': 0.14.0
+  '@psytogen/model': 0.14.0
+  '@psytogen/observatory': 0.14.0
+  '@psytogen/runtime': 0.14.0
   '@prisma/config>effect': 3.22.6
   mysql2: 3.25.0
