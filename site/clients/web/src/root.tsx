@@ -16,7 +16,9 @@ import {
 import "./site.css";
 import "./shell.css";
 import "./hero/hero.css";
+import { LIST } from "./list/answer.ts";
 import "./walk/walk.css";
+import "./list/list.css";
 import "./explorer/explorer.css";
 import { useNonce } from "./context.ts";
 import { Ground } from "./Ground.tsx";
@@ -74,6 +76,7 @@ export function Layout({ children }: { children: ReactNode }) {
 					<nav aria-label="More pages">
 						<PageLink to={urls.start()} />
 						<PageLink to={urls.future()} />
+						<Link to={`${urls.home()}#${LIST}`}>Mailing list</Link>
 						<PageLink to={urls.privacy()} />
 					</nav>
 				</footer>

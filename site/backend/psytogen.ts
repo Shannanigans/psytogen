@@ -17,11 +17,11 @@ export const modulePaths = [
 	"backend/src/providers/pages",
 	"backend/src/providers/purge",
 	"backend/src/wiring/clients/web",
-	"backend/src/modules/Waitlist",
-	"backend/src/providers/command",
-	"backend/src/wiring/command-runner",
 	"backend/src/modules/Policies",
 	"backend/src/modules/Deploy",
+	"backend/src/providers/command",
+	"backend/src/wiring/command-runner",
+	"backend/src/modules/MailingList",
 	// psytogen:modulePaths
 ];
 

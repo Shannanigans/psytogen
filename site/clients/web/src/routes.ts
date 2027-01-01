@@ -34,5 +34,8 @@ export default [
 	route(urls.docroot(), "./pages/DocrootPage.tsx"),
 	route(urls.doclifecycle(), "./pages/DoclifecyclePage.tsx"),
 	route(urls.docguarantees(), "./pages/DocguaranteesPage.tsx"),
+	route(urls.mailinglist(), "./pages/MailinglistPage.tsx"),
+	route(urls.confirm(), "./pages/ConfirmPage.tsx"),
+	route(urls.leave(), "./pages/LeavePage.tsx"),
 	// psytogen:page-routes
 ] satisfies RouteConfig;

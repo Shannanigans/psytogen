@@ -169,4 +169,22 @@ export const webDocguaranteesPage = definePage({
 	reads: [],
 	tools: [],
 });
+export const webMailinglistPage = definePage({
+	name: "mailinglist",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+export const webConfirmPage = definePage({
+	name: "confirm",
+	client: "web",
+	reads: [],
+	tools: [],
+});
+export const webLeavePage = definePage({
+	name: "leave",
+	client: "web",
+	reads: [],
+	tools: [],
+});
 // psytogen:pages

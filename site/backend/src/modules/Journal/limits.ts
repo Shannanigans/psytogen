@@ -22,7 +22,7 @@ export const FROM_ENTITY = 256;
 export const ADDRESS_WINDOW = "1 hour";
 
 /** Starts an address sends in a window, not signed in. Behind a proxy set `TRUST_PROXY` (`.env.example`), or every visitor shares one allowance. The count is each process's own, in memory. */
-export const ADDRESS_STARTS = 60;
+export const ADDRESS_STARTS = 10;
 
 /** Signals an address sends in a window, not signed in. `NONE`: without end, each a wait takes kept for good. */
 export const ADDRESS_SIGNALS = 600;

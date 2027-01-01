@@ -25,13 +25,14 @@ own code, or the page says it was written by hand.
 
 **3. The site is itself a project Psytogen wrote.** `psytogen-recipe.txt` lists the commands, and
 `pnpm psytogen drift` each file changed since.
-- 3a. It has one module of its own, `Waitlist`, and one flow, `Waitlist.join`. The other modules are those
-  the commands wrote.
+- 3a. It has one module of its own, `MailingList`, and two flows, `MailingList.join` and `MailingList.keep`.
+  The other modules are those the commands wrote.
 
-**4. What the site's database keeps of a visitor is an email address given to the waitlist.**
-- 4a. It is in one row of one table. The fact recorded says that the form was sent, and when, and not the
-  address.
-- 4b. Whoever types it at `/privacy` takes it off.
+**4. What the site's database keeps of a visitor is an email address given to the mailing list.**
+- 4a. It is in one row of one table. The facts recorded say that an entry was asked for, confirmed or
+  removed, and when, and never the address. For a day or two after a mail asks for a confirmation, a mark
+  made from the address by the site's secret is kept, so that nobody is mailed twice in a day.
+- 4b. It is on the list once the link mailed to it was used. A link in every mail deletes it.
 - 4c. No answer says whether an address was on the list.
 
 ---

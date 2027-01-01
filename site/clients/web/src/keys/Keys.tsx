@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import { anchorOf, GROUPS } from "../explorer/groups.ts";
+import { LIST } from "../list/answer.ts";
 import { OTHER_PAGES, SECTIONS } from "../sections.ts";
 import { CHOICES, choose, chooseNext } from "../Theme.tsx";
 import { WALK } from "../walk/steps.ts";
@@ -36,9 +37,10 @@ export function goToRows(go: (to: string) => void): readonly Row[] {
 	return [
 		...SECTIONS.map(row("Documentation", "section")),
 		...OTHER_PAGES.map(row("Pages", "page")),
-		...[{ name: "Walk through one request", to: `${urls.home()}#${WALK}` }].map(
-			row("Pages", "section"),
-		),
+		...[
+			{ name: "Walk through one request", to: `${urls.home()}#${WALK}` },
+			{ name: "Join the mailing list", to: `${urls.home()}#${LIST}` },
+		].map(row("Pages", "section")),
 		...[...DOC_PAGES, ...FLOW_PAGES, ...LIVE_PAGES]
 			.map(({ title, path }) => ({ name: title, to: path }))
 			.map(row("Features", "page")),

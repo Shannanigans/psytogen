@@ -145,9 +145,8 @@ export default function DocmodelsPage() {
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
 						<p>
-							This site calls no model and holds no corpus. Its one flow, the
-							waitlist's, records an entry without an ask, so it records no
-							cost.
+							This site calls no model and holds no corpus. Its two flows, the
+							mailing list's, run without an ask, so they record no cost.
 						</p>
 					</section>
 

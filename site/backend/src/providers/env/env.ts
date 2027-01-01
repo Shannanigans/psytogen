@@ -169,7 +169,29 @@ export const WORKER = Config.String("WORKER").pipe(
 export const DEPLOY = Config.String("DEPLOY").pipe(
 	Config.withDefault("railway"),
 );
+export const MAILING_LIST_MAIL = Config.String("MAILING_LIST_MAIL").pipe(
+	inDevelopment(Config.succeed("development")),
+);
 // psytogen:config
+const DEVELOPMENT_SECRET = "development-alone-signs-links-by-this";
+/** Signs the links the list's mails carry: changed, every link mailed before it is refused. */
+export const MAILING_LIST_SECRET = Config.Redacted("MAILING_LIST_SECRET").pipe(
+	inDevelopment(Config.succeed(Redacted.make(DEVELOPMENT_SECRET))),
+);
+export function isDevelopmentSecret(held: string): boolean {
+	return held === DEVELOPMENT_SECRET;
+}
+export const SITE_ORIGIN = Config.URL("SITE_ORIGIN").pipe(
+	inDevelopment(
+		PORT.pipe(Config.map((port) => new URL(`http://127.0.0.1:${port}`))),
+	),
+);
+export const RESEND_API_KEY = Config.Redacted("RESEND_API_KEY").pipe(
+	readBy(MAILING_LIST_MAIL, "resend"),
+);
+export const MAIL_FROM = Config.String("MAIL_FROM").pipe(
+	readBy(MAILING_LIST_MAIL, "resend"),
+);
 
 export function readConfig<A>(value: Config.Config<A>): A {
 	try {

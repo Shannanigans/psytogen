@@ -9,7 +9,7 @@ document is the shape, not the state.
 
 ## What gets built, at a glance
 
-The pages and the waitlist are built. One phase is left, and it comes round again: the site kept true of the
+The pages and the mailing list are built. One phase is left, and it comes round again: the site kept true of the
 Psytogen it describes.
 
 ## The goals

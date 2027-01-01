@@ -378,7 +378,7 @@ try {
 		join(SAMPLES, "two-modules.txt"),
 		[
 			listing(dirname(root), `${PROJECT}/${MODULES}/Order`),
-			listing(dirname(SITE), `site/${MODULES}/Waitlist`),
+			listing(dirname(SITE), `site/${MODULES}/MailingList`),
 		].join("\n"),
 	);
 

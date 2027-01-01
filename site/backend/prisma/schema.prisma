@@ -92,12 +92,30 @@ model PersonMark {
   @@map("person_marks")
 }
 
-model Address {
-  id      String @id
-  email   String
-  address String @unique
+model Subscriber {
+  id        String   @id
+  email     String
+  mailbox   String   @unique
+  asked     DateTime @db.Timestamptz(3)
+  confirmed Boolean
 
-  @@map("address")
+  @@map("subscriber")
+}
+
+model Sending {
+  id String   @id
+  at DateTime @db.Timestamptz(3)
+
+  @@map("sending")
+}
+
+model Confirmation {
+  id    String   @id
+  entry String
+  mark  String
+  at    DateTime @db.Timestamptz(3)
+
+  @@map("confirmation")
 }
 
 // psytogen:models

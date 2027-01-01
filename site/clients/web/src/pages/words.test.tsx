@@ -148,6 +148,7 @@ test("/future says nothing of a machine", () => {
 });
 
 const HOME = mainOf(urls.home(), HomePage)
+	.replace(/<section class="join"[\s\S]*?<\/section>/, " ")
 	.replace(/<svg[\s\S]*?<\/svg>/g, " ")
 	.replace(/<span class="s-\w+">([^<]*)<\/span>/g, "$1")
 	.replace(

@@ -1,0 +1,173 @@
+.join {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 24px 64px;
+	padding: 64px 24px;
+	border-top: 1px solid var(--seam);
+	scroll-margin-top: calc(var(--nav) + var(--notice));
+}
+
+.join h2,
+.link-page h1,
+.join-done strong {
+	font-size: clamp(19px, 1.92vw, 30px);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: var(--bright);
+}
+
+.join p,
+.link-page p {
+	max-width: 62ch;
+	margin-top: 14px;
+	color: var(--text);
+}
+
+.join-done strong {
+	display: block;
+}
+
+.join-side {
+	min-height: 132px;
+}
+
+.join label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: var(--dim);
+}
+
+.join-row {
+	display: flex;
+	gap: 12px;
+}
+
+/* The cut corners clip a border away, so the edge is a shape of its own under the face. */
+.cut {
+	--edge: var(--dim);
+	--face: var(--pane);
+	--w: 1px;
+	--shape: polygon(
+		0 0,
+		calc(100% - 12px) 0,
+		100% 12px,
+		100% 100%,
+		12px 100%,
+		0 calc(100% - 12px)
+	);
+	position: relative;
+	display: inline-flex;
+	height: 46px;
+	background: var(--edge);
+	clip-path: var(--shape);
+}
+
+.cut::before {
+	content: "";
+	position: absolute;
+	inset: var(--w);
+	background: var(--face);
+	clip-path: var(--shape);
+}
+
+.join-row .cut:first-child {
+	flex: 1;
+	min-width: 0;
+}
+
+.cut :is(input, button) {
+	position: relative;
+	width: 100%;
+	padding: 0 18px;
+	border: 0;
+	background: none;
+	font: 14px var(--mono);
+	color: var(--bright);
+	outline: none;
+}
+
+.cut input::placeholder {
+	color: var(--dim);
+}
+
+.cut.press {
+	--edge: var(--bright);
+}
+
+.cut button {
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.cut.press:hover {
+	--face: var(--raised);
+}
+
+.cut:focus-within {
+	--edge: var(--blue);
+	--w: 2px;
+}
+
+.cut.bad {
+	--edge: var(--red);
+}
+
+.cut:has(:disabled, :read-only:not(button)) {
+	--edge: var(--dim);
+}
+
+.cut :is(:disabled, input:read-only) {
+	color: var(--dim);
+	cursor: default;
+}
+
+.join .join-answer,
+.link-page .join-answer {
+	min-height: 1.5em;
+	margin-top: 10px;
+	color: var(--red);
+}
+
+.link-page,
+main:has(> .join:only-child) {
+	min-height: calc(100svh - var(--notice) - var(--nav) - var(--bar));
+}
+
+.link-page {
+	padding: 96px 24px;
+}
+
+.link-page .cut {
+	margin-top: 28px;
+}
+
+@media (forced-colors: active) {
+	.cut {
+		clip-path: none;
+		border: 1px solid;
+	}
+
+	.cut:focus-within {
+		outline: 2px solid;
+	}
+}
+
+@media (max-width: 700px) {
+	.join {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 48px 16px;
+	}
+
+	.join-row {
+		flex-direction: column;
+	}
+
+	.join-row .cut:first-child {
+		flex: none;
+	}
+
+	.link-page {
+		padding: 56px 16px;
+	}
+}

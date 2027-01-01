@@ -139,8 +139,8 @@ export default function DocevalsPage() {
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
 						<p>
-							This site holds no eval. Its one flow, the waitlist's, has no
-							recorded history and no committed result.
+							This site holds no eval. Its two flows, the mailing list's, have
+							no recorded history and no committed result.
 						</p>
 					</section>
 

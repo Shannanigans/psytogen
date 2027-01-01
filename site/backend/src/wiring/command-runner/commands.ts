@@ -5,8 +5,8 @@ import type { Command } from "../../providers/command/command.ts";
 // psytogen:registry-imports
 
 export const commands: readonly Command[] = [
-	...journalCommands,
 	...deployCommands,
+	...journalCommands,
 	// psytogen:registries
 ];
 

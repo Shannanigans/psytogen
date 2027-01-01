@@ -123,10 +123,10 @@ const PARTS = [
 			<>
 				<p>
 					Two projects are listed here: a new one that takes orders, and this
-					website, which keeps a waitlist. In both, a module keeps its rule on
-					who may do what, its facts and its services under the same names. An
-					engineer or a coding agent who has worked in one can look in the same
-					places in the other.
+					website, which keeps a mailing list. In both, a module keeps its rule
+					on who may do what, its facts and its services under the same names.
+					An engineer or a coding agent who has worked in one can look in the
+					same places in the other.
 				</p>
 				<Sample name="twoModules" columns>
 					one module from each project

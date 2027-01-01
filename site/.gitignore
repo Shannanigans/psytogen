@@ -5,3 +5,4 @@ dist
 .env
 .psytogen/evals/
 backend/generated
+backend/.mail

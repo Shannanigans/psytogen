@@ -6,13 +6,16 @@ import { OTHER_PAGES, SECTIONS } from "../sections.ts";
 import { narrowed, pressOf } from "./bound.ts";
 import { goToRows } from "./Keys.tsx";
 
-test("the palette reaches every page the site routes, every section and every command", () => {
+test("the palette reaches every page the site routes but those a mail or the form opens, every section and every command", () => {
 	const go = vi.fn();
 	for (const row of goToRows(go)) if (row.group !== "Theme") row.run();
 	const reached = go.mock.calls.map(([to]) => String(to));
 	const pages = new Set(reached.map((to) => to.split("#")[0]));
 	expect([...pages].toSorted()).toEqual(
-		routes.map(({ path }) => path).toSorted(),
+		routes
+			.map(({ path }) => path)
+			.filter((path) => !path?.startsWith(urls.mailinglist()))
+			.toSorted(),
 	);
 	for (const { to } of SECTIONS) expect(reached).toContain(to);
 	expect(

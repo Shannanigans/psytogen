@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test, vi } from "vitest";
 import { handleError, keepErrorsPrivate } from "./entry.server.tsx";
+import * as ConfirmRoute from "./pages/ConfirmPage.tsx";
 import * as DocagentsRoute from "./pages/DocagentsPage.tsx";
 import * as DocbackupsRoute from "./pages/DocbackupsPage.tsx";
 import * as DocchangingRoute from "./pages/DocchangingPage.tsx";
@@ -31,6 +32,8 @@ import HomePage, {
 	headers as homeHeaders,
 	meta as homeMeta,
 } from "./pages/HomePage.tsx";
+import * as LeaveRoute from "./pages/LeavePage.tsx";
+import * as MailinglistRoute from "./pages/MailinglistPage.tsx";
 import * as ObservatoryRoute from "./pages/ObservatoryPage.tsx";
 import * as PrivacyRoute from "./pages/PrivacyPage.tsx";
 import * as ReadingRoute from "./pages/ReadingPage.tsx";
@@ -46,6 +49,9 @@ import { siteTokensCss } from "./tokens.ts";
 const PAGES: Readonly<Record<string, ComponentType>> = {
 	[urls.home()]: HomePage,
 	[urls.harness()]: HarnessRoute.default,
+	[urls.mailinglist()]: MailinglistRoute.default,
+	[urls.confirm()]: ConfirmRoute.default,
+	[urls.leave()]: LeaveRoute.default,
 	[urls.observatory()]: ObservatoryRoute.default,
 	[urls.future()]: FutureRoute.default,
 	[urls.docs()]: DocsRoute.default,
@@ -421,14 +427,13 @@ test("the docwatching page's meta and headers", () => {
 		title: "Psytogen: telemetry",
 	});
 });
-test("the privacy page shows its policy in force, a paragraph each, and the form that takes an address off", async () => {
+test("the privacy page shows its policy in force, a paragraph each", async () => {
 	const html = inLayout(urls.privacy(), PrivacyRoute.default);
 	expect(html).toContain("<h1>What this site keeps about you</h1>");
 	const paragraphs = PrivacyRoute.paragraphsOf(PRIVACY.text);
 	expect(paragraphs.length).toBeGreaterThan(1);
 	for (const each of paragraphs)
 		expect(html).toContain(`<p>${each.replaceAll("'", "&#x27;")}</p>`);
-	expect(html).toContain("Take it off");
 });
 
 test("the privacy page's meta and headers", () => {
@@ -525,5 +530,43 @@ test("the docguarantees page's meta and headers", () => {
 	const location = { pathname: "/", search: "" };
 	const tags = DocguaranteesRoute.meta({ location });
 	expect(tags).toContainEqual({ title: "Psytogen: what is guaranteed" });
+});
+test("the mailinglist page renders its heading", () => {
+	const Component = MailinglistRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain(
+		">One mail a release, nothing else</h2>",
+	);
+});
+
+test("the mailinglist page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = MailinglistRoute.meta({ location });
+	expect(tags).toContainEqual({ title: "Psytogen: the mailing list" });
+	expect(MailinglistRoute.headers()).toHaveProperty("Cache-Control");
+});
+test("the confirm page renders its heading", () => {
+	const Component = ConfirmRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain("<h1>Confirm your address</h1>");
+});
+
+test("the confirm page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = ConfirmRoute.meta({ location });
+	expect(tags).toContainEqual({ title: "Psytogen: confirm your address" });
+	expect(ConfirmRoute.headers()).toHaveProperty("Cache-Control");
+});
+test("the leave page renders its heading", () => {
+	const Component = LeaveRoute.default;
+	const Stub = createRoutesStub([{ path: "*", Component }]);
+	expect(renderToString(<Stub />)).toContain("<h1>Take your address off</h1>");
+});
+
+test("the leave page's meta and headers", () => {
+	const location = { pathname: "/", search: "" };
+	const tags = LeaveRoute.meta({ location });
+	expect(tags).toContainEqual({ title: "Psytogen: take your address off" });
+	expect(LeaveRoute.headers()).toHaveProperty("Cache-Control");
 });
 // psytogen:page-tests

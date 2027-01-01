@@ -144,8 +144,8 @@ export default function DocreadmodelPage() {
 						<h2 id="in-this-site">In this site</h2>
 						<p>
 							This site keeps no read model. Its one entity, an entry on the
-							waitlist, is written and never listed by a page, so nothing needs
-							a shape made for reading.
+							mailing list, is written and never listed by a page, so nothing
+							needs a shape made for reading.
 						</p>
 					</section>
 

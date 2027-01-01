@@ -5,25 +5,26 @@ import { sources } from "./sources.ts";
 
 const EXCERPTS = [
 	{
-		file: "backend/src/modules/Waitlist/facts.ts",
+		file: "backend/src/modules/MailingList/facts.ts",
 		name: "fact",
-		first: "export const Joined = Schema.Struct({",
+		first: "export const Asked = Schema.Struct({",
 		last: "export type Fact = typeof Fact.Type;",
-		lines: 8,
+		lines: 22,
 	},
 	{
-		file: "backend/src/modules/Waitlist/state.ts",
+		file: "backend/src/modules/MailingList/state.ts",
 		name: "apply",
-		first: "export type State = { id: string | null };",
+		first:
+			'export type State = { stage: "none" | "asked" | "confirmed" | "removed" };',
 		last: "}",
-		lines: 10,
+		lines: 14,
 	},
 	{
-		file: "backend/src/modules/Waitlist/services/join.ts",
+		file: "backend/src/modules/MailingList/services/ask.ts",
 		name: "step",
-		first: "// The address was on the list already, or has been taken off.",
-		last: "return facts.length;",
-		lines: 14,
+		first: "const record = yield* load(id);",
+		last: "return id;",
+		lines: 4,
 	},
 ] as const;
 
@@ -116,11 +117,11 @@ describe("tokens", () => {
 		},
 	);
 
-	test("the step's excerpt holds a token of every kind", () => {
+	test("code is cut into tokens of every kind", () => {
 		const kinds = new Set(
-			tokens(
-				excerpt("backend/src/modules/Waitlist/services/join.ts", "step"),
-			).map(({ kind }) => kind),
+			tokens('// a note\nconst a: State = load({ b: "x", c: 1 });').map(
+				({ kind }) => kind,
+			),
 		);
 		expect([...kinds].filter((kind) => kind !== null).toSorted()).toEqual(
 			[...KINDS].toSorted(),

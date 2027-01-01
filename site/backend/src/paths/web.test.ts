@@ -30,5 +30,8 @@ test("every page's path", () => {
 	expect(urls.docroot()).toBe("/docs/root");
 	expect(urls.doclifecycle()).toBe("/docs/flow-lifecycle");
 	expect(urls.docguarantees()).toBe("/docs/flow-guarantees");
+	expect(urls.mailinglist()).toBe("/mailing-list");
+	expect(urls.confirm()).toBe("/mailing-list/confirm");
+	expect(urls.leave()).toBe("/mailing-list/leave");
 	// psytogen:page-urls
 });

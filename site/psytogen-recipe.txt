@@ -1,8 +1,5 @@
 # The psytogen commands that wrote this project: pnpm psytogen the-add-commands --help
 0.14.0+3997941c83c8 new site --no-auth --client web --kind ssr --base /
-0.14.0+3997941c83c8 add module Waitlist
-0.14.0+3997941c83c8 add entity Waitlist
-0.14.0+3997941c83c8 add flow Waitlist.join --start-only
 0.14.0+3997941c83c8 add page harness --path /harness --render static
 0.14.0+3997941c83c8 add page observatory --path /observatory --render static
 0.14.0+3997941c83c8 add page future --path /future --render static
@@ -22,9 +19,6 @@
 0.14.0+3997941c83c8 add page docdeploying --path /docs/deploying --render static
 0.14.0+3997941c83c8 add page docbackups --path /docs/backups --render static
 0.14.0+3997941c83c8 add page docwatching --path /docs/watching --render static
-0.14.0+3997941c83c8 add table Waitlist.address
-0.14.0+3997941c83c8 add service Waitlist.leave
-0.14.0+3997941c83c8 add surface Waitlist.leave --binding trpc --kind mutation
 0.14.0+3997941c83c8 add policies
 0.14.0+3997941c83c8 add page privacy --path /privacy --render server
 0.14.0+3997941c83c8 add page gives --path /consolidation --render static
@@ -35,3 +29,19 @@
 0.14.0+3997941c83c8 add page docroot --path /docs/root --render static
 0.14.0+3997941c83c8 add page doclifecycle --path /docs/flow-lifecycle --render static
 0.14.0+3997941c83c8 add page docguarantees --path /docs/flow-guarantees --render static
+0.14.0+3997941c83c8 add module MailingList
+0.14.0+3997941c83c8 add entity MailingList
+0.14.0+3997941c83c8 add flow MailingList.join --start-only
+0.14.0+3997941c83c8 add flow MailingList.keep --start-only
+0.14.0+3997941c83c8 add table MailingList.subscriber
+0.14.0+3997941c83c8 add table MailingList.sending
+0.14.0+3997941c83c8 add service MailingList.confirm
+0.14.0+3997941c83c8 add service MailingList.leave
+0.14.0+3997941c83c8 add surface MailingList.confirm --binding trpc --kind mutation
+0.14.0+3997941c83c8 add surface MailingList.leave --binding trpc --kind mutation
+0.14.0+3997941c83c8 add port MailingList.mail
+0.14.0+3997941c83c8 add adapter MailingList.mail.resend
+0.14.0+3997941c83c8 add page mailinglist --path /mailing-list --render server
+0.14.0+3997941c83c8 add page confirm --path /mailing-list/confirm --render server
+0.14.0+3997941c83c8 add page leave --path /mailing-list/leave --render server
+0.14.0+3997941c83c8 add table MailingList.confirmation

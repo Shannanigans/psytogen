@@ -1,7 +1,8 @@
 # Agent briefing
 
 **What this project is.** Psytogen's website: pages that say what Psytogen is, how it is used and how a
-project is started, for somebody deciding whether to use it, and a waitlist that takes an email address.
+project is started, for somebody deciding whether to use it, and a mailing list an email address is confirmed
+onto and taken off.
 Psytogen's own commands wrote it, so it is an example of a project too. It must never tell a visitor
 whether an address is on the list, put an address in a recorded fact, or show a sample as a command's
 output that no command printed.

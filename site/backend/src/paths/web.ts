@@ -27,5 +27,11 @@ export const urls = {
 	docroot: () => "/docs/root",
 	doclifecycle: () => "/docs/flow-lifecycle",
 	docguarantees: () => "/docs/flow-guarantees",
+	mailinglist: () => "/mailing-list",
+	confirm: () => "/mailing-list/confirm",
+	leave: () => "/mailing-list/leave",
 	// psytogen:page-urls
 };
+
+/** Above the slower press's own time, or the time of an answer says whether an address is held: kept by the procedure and by the page's form. */
+export const ANSWERED_AFTER_MS = 100;

@@ -150,8 +150,8 @@ export default function DocagentsPage() {
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
 						<p>
-							This site holds no agent. Its one flow, the waitlist's, records an
-							entry and ends: it asks no model and offers no tool.
+							This site holds no agent. Its two flows, the mailing list's, ask
+							no model and offer no tool.
 						</p>
 					</section>
 

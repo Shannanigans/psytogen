@@ -1,6 +1,5 @@
 import { type LoaderFunctionArgs, useLoaderData } from "react-router";
 import { pageMeta, S_MAXAGE } from "../seo/site.ts";
-import { LeaveForm } from "../WaitlistForm.tsx";
 import { loadPrivacy } from "./PrivacyPage.server.ts";
 
 export function loader({ context }: LoaderFunctionArgs) {
@@ -9,7 +8,7 @@ export function loader({ context }: LoaderFunctionArgs) {
 
 export const meta = pageMeta(
 	"Psytogen: what this site keeps about you",
-	"What this site keeps of an address given to its waitlist, why, and how to take it off.",
+	"What this site keeps of an address given to its mailing list, why, and how to take it off.",
 );
 
 /** No stale answer after `S_MAXAGE`, as other public pages allow: a cache would go on showing a version no longer in force. */
@@ -39,7 +38,6 @@ export default function PrivacyPage() {
 					<p key={each}>{each}</p>
 				))}
 			</section>
-			<LeaveForm />
 		</main>
 	);
 }

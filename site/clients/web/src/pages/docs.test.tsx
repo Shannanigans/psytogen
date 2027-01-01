@@ -44,8 +44,8 @@ const PAGES: Readonly<
 		Component: DoceventsPage,
 		file: "DoceventsPage.tsx",
 		shows: [
-			{ file: "backend/src/modules/Waitlist/facts.ts", name: "fact" },
-			{ file: "backend/src/modules/Waitlist/state.ts", name: "apply" },
+			{ file: "backend/src/modules/MailingList/facts.ts", name: "fact" },
+			{ file: "backend/src/modules/MailingList/state.ts", name: "apply" },
 		],
 	},
 	[urls.docreadmodel()]: {

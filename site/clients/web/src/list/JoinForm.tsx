@@ -1,0 +1,94 @@
+import { urls } from "@site/backend/paths/web";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { Link, useFetcher, useLocation } from "react-router";
+import { type Bound, usePageKeys } from "../keys/bound.ts";
+import { type Answer, LIST } from "./answer.ts";
+
+const REFUSED: Readonly<Record<Exclude<Answer, "done">, string>> = {
+	invalid: "That is not an email address.",
+	tooMany: "Too many tries from your network. Try again in an hour.",
+	failed: "It was not sent. Try again in a moment.",
+};
+
+/** What is said once an address was sent is the same whether it is new, waiting or on the list. */
+export function JoinForm({ given }: { given?: Answer | undefined }) {
+	const fetcher = useFetcher<{ answer: Answer }>();
+	const input = useRef<HTMLInputElement>(null);
+	const location = useLocation();
+	const sending = fetcher.state !== "idle";
+	const answer = sending ? undefined : (fetcher.data?.answer ?? given);
+	const refused =
+		answer === undefined || answer === "done" ? undefined : REFUSED[answer];
+	const go = useCallback(() => {
+		document.getElementById(LIST)?.scrollIntoView();
+		input.current?.focus({ preventScroll: true });
+	}, []);
+	useEffect(() => {
+		if (location.hash === `#${LIST}`) go();
+	}, [location, go]);
+	usePageKeys(
+		useMemo(
+			(): readonly Bound[] => [
+				{ press: "j", help: "join the mailing list", run: go },
+			],
+			[go],
+		),
+	);
+	return (
+		<section className="join" id={LIST} aria-labelledby="join-title">
+			<div>
+				<h2 id="join-title">One mail a release, nothing else</h2>
+				<p>Each time Psytogen has a release, we write to say what is new.</p>
+				<p>
+					You are on the list once you use the link we mail you. An address
+					nobody confirms is deleted after seven days. Yours is kept until you
+					take it off, by a link in every mail, or until nothing was sent for a
+					year. <Link to={urls.privacy()}>What this site keeps about you</Link>
+				</p>
+			</div>
+			<div className="join-side">
+				{answer === "done" ? (
+					<div className="join-done" role="status">
+						<strong>Look in your inbox.</strong>
+						<p>
+							If this address is not on the list yet, a link is on its way. Open
+							it to confirm.
+						</p>
+						<p>
+							Nothing there? Look in spam. An address is mailed once a day at
+							most, so ask again tomorrow.
+						</p>
+					</div>
+				) : (
+					<fetcher.Form method="post" action={urls.mailinglist()} noValidate>
+						<label htmlFor="email">Email address</label>
+						<div className="join-row">
+							<span className={refused ? "cut bad" : "cut"}>
+								<input
+									ref={input}
+									id="email"
+									name="email"
+									type="email"
+									autoComplete="email"
+									maxLength={254}
+									placeholder="you@example.com"
+									readOnly={sending}
+									aria-invalid={answer === "invalid"}
+									aria-describedby="join-answer"
+								/>
+							</span>
+							<span className="cut press">
+								<button type="submit" disabled={sending}>
+									{sending ? "Sending…" : "Join the list"}
+								</button>
+							</span>
+						</div>
+						<p id="join-answer" className="join-answer" role="status">
+							{refused}
+						</p>
+					</fetcher.Form>
+				)}
+			</div>
+		</section>
+	);
+}

@@ -71,7 +71,7 @@ export default function DoceventsPage() {
 						<p>
 							Psytogen keeps a project's data as a history. An entity is one
 							thing the system keeps track of, such as an order or an entry on a
-							waitlist. A fact is a record of something that happened to it,
+							mailing list. A fact is a record of something that happened to it,
 							such as an item added to the order. An entity's facts, in the
 							order they happened, are its history.
 						</p>
@@ -146,11 +146,11 @@ export default function DoceventsPage() {
 						<h2 id="in-this-site">In this site</h2>
 						<p>
 							This site keeps one kind of fact. When a visitor leaves an address
-							on the home page's waitlist, the fact <code>WaitlistJoined</code>{" "}
-							records that an entry joined, under a random id. The address
-							itself is in a table's row and in no fact, so that it can be
-							deleted. Here are the fact's shape and the <code>apply</code> that
-							folds it, read from the site's source when the site was built.
+							on the home page, the fact <code>MailingListAsked</code> records
+							that an entry was asked for, under a random id. The address itself
+							is in a table's row and in no fact, so that it can be deleted.
+							Here are the fact's shape and the <code>apply</code> that folds
+							it, read from the site's source when the site was built.
 						</p>
 						<figure className="specimen">
 							<figcaption className="label">

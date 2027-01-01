@@ -1,4 +1,5 @@
 import { Hero } from "../hero/Hero.tsx";
+import { JoinForm } from "../list/JoinForm.tsx";
 import { headersFor, pageMeta } from "../seo/site.ts";
 import { Walk } from "../walk/Walk.tsx";
 
@@ -14,6 +15,7 @@ export default function HomePage() {
 		<main>
 			<Hero />
 			<Walk />
+			<JoinForm />
 		</main>
 	);
 }

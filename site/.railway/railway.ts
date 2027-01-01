@@ -28,6 +28,10 @@ export default defineRailway(() => {
 			OTEL_EXPORTER_OTLP_HEADERS: preserve(),
 			OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: preserve(),
 			OTEL_TRACES_SAMPLER_ARG: preserve(),
+			MAILING_LIST_MAIL: "resend",
+			MAILING_LIST_SECRET: preserve(),
+			RESEND_API_KEY: preserve(),
+			MAIL_FROM: preserve(),
 			SITE_ORIGIN: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
 		},
 	});
