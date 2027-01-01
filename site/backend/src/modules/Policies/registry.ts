@@ -1,5 +1,6 @@
 import { inForce, type Policy, type PolicyVersion } from "@psytogen/runtime";
 import * as stated from "./policies.ts";
+import { filled } from "./slots.ts";
 
 function isPolicy(value: unknown): value is Policy {
 	return (
@@ -16,7 +17,7 @@ export function policiesIn(exports: object): readonly Policy[] {
 	return Object.values(exports).filter(isPolicy);
 }
 
-export const registry: readonly Policy[] = policiesIn(stated);
+export const registry: readonly Policy[] = policiesIn(stated).map(filled);
 
 export type Found = {
 	readonly policy: Policy;

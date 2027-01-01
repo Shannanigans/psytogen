@@ -292,7 +292,7 @@ a:focus-visible,
 	color: var(--bright);
 }
 
-.specimen {
+.sample {
 	margin: 6px 0;
 	display: flex;
 	flex-direction: column;
@@ -300,7 +300,7 @@ a:focus-visible,
 	min-width: 0;
 }
 
-.specimen pre {
+.sample pre {
 	margin: 0;
 	padding: 20px;
 	background: var(--pane);
@@ -312,34 +312,34 @@ a:focus-visible,
 	font-variant-numeric: tabular-nums;
 }
 
-.specimen .quiet {
+.sample .quiet {
 	color: var(--low);
 }
 
-.specimen .head {
+.sample .head {
 	color: var(--bright);
 }
 
-.specimen .value {
+.sample .value {
 	color: var(--bright);
 	font-weight: 700;
 }
 
-.specimen .fails {
+.sample .fails {
 	color: var(--red-t);
 	font-weight: 700;
 }
 
-.specimen-note {
+.sample-note {
 	font: 12px / 1.5 var(--mono);
 	color: var(--low);
 }
 
-.specimen pre {
+.sample pre {
 	tab-size: 2;
 }
 
-.specimen pre.wrapped {
+.sample pre.wrapped {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 }
@@ -348,7 +348,7 @@ a:focus-visible,
 	margin: 56px 0 16px;
 }
 
-.specimen pre.code {
+.sample pre.code {
 	background: var(--code-ground);
 	color: var(--code-text);
 	border: 1px solid var(--seam2);

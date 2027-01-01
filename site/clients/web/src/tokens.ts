@@ -107,6 +107,12 @@ const DAY: typeof NIGHT = {
 	bloom: "0 1px 0 var(--raised), 0 0 14px var(--raised)",
 };
 
+/** What a phone draws around the page: the masthead's own ground. */
+export const THEME_COLOURS: Readonly<Record<Theme, string>> = {
+	night: NIGHT.ground,
+	day: DAY.ground,
+};
+
 export function themeVariables(theme: Theme): string[] {
 	const [values, code, scheme] =
 		theme === "day"

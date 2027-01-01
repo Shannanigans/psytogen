@@ -1,6 +1,6 @@
 import type { Policy, PolicyVersion } from "@psytogen/runtime";
 import { expect, test } from "vitest";
-import { policiesIn, versionOf } from "./registry.ts";
+import { policiesIn, registry, versionOf } from "./registry.ts";
 
 const version = (number: number, from: string): PolicyVersion => ({
 	version: number,
@@ -46,4 +46,16 @@ test("an export that is no policy is passed over", () => {
 	expect(
 		policiesIn({ notice, DAY: "2026-01-01", none: null, read: () => notice }),
 	).toEqual([notice]);
+});
+
+test("the privacy page's words, the periods in them too, change only together with the day it says it was changed", () => {
+	const shown = registry
+		.find(({ name }) => name === "privacy")
+		?.versions.map(({ from, hash }) => ({ from, hash }));
+	expect(shown).toEqual([
+		{
+			from: "2027-01-01",
+			hash: "feef6518690e2d9cec979a9e7462644ae60aef3de35c38c62c8ee8316aa724e3",
+		},
+	]);
 });

@@ -1,3 +1,5 @@
+$ pnpm install
+…
 $ pnpm psytogen add module Order
 written 6 · skipped 0
 $ pnpm psytogen add entity Order

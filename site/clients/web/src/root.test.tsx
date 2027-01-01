@@ -1,8 +1,11 @@
+import { existsSync } from "node:fs";
 import { urls } from "@site/backend/paths/web";
 import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test } from "vitest";
 import { handleDataRequest } from "./entry.server.tsx";
+import { Icons } from "./Icons.tsx";
+import { refusalPage } from "./refusalPage.tsx";
 import { ErrorBoundary, headers } from "./root.tsx";
 import { CACHE, PRIVATE } from "./seo/site.ts";
 
@@ -18,58 +21,69 @@ function shown(error: unknown): string {
 	).replaceAll("<!-- -->", "");
 }
 
-test("a refused page shows the refusal's own words, and no other failure's", () => {
-	const refused = {
-		status: 429,
-		statusText: "Too Many Requests",
-		internal: false,
-		data: { message: "too many requests; next: try again in 9 seconds" },
-	};
-	const html = shown(refused);
-	expect(html).toContain("<h1>This page could not be shown</h1>");
-	expect(html).not.toMatch(/429|Too Many Requests/);
-	expect(html).toContain("try again in 9 seconds");
-	const gone = shown({ ...refused, status: 404, statusText: "Not Found" });
-	expect(gone).toContain("try again in 9 seconds");
-	expect(gone).not.toMatch(/404|Not Found/);
-	const data = 'Error: No route matches URL "/nothing-here"';
-	const missing = shown({ ...refused, status: 404, internal: true, data });
-	expect(missing).not.toMatch(/404|Not Found|nothing-here/);
-	expect(shown(new Error("a host"))).not.toContain("a host");
+const refused = (status: number, data: unknown) => ({
+	status,
+	statusText: "The Server's Word",
+	internal: false,
+	data,
 });
 
-test("a page not found and a page that failed are pages of the site, each with its title, what happened and links on", () => {
-	const missing = {
-		status: 404,
-		statusText: "Not Found",
-		internal: true,
-		data: "",
-	};
-	for (const [error, title, heading, links] of [
+test("a page not shown says what happened and the wait, with ways on, and nothing of what the server said", () => {
+	const wait = { message: "past the cap in app.ts; try again in 9 seconds" };
+	for (const [error, heading, says, links] of [
 		[
-			missing,
-			"Psytogen: no page at this address",
+			refused(404, { message: "no row in app.ts" }),
 			"There is no page at this address",
-			[urls.home(), urls.docs()],
+			"mistyped",
+			[urls.home(), urls.docroot()],
 		],
 		[
-			new Error("a host"),
-			"Psytogen: this page could not be shown",
+			refused(429, JSON.stringify(wait)),
+			"Too many requests",
+			"Try again in 9 seconds.",
+			["", urls.home()],
+		],
+		[
+			refused(429, wait),
+			"Too many requests",
+			"Try again in 9 seconds.",
+			["", urls.home()],
+		],
+		[
+			new Error("a host in app.ts"),
 			"This page could not be shown",
-			["/from-here?a=1", urls.home()],
+			"failed on the server",
+			["", urls.home()],
 		],
 	] as const) {
 		const html = shown(error);
-		expect(html).toContain(`<title>${title}</title>`);
-		expect(html).toMatch(
-			new RegExp(
-				`<section class="wrap intro"><h1>${heading}</h1><p[^>]*>.+</p>`,
-			),
-		);
+		expect(html).toContain(`<title>Psytogen: ${heading.toLowerCase()}</title>`);
+		expect(html).toContain(`<h1>${heading}</h1>`);
+		expect(html).toContain(says);
+		expect(html).not.toMatch(/app\.ts|Server's Word/);
 		expect(
 			[...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href),
 		).toEqual(links);
 	}
+});
+
+test("a refusal's page brings its style and asks for nothing else but its icons", () => {
+	const html = refusalPage(429, 9);
+	expect(html).toContain("Try again in 9 seconds.");
+	expect(html).toMatch(/<style>:root/);
+	expect(html).not.toMatch(/rel="stylesheet"|\ssrc=|@import|url\((?!#)/);
+});
+
+test("each icon a page links is a file the site serves", () => {
+	const linked = [
+		...renderToString(<Icons />).matchAll(/href="\/([^"]+)"/g),
+	].map(([, file]) => file ?? "");
+	expect(linked).toHaveLength(3);
+	for (const file of linked)
+		expect(
+			existsSync(new URL(`../public/${file}`, import.meta.url)),
+			file,
+		).toBe(true);
 });
 
 test("a refused page's answer holds the refusal's wait, and any other none", () => {

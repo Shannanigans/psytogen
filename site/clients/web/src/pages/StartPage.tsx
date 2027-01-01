@@ -1,8 +1,10 @@
 import { urls } from "@site/backend/paths/web";
+import { Link } from "react-router";
 import { GuidePage } from "../docs/GuidePage.tsx";
 import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
 import { pageMeta } from "../seo/site.ts";
+import { WALK } from "../walk/steps.ts";
 
 export const meta = pageMeta(
 	"Psytogen: start a project",
@@ -11,26 +13,23 @@ export const meta = pageMeta(
 
 const PARTS = [
 	{
-		id: "what-you-need",
-		title: "What you need",
-		body: (
-			<p>Node 24, pnpm 11 and Docker, which runs the project's own Postgres.</p>
-		),
-	},
-	{
 		id: "a-new-project",
 		title: "A new project",
 		body: (
 			<>
 				<p>
-					One command writes a project called <code>my-dispatch-app</code>, with
-					a server, its database, sign-in and one React client. It ends by
-					printing what to type next.
+					In an empty folder, this writes a server, its database, sign-in and a
+					React client.
 				</p>
-				<Sample name="startNew">an empty directory, and one command</Sample>
+				<Sample name="startNew" label="Terminal">
+					write the project
+				</Sample>
+				<p>Then start it. The last line returns when the server answers.</p>
+				<Sample name="startRun" label="Terminal">
+					start it
+				</Sample>
 				<p>
-					Type the first three lines it gives. When the last returns, the
-					project runs, and the client is at the second of the two addresses.
+					The client is at the second address that <code>new</code> printed.
 				</p>
 			</>
 		),
@@ -41,64 +40,46 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					The commands that add to a project run on your own machine, so run{" "}
-					<code>pnpm install</code> first. Then add a module for orders and the{" "}
-					<Word id="entity">entity</Word> it keeps, a{" "}
-					<Word id="flow">flow</Word> that carries out an order, and a page that
-					shows one.
+					A module for orders with the <Word id="entity">entity</Word> it keeps,
+					a <Word id="flow">flow</Word> that carries an order out, and a page
+					that shows one.
 				</p>
-				<Sample name="startGrow">four commands, and what each printed</Sample>
+				<Sample name="startGrow" label="Terminal">
+					in the project's folder
+				</Sample>
 				<p>
-					Skipped files were there already, and are never overwritten. The
-					commands write tests beside the code, and all of it is your project's
-					own, to change as you like.
+					The running server stops at the new code until its containers start
+					again, which also brings the database up to date.
 				</p>
-				<p>
-					Where a command wrote a change to the database, run{" "}
-					<code>docker compose up -d --wait</code> again to apply it.
-				</p>
+				<Sample name="startAgain" label="Terminal">
+					start the containers again
+				</Sample>
 			</>
 		),
 	},
 	{
-		id: "is-it-sound",
-		title: "Is it sound?",
+		id: "see-it",
+		title: "Check it, then see it",
 		body: (
 			<>
 				<p>
-					<code>pnpm check</code> runs the types, the tests, the style rules and
-					Psytogen's own <Word id="check">check</Word>, and stops at the first
-					that fails.
+					The first command runs the types, the tests, the style rules and
+					Psytogen's own <Word id="check">check</Word>.
 				</p>
-				<Sample name="startCheck">
-					the same project, a few of the lines printed
+				<Sample name="startCheck" label="Terminal">
+					check it, lines left out at …
 				</Sample>
 				<p>
-					<code>pnpm psytogen view</code> then opens the whole project as a{" "}
-					<Word id="map">map</Word> in your browser, and the project's own{" "}
-					<code>README.md</code> goes on from there.
+					The second serves the project's <Word id="map">map</Word>. Open the
+					address it prints.
 				</p>
-			</>
-		),
-	},
-	{
-		id: "a-first-change",
-		title: "A first change",
-		body: (
-			<>
-				<p>
-					Run <code>git init</code> and commit what you have. As written, anyone
-					may create an order. In <code>backend/src/modules/Order/rule.ts</code>
-					, make <code>mayCreate</code> <code>rule(signedIn)</code> instead of{" "}
-					<code>rule(anyone)</code>, take <code>anyone</code> out of the file's
-					imports, and ask what that means.
-				</p>
-				<Sample name="startChange">
-					the same project, one rule of it changed
+				<Sample name="startView" label="Terminal">
+					see it
 				</Sample>
 				<p>
-					Two services follow that rule: the one that creates an order, and the
-					one that starts its flow.
+					Next, <Link to={`${urls.home()}#${WALK}`}>follow one request</Link>{" "}
+					through that project, or read{" "}
+					<Link to={urls.docflows()}>how a flow is written</Link>.
 				</p>
 			</>
 		),
@@ -111,9 +92,8 @@ export default function StartPage() {
 			path={urls.start()}
 			lead={
 				<p>
-					Psytogen's packages come from npm. Nothing of Psytogen's is installed
-					beforehand: the command that starts a project fetches the command line
-					it needs.
+					You need Node 24, pnpm 11 and Docker. Nothing of Psytogen's is
+					installed beforehand.
 				</p>
 			}
 			parts={PARTS}

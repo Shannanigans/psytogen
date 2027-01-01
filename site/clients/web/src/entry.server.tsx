@@ -13,6 +13,7 @@ import { Nonce, nonceContext } from "./context.ts";
 import { PRIVATE, shareable } from "./seo/site.ts";
 
 export { callerContext, nonceContext, sessionContext } from "./context.ts";
+export { refusalPage } from "./refusalPage.tsx";
 
 /** Under Vite's development server every page keeps its nonce: no digest can name the styles Vite injects. */
 export default function handleRequest(
@@ -58,9 +59,9 @@ export default function handleRequest(
 	});
 }
 
-/** React Router gives a loader's thrown `notFound()` no page's `headers`: a shared cache could keep a signed-in page's 404. */
+/** React Router gives a loader's thrown `notFound()` no page's `headers`: a shared cache could keep a signed-in page's 404. A page that fails as it is drawn keeps its own, and a cache would show the failure on. */
 export function keepErrorsPrivate(status: number, headers: Headers): void {
-	if (status >= 400 && !headers.has("Cache-Control")) {
+	if (status >= 500 || (status >= 400 && !headers.has("Cache-Control"))) {
 		headers.set("Cache-Control", PRIVATE);
 	}
 }

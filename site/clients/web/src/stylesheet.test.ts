@@ -52,9 +52,7 @@ describe("code reads as code", () => {
 	});
 
 	test("an excerpt stands on code's ground, in code's plain text", () => {
-		const block = RULES.find(
-			({ selector }) => selector === ".specimen pre.code",
-		);
+		const block = RULES.find(({ selector }) => selector === ".sample pre.code");
 		expect(block?.declarations.background).toBe("var(--code-ground)");
 		expect(block?.declarations.color).toBe("var(--code-text)");
 	});

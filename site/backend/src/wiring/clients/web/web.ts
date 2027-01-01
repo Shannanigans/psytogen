@@ -39,6 +39,17 @@ export type Pages = (
 	sent: FastifyRequest,
 ) => Promise<{ response: Response; nonce: string }>;
 
+export type DrawRefusal = (
+	status: number,
+	wait: number | undefined,
+) => string | Promise<string>;
+
+declare module "fastify" {
+	interface FastifyInstance {
+		refusal?: { draw: DrawRefusal | undefined };
+	}
+}
+
 function requestOf(
 	request: FastifyRequest,
 	url: URL,
@@ -175,6 +186,20 @@ function pagesOf(
 	};
 }
 
+function refusalsOf(build: () => Promise<ServerBuild>): DrawRefusal {
+	return async (status, wait) => {
+		const module = (await build()).entry.module as {
+			refusalPage?: DrawRefusal;
+		};
+		if (module.refusalPage === undefined) {
+			throw new Error(
+				"clients/web/src/entry.server.tsx exports no refusalPage",
+			);
+		}
+		return module.refusalPage(status, wait);
+	};
+}
+
 /** Vite is imported here alone, so production needs no dev dependency. */
 async function development(scope: FastifyInstance): Promise<Pages> {
 	let started: Promise<ViteDevServer> | undefined;
@@ -200,13 +225,12 @@ async function development(scope: FastifyInstance): Promise<Pages> {
 	scope.addHook("onClose", async () => {
 		if (started !== undefined) await (await started).close();
 	});
-	return pagesOf(
-		async () =>
-			(await (
-				await vite()
-			).ssrLoadModule("virtual:react-router/server-build")) as ServerBuild,
-		"development",
-	);
+	const build = async () =>
+		(await (
+			await vite()
+		).ssrLoadModule("virtual:react-router/server-build")) as ServerBuild;
+	if (scope.refusal) scope.refusal.draw = refusalsOf(build);
+	return pagesOf(build, "development");
 }
 
 function prerendered(assets: string): string[] {
@@ -243,6 +267,7 @@ async function production(
 		throw new Error(`${entry} is absent: run pnpm build`);
 	}
 	const build = (await load()) as ServerBuild;
+	if (scope.refusal) scope.refusal.draw = refusalsOf(async () => build);
 	const assets = join(client, "build/client");
 	await scope.register(fastifyStatic, {
 		root: assets,

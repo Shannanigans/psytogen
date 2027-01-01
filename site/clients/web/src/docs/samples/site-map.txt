@@ -1,7 +1,9 @@
 Entities
-entity   | module   | history | surfaces | pages | tables
-Waitlist | Waitlist | yes     | -        | -     | facts
+entity      | module      | history | surfaces                               | pages | tables
+MailingList | MailingList | yes     | mailingList.confirm, mailingList.leave | -     | facts
 
 Facts
-entity   | fact           | version | fields
-Waitlist | WaitlistJoined | 1       | id Schema.String
+entity      | fact                 | version | fields
+MailingList | MailingListAsked     | 1       | id Schema.String
+MailingList | MailingListConfirmed | 1       | id Schema.String
+MailingList | MailingListRemoved   | 1       | id Schema.String, why Why

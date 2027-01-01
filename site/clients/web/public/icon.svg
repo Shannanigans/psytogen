@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<title>Psytogen</title>
+	<style>
+		.ground { fill: #050b18 }
+		.mark { fill: #f1f6ff }
+		@media (prefers-color-scheme: light) {
+			.ground { fill: #060708 }
+			.mark { fill: #ffffff }
+		}
+	</style>
+	<path class="ground" d="M0 0H50L64 14V64H14L0 50Z"/>
+	<path class="mark" fill-rule="evenodd" d="M14 12H45L52 24V28L45 40H24V53H14ZM24 21V31H39L42 27V25L39 21Z"/>
+</svg>

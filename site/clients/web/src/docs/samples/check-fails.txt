@@ -1,6 +1,6 @@
 reader: fastify-trpc
-deviations: 3
-  undeclared-surface backend/src/modules/Waitlist/router.ts: waitlist.leave (trpc) is sighted but not declared
+deviations: 4
+  undeclared-surface backend/src/modules/MailingList/router.ts: mailingList.leave (trpc) is sighted but not declared
 …
 unresolved: 0
 unread text: 0

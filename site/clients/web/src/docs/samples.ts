@@ -35,10 +35,12 @@ import planUnsaid from "./samples/plan-unsaid.txt?raw";
 import preDeploy from "./samples/pre-deploy.txt?raw";
 import retention from "./samples/retention.txt?raw";
 import siteMap from "./samples/site-map.txt?raw";
-import startChange from "./samples/start-change.txt?raw";
+import startAgain from "./samples/start-again.txt?raw";
 import startCheck from "./samples/start-check.txt?raw";
 import startGrow from "./samples/start-grow.txt?raw";
 import startNew from "./samples/start-new.txt?raw";
+import startRun from "./samples/start-run.txt?raw";
+import startView from "./samples/start-view.txt?raw";
 import traceStep from "./samples/trace-step.txt?raw";
 import twoModules from "./samples/two-modules.txt?raw";
 import vanAdapter from "./samples/van-adapter.txt?raw";
@@ -81,10 +83,12 @@ export const SAMPLES = {
 	preDeploy,
 	retention,
 	siteMap,
-	startChange,
+	startAgain,
 	startCheck,
 	startGrow,
 	startNew,
+	startRun,
+	startView,
 	traceStep,
 	twoModules,
 	vanAdapter,

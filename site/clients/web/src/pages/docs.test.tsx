@@ -195,7 +195,7 @@ for (const page of RENDERED) {
 				expect(figures).toHaveLength(page.shows.length);
 				page.shows.forEach(({ file, name }, at) => {
 					const figure = figures[at] ?? "";
-					expect(figure).toMatch(/^<figure class="specimen">/);
+					expect(figure).toMatch(/^<figure class="sample">/);
 					const caption = /<figcaption[^>]*>([\s\S]*?)<\/figcaption>/.exec(
 						figure,
 					)?.[1];

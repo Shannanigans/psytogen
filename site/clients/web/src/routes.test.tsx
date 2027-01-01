@@ -82,7 +82,7 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 
 const PRIVACY = {
 	version: 1,
-	from: "2026-12-30",
+	from: "2027-01-01",
 	text: readFileSync(
 		new URL(
 			"../../../backend/src/modules/Policies/policies/privacy/1.md",
@@ -207,6 +207,8 @@ test("an error answer is kept by no cache unless a route set one", () => {
 	const set = new Headers({ "Cache-Control": "public, max-age=60" });
 	keepErrorsPrivate(404, set);
 	expect(set.get("Cache-Control")).toBe("public, max-age=60");
+	keepErrorsPrivate(500, set);
+	expect(set.get("Cache-Control")).toBe(PRIVATE);
 });
 test("the harness page renders its heading", () => {
 	const Component = HarnessRoute.default;
@@ -427,13 +429,22 @@ test("the docwatching page's meta and headers", () => {
 		title: "Psytogen: telemetry",
 	});
 });
-test("the privacy page shows its policy in force, a paragraph each", async () => {
+test("the privacy page shows every paragraph and heading of its policy, its day and its links", () => {
 	const html = inLayout(urls.privacy(), PrivacyRoute.default);
 	expect(html).toContain("<h1>What this site keeps about you</h1>");
-	const paragraphs = PrivacyRoute.paragraphsOf(PRIVACY.text);
-	expect(paragraphs.length).toBeGreaterThan(1);
-	for (const each of paragraphs)
-		expect(html).toContain(`<p>${each.replaceAll("'", "&#x27;")}</p>`);
+	expect(html).toContain(">1 January 2027</time>");
+	expect(html).toContain('<a href="mailto:privacy@psytogen.com">');
+	expect(html).toContain('<a href="https://railway.com/legal/privacy">');
+	const main = html
+		.slice(html.indexOf("<main"), html.indexOf("</main>"))
+		.replace(/<[^>]+>/g, "")
+		.replaceAll("&#x27;", "'");
+	const blocks = PRIVACY.text.trim().split(/\n\n/);
+	expect(blocks.length).toBeGreaterThan(1);
+	for (const each of blocks)
+		expect(main).toContain(
+			each.replace(/^## /, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"),
+		);
 });
 
 test("the privacy page's meta and headers", () => {

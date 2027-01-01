@@ -1,6 +1,7 @@
 import { urls } from "@site/backend/paths/web";
 import { Link } from "react-router";
 import { Word } from "../docs/Word.tsx";
+import { LIST } from "../list/answer.ts";
 import { PageLink } from "../PageLink.tsx";
 import { titleOf } from "../sections.ts";
 import { pageMeta } from "../seo/site.ts";
@@ -145,8 +146,8 @@ export default function FuturePage() {
 						</p>
 						<p>It is the furthest step and depends on everything before it.</p>
 						<p className="aside">
-							To hear when Psytogen itself opens, leave an address on the{" "}
-							<Link to={urls.home()}>home page</Link>.
+							The <Link to={`${urls.home()}#${LIST}`}>mailing list</Link> sends
+							one mail for each release.
 						</p>
 					</section>
 					<section className="sub" aria-labelledby="more-from-one-reading">

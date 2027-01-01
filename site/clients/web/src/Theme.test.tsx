@@ -1,10 +1,11 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { KEY, THEME_SCRIPT, ThemeChoice } from "./Theme.tsx";
-import { siteTokensCss, themeVariables } from "./tokens.ts";
+import { siteTokensCss, THEME_COLOURS, themeVariables } from "./tokens.ts";
 
-function named(stored: string | null | "throws"): string | undefined {
+function named(stored: string | null | "throws") {
 	const dataset: Record<string, string> = {};
+	const head: string[] = [];
 	const localStorage = {
 		getItem(key: string) {
 			if (stored === "throws") throw new Error("storage refused");
@@ -13,8 +14,14 @@ function named(stored: string | null | "throws"): string | undefined {
 	};
 	new Function("localStorage", "document", THEME_SCRIPT)(localStorage, {
 		documentElement: { dataset },
+		head: {
+			insertAdjacentHTML: (_at: string, html: string) => head.push(html),
+		},
 	});
-	return dataset.theme;
+	return {
+		theme: dataset.theme,
+		colour: /content=(\S+)>/.exec(head.join())?.[1],
+	};
 }
 
 describe("the head's script", () => {
@@ -28,9 +35,15 @@ describe("the head's script", () => {
 		["light", "day"],
 		["daylight", "day"],
 		["throws", undefined],
-	] as const)("with %s kept, names %s on the root", (stored, theme) => {
-		expect(named(stored)).toBe(theme);
-	});
+	] as const)(
+		"with %s kept, names %s on the root and gives the browser's bars its colour",
+		(stored, theme) => {
+			expect(named(stored)).toEqual({
+				theme,
+				colour: theme && THEME_COLOURS[theme],
+			});
+		},
+	);
 
 	test("holds no `</script`, which would end its element early, and no single quote", () => {
 		expect(THEME_SCRIPT).not.toMatch(/<\/script/i);

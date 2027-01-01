@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { printFlows } from "./flows.mjs";
 import { printPassages } from "./passages.mjs";
 import { newProject, PROJECT, run, VERSION, wordsOf } from "./scratch.mjs";
+import { printSite } from "./site.mjs";
+import { printStart } from "./start.mjs";
 import { PAGE, walkOf } from "./walk.mjs";
 
 const VIEW_PORT = 4791;
@@ -366,7 +368,7 @@ function install() {
 }
 
 try {
-	writeFileSync(join(SAMPLES, "start-new.txt"), start("map", NEW));
+	start("map", NEW);
 	commit(NEW);
 	install();
 	for (const line of GROWN) {
@@ -529,6 +531,8 @@ try {
 	});
 	printPassages();
 	await printFlows();
+	await printStart();
+	printSite();
 	process.stdout.write(`written: ${OUT}\n`);
 } finally {
 	if (existsSync(scratch) && process.env.KEEP !== "1")

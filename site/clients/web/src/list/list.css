@@ -76,7 +76,7 @@
 	min-width: 0;
 }
 
-.cut :is(input, button) {
+.cut :is(input, button, a) {
 	position: relative;
 	width: 100%;
 	padding: 0 18px;
@@ -95,7 +95,19 @@
 	--edge: var(--bright);
 }
 
-.cut button {
+.refused nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12px;
+}
+
+.cut a {
+	display: flex;
+	align-items: center;
+	text-decoration: none;
+}
+
+.cut :is(button, a) {
 	white-space: nowrap;
 	cursor: pointer;
 }
@@ -113,7 +125,7 @@
 	--edge: var(--red);
 }
 
-.cut:has(:disabled, :read-only:not(button)) {
+.cut:has(:disabled, :read-only:not(button, a)) {
 	--edge: var(--dim);
 }
 
@@ -132,6 +144,13 @@
 .link-page,
 main:has(> .join:only-child) {
 	min-height: calc(100svh - var(--notice) - var(--nav) - var(--bar));
+}
+
+/* A refusal's page has its masthead alone: no notice above it, no links in it, no bar of keys. */
+.alone {
+	--notice: 0px;
+	--nav: 57px;
+	--bar: 0px;
 }
 
 .link-page {

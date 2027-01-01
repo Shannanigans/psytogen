@@ -14,6 +14,7 @@ import FuturePage from "./FuturePage.tsx";
 import HarnessPage from "./HarnessPage.tsx";
 import HomePage from "./HomePage.tsx";
 import ObservatoryPage from "./ObservatoryPage.tsx";
+import StartPage from "./StartPage.tsx";
 
 const LIMIT = 150;
 
@@ -147,6 +148,13 @@ test("/future says nothing of a machine", () => {
 	expect(textOf(future?.main ?? "")).not.toMatch(/machine/i);
 });
 
+const STARTED = words(mainOf(urls.start(), StartPage));
+
+test(`/start holds ${STARTED} words of prose, at most ${LIMIT}`, () => {
+	expect(STARTED).toBeGreaterThan(0);
+	expect(STARTED).toBeLessThanOrEqual(LIMIT);
+});
+
 const HOME = mainOf(urls.home(), HomePage)
 	.replace(/<section class="join"[\s\S]*?<\/section>/, " ")
 	.replace(/<svg[\s\S]*?<\/svg>/g, " ")
@@ -182,7 +190,7 @@ test("the home page, before any script runs, says the change, what the diff prin
 	for (const said of SHOWN) expect(onOneLine(textOf(HOME))).toContain(said);
 });
 
-test("each specimen of a command's output typed into a page says it is an illustration", () => {
+test("each sample of a command's output typed into a page says it is an illustration", () => {
 	for (const { path, main } of RENDERED) {
 		for (const [figure] of main.matchAll(/<figure[\s\S]*?<\/figure>/g)) {
 			if (!figure.includes("<pre")) continue;

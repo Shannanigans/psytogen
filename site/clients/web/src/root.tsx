@@ -1,7 +1,6 @@
 import { urls } from "@site/backend/paths/web";
 import type { ReactNode } from "react";
 import {
-	createPath,
 	type HeadersArgs,
 	isRouteErrorResponse,
 	Link,
@@ -22,9 +21,12 @@ import "./list/list.css";
 import "./explorer/explorer.css";
 import { useNonce } from "./context.ts";
 import { Ground } from "./Ground.tsx";
+import { Icons } from "./Icons.tsx";
 import { Keys } from "./keys/Keys.tsx";
 import { DocumentationRail, Navigation } from "./Navigation.tsx";
 import { PageLink } from "./PageLink.tsx";
+import { Refused } from "./Refused.tsx";
+import { toldOf, waitIn } from "./refusals.ts";
 import { sectionAt } from "./sections.ts";
 import { THEME_SCRIPT } from "./Theme.tsx";
 import { siteTokensCss } from "./tokens.ts";
@@ -57,6 +59,7 @@ export function Layout({ children }: { children: ReactNode }) {
 					dangerouslySetInnerHTML={{ __html: siteTokensCss() }}
 				/>
 				<meta property="csp-nonce" nonce={nonce} />
+				<Icons />
 				<Meta />
 				<Links nonce={nonce} />
 			</head>
@@ -92,53 +95,15 @@ export default function Root() {
 	return <Outlet />;
 }
 
-/** Each link loads its page whole: the tab's own state may be what failed. */
 export function ErrorBoundary() {
 	const error = useRouteError();
-	const here = createPath(useLocation());
-	const refused = isRouteErrorResponse(error) ? error : undefined;
-	const { message } = (refused?.data ?? {}) as { message?: unknown };
-	const words = typeof message === "string" ? message : undefined;
-	if (refused?.status === 404 || refused?.status === 410) {
-		return (
-			<main>
-				<title>Psytogen: no page at this address</title>
-				<section className="wrap intro">
-					<h1>There is no page at this address</h1>
-					<p id="problem">
-						{words ??
-							"The address may be mistyped, or the page may have moved. The home page says what Psytogen is, and the docs say how it works."}
-					</p>
-					<nav className="ref" aria-label="Where to go">
-						<Link reloadDocument to={urls.home()}>
-							Home page
-						</Link>
-						<Link reloadDocument to={urls.docs()}>
-							Docs
-						</Link>
-					</nav>
-				</section>
-			</main>
-		);
-	}
+	const told = isRouteErrorResponse(error)
+		? toldOf(error.status, waitIn(error.data))
+		: toldOf(500);
 	return (
-		<main>
-			<title>Psytogen: this page could not be shown</title>
-			<section className="wrap intro">
-				<h1>This page could not be shown</h1>
-				<p id="problem">
-					{words ??
-						"Something failed on the way to showing it. Try again, and if it fails again, come back in a few minutes."}
-				</p>
-				<nav className="ref" aria-label="Where to go">
-					<Link reloadDocument to={here}>
-						Try again
-					</Link>
-					<Link reloadDocument to={urls.home()}>
-						Home page
-					</Link>
-				</nav>
-			</section>
-		</main>
+		<>
+			<title>{`Psytogen: ${told.title.toLowerCase()}`}</title>
+			<Refused told={told} />
+		</>
 	);
 }

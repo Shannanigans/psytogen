@@ -73,6 +73,8 @@ command writes and each command's reference. No line of it is written by hand:
 `node scripts/print.mjs` runs the command line this site has installed in new
 projects of its own, which it deletes, and writes it again. Run it when the
 version of Psytogen's packages changes.
+`node scripts/start.mjs` writes what `/start` shows alone, and needs Docker.
+`node scripts/icons.mjs` draws the other icons from `clients/web/public/icon.svg`.
 
 ## Psytogen's packages
 

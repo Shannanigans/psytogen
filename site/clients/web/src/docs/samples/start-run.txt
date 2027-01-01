@@ -1,0 +1,4 @@
+$ cd my-dispatch-app
+$ cp .env.example .env
+$ docker compose up -d --wait
+…

@@ -6,7 +6,7 @@ export function Sample({
 	name,
 	code = false,
 	columns = false,
-	label = "Specimen",
+	label,
 	children,
 }: {
 	name: keyof typeof SAMPLES;
@@ -17,9 +17,10 @@ export function Sample({
 }) {
 	const text = SAMPLES[name].trimEnd();
 	return (
-		<figure className="specimen">
+		<figure className="sample">
 			<figcaption className="label">
-				{label} · {children}
+				{label && `${label} · `}
+				{children}
 			</figcaption>
 			{code ? (
 				<Coloured source={text} />
