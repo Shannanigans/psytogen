@@ -25,4 +25,11 @@ export const LINK_SPENT = {
 	next: "ask for another",
 	kind: "invalid",
 } as const;
+
+export const mayCrawl = rule(anyone);
+
+export const CRAWL_REFUSED = {
+	reason: "you may not read this site's crawl files",
+	next: "ask whoever runs this project to let you",
+};
 // psytogen:rules

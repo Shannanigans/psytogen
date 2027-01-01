@@ -11,6 +11,7 @@ import {
 	readConfig,
 	requireAddress,
 	requireEnvironment,
+	SITE_ORIGIN,
 	// psytogen:env-imports
 } from "../../providers/env/env.ts";
 import { mountStore, storeOpenFailure } from "../../providers/offers/offers.ts";
@@ -25,6 +26,7 @@ const { port, host, url } = await checkStart(async () => {
 	const address = readConfig(DATABASE_URL);
 	requireAddress(address);
 	await Effect.runPromise(telemetry());
+	readConfig(SITE_ORIGIN);
 	// psytogen:start
 	return { port: readConfig(PORT), host: readConfig(HOST), url: address };
 });

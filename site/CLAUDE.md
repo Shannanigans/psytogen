@@ -97,6 +97,10 @@ output that no command printed.
   Detail: `pnpm psytogen project-policies --help`.
 - Deployment: `deploy/README.md`.
   Detail: `pnpm psytogen project-deploy --help`.
+- SEO: `/sitemap.xml`, `/sitemaps/<n>.xml`, `/robots.txt` and `/rss.xml` are routes of
+  `backend/src/modules/MailingList/routes.ts`, each offering a service, from the module's `entries`
+  (empty until filled in); `pnpm start` needs `SITE_ORIGIN`.
+  Detail: `pnpm psytogen project-seo --help`.
 <!-- psytogen:runtime -->
 
 ---

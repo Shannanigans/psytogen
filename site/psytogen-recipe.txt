@@ -47,3 +47,4 @@
 0.14.0+3997941c83c8 add table MailingList.confirmation
 0.14.0+3997941c83c8 add flow MailingList.issue --start-only
 0.14.0+3997941c83c8 add surface MailingList.issue --binding command
+0.14.0+3997941c83c8 add seo MailingList

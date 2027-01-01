@@ -34,6 +34,21 @@ import { useFlowStore, useFlows } from "../../src/providers/offers/offers.ts";
 import { callerOn } from "../callers.ts";
 import { withTestDatabase } from "../database.ts";
 
+/** Ids rise in the order they are made, and an issue is sent in the order of its entries' ids. */
+vi.mock("node:crypto", async (original) => {
+	const crypto = await original<typeof import("node:crypto")>();
+	let made = 0;
+	return {
+		...crypto,
+		randomBytes: (size: number) => {
+			const bytes = crypto.randomBytes(size);
+			made += 1;
+			bytes.writeUInt32BE(made);
+			return bytes;
+		},
+	};
+});
+
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const ISSUE = {
@@ -292,35 +307,25 @@ test("each confirmed address and no other is mailed once, through a crash after 
 
 test("an address taken off while a sending runs is mailed nothing more, nor is one that left and joined again meanwhile", () =>
 	onSite(async (site) => {
-		const ids = [];
-		for (const name of ["ada", "bob", "cyd"]) {
+		const ids: string[] = [];
+		const joins = async (name: string) => {
 			const id = await site.asks(`${name}@example.com`);
 			await site.confirms(id);
-			ids.push({ id, email: `${name}@example.com` });
-		}
-		ids.sort((a, b) => (a.id < b.id ? -1 : 1));
-		const [first, second, third] = ids.map(({ email }) => email);
+			ids.push(id);
+		};
+		for (const name of ["ada", "bob", "cyd"]) await joins(name);
 		site.answers((_, nth) => (nth === 1 ? "sent" : "held"));
 		await site.issued("send");
 		await site.work();
-		expect(site.to()).toEqual([first]);
-		const link = new URL(
-			await Effect.runPromise(linkTo("leave", ids[1]?.id ?? "")),
-		);
-		await site.leaves(link.href);
+		expect(site.to()).toEqual(["ada@example.com"]);
+		await site.leaves(await Effect.runPromise(linkTo("leave", ids[1] ?? "")));
 		await site.leaves(site.delivered()[0]?.text ?? "");
-		for (let id = ""; id < (ids[2]?.id ?? ""); ) {
-			if (id !== "") {
-				await site.leaves(await Effect.runPromise(linkTo("leave", id)));
-			}
-			site.pass(DAY + 1_000);
-			id = await site.asks(first ?? "");
-			await site.confirms(id);
-		}
+		site.pass(DAY + 1_000);
+		await joins("ada");
+		expect(ids).toEqual([...new Set(ids)].sort());
 		site.answers(() => "sent");
 		await site.work();
-		expect(site.to()).toEqual([first, third].sort());
-		expect(site.to()).not.toContain(second);
+		expect(site.to()).toEqual(["ada@example.com", "cyd@example.com"]);
 		expect(await site.state()).toMatchObject({ stage: "done", sent: 2 });
 	}));
 

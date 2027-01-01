@@ -15,6 +15,7 @@ import {
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { health } from "../../modules/Journal/services/health.ts";
+import { registerRoutes as registerMailingListRoutes } from "../../modules/MailingList/routes.ts";
 import { environment, trustProxy } from "../../providers/env/env.ts";
 import { handle, tooMany } from "../../providers/offers/offers.ts";
 import {
@@ -122,6 +123,7 @@ export function buildApp() {
 		handler: handle(health),
 	});
 	mountWebClient(app);
+	registerMailingListRoutes(app);
 	// psytogen:routes
 	app.register(fastifyTRPCPlugin, {
 		prefix: "/trpc",
