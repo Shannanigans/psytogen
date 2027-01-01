@@ -45,3 +45,5 @@
 0.14.0+3997941c83c8 add page confirm --path /mailing-list/confirm --render server
 0.14.0+3997941c83c8 add page leave --path /mailing-list/leave --render server
 0.14.0+3997941c83c8 add table MailingList.confirmation
+0.14.0+3997941c83c8 add flow MailingList.issue --start-only
+0.14.0+3997941c83c8 add surface MailingList.issue --binding command

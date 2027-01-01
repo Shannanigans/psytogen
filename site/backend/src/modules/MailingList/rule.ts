@@ -12,6 +12,13 @@ export const JOIN_REFUSED = {
 	next: "ask whoever runs this project to let you",
 };
 
+export const mayIssue = rule(({ source }) => source === "command");
+
+export const ISSUE_REFUSED = {
+	reason: "an issue is sent from a terminal alone",
+	next: "run pnpm command mailingList.issue there",
+};
+
 /** One wording for a link altered, made to take an address off, used, past its days or taken off. */
 export const LINK_SPENT = {
 	reason: "this link no longer confirms an address",

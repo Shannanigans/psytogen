@@ -38,6 +38,12 @@ export const settings = {
 		// psytogen:external
 	],
 	reader: "fastify-trpc",
+	optOuts: [
+		{
+			file: "backend/src/modules/MailingList/rule.ts",
+			why: "mayIssue admits a command alone, whoever runs it; no word of the rule vocabulary tells a caller's source",
+		},
+	],
 	// psytogen:settings
 };
 

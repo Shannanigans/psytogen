@@ -1,6 +1,7 @@
 import type { Rebuild, Registration } from "@psytogen/runtime";
 import { deps } from "./deps.ts";
 import * as facts from "./facts.ts";
+import { definition as mailingListIssue } from "./flows/issue.ts";
 import { definition as mailingListJoin } from "./flows/join.ts";
 import { definition as mailingListKeep } from "./flows/keep.ts";
 import { verifyLinks } from "./gateways/links.ts";
@@ -15,6 +16,7 @@ export const registration: Registration = {
 	flows: [
 		mailingListJoin(deps),
 		mailingListKeep(deps),
+		mailingListIssue(deps),
 		// psytogen:flows
 	],
 	standing: ["MailingList.keep"],

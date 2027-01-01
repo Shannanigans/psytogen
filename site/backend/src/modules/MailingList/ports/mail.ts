@@ -5,11 +5,13 @@ export interface Message {
 	readonly to: string;
 	readonly subject: string;
 	readonly text: string;
+	readonly headers?: Readonly<Record<string, string>>;
 	/** The same on every attempt at one message, so a repeat is dropped. */
 	readonly key: string;
 }
 
-export type Sent = "sent" | "refused" | "unreachable";
+/** `refused`: this message is not taken. `held`: none is taken now, and this one was not sent. `unreachable`: nobody knows whether it was sent. */
+export type Sent = "sent" | "refused" | "held" | "unreachable";
 
 export interface Mail {
 	/** Why a message was not sent goes to the log and names no address. */

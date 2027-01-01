@@ -12,3 +12,6 @@ export const LINK_LASTS_MS = 7 * DAY;
 export const UNCONFIRMED_AT_MOST_MS = 8 * DAY;
 
 export const SILENT_AT_MOST_MS = 365 * DAY;
+
+/** Resend drops a repeat of a message's key for 24 hours; past that a repeat is a second mail. */
+export const REPEAT_DROPPED_MS = 23 * 60 * 60 * 1000;

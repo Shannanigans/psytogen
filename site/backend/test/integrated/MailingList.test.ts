@@ -21,7 +21,6 @@ import { confirm } from "../../src/modules/MailingList/services/confirm.ts";
 import { joinStart } from "../../src/modules/MailingList/services/joinStart.ts";
 import { leave } from "../../src/modules/MailingList/services/leave.ts";
 import { tidy } from "../../src/modules/MailingList/services/tidy.ts";
-import { insertSending } from "../../src/modules/MailingList/tables/sending.ts";
 import { useFlowStore, useFlows } from "../../src/providers/offers/offers.ts";
 import { callerOn } from "../callers.ts";
 import { withTestDatabase } from "../database.ts";
@@ -135,15 +134,7 @@ function siteOn(real: PostgresStore) {
 			),
 		sent: (daysAgo: number) =>
 			run(
-				runService(
-					{
-						...tidy,
-						run: () => insertSending("one", Date.now() + ahead - daysAgo * DAY),
-					} as unknown as typeof tidy,
-					{},
-					visitor,
-					store,
-				),
+				real.sql`INSERT INTO "sending" (id, subject, digest, fixed, stage, began, at, sent, refused, unknown, unsent) SELECT 'one', 'One', 'one', true, 'done', at, at, 1, 0, 0, 0 FROM (SELECT ${new Date(Date.now() + ahead - daysAgo * DAY)}::timestamptz AS at) AS t`,
 			),
 		tidy: () => run(runService(tidy, {}, visitor, store)),
 		rows: () =>

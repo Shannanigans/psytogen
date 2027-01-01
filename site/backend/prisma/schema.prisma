@@ -103,8 +103,19 @@ model Subscriber {
 }
 
 model Sending {
-  id String   @id
-  at DateTime @db.Timestamptz(3)
+  id      String    @id
+  subject String
+  digest  String
+  text    String?
+  fixed   Boolean
+  stage   String
+  trouble String?
+  began   DateTime  @db.Timestamptz(3)
+  at      DateTime? @db.Timestamptz(3)
+  sent    Int
+  refused Int
+  unknown Int
+  unsent  Int
 
   @@map("sending")
 }

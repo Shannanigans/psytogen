@@ -90,3 +90,47 @@ export const deleteOverdue = repository(
 				sql`DELETE FROM "subscriber" WHERE (NOT confirmed AND asked <= ${new Date(at.unconfirmed)}) OR (SELECT greatest((SELECT max(at) FROM "sending"), (SELECT min(asked) FROM "subscriber"))) <= ${new Date(at.silent)}`,
 		),
 );
+
+export const readConfirmed = repository(
+	(id: string): Effect.Effect<string | undefined, never, JournalStore> =>
+		Effect.gen(function* () {
+			const [row] = yield* query(
+				(sql) =>
+					sql<
+						Pick<Subscriber, "email">
+					>`SELECT email FROM "subscriber" WHERE id = ${id} AND confirmed`,
+			);
+			return row?.email;
+		}),
+);
+
+/** Entries asked for after `before` are left out: a person who left and joined again meanwhile has another id, and may have been mailed. */
+export const readConfirmedAfter = repository(
+	(page: {
+		readonly after: string;
+		readonly before: Date;
+		readonly limit: number;
+	}): Effect.Effect<string[], never, JournalStore> =>
+		Effect.gen(function* () {
+			const rows = yield* query(
+				(sql) =>
+					sql<
+						Pick<Subscriber, "id">
+					>`SELECT id FROM "subscriber" WHERE confirmed AND asked < ${page.before} AND id > ${page.after} ORDER BY id LIMIT ${page.limit}`,
+			);
+			return rows.map(({ id }) => id);
+		}),
+);
+
+export const countConfirmed = repository(
+	(): Effect.Effect<number, never, JournalStore> =>
+		Effect.gen(function* () {
+			const [row] = yield* query(
+				(sql) =>
+					sql<{
+						n: number;
+					}>`SELECT count(*)::int AS n FROM "subscriber" WHERE confirmed`,
+			);
+			return row?.n ?? 0;
+		}),
+);

@@ -9,7 +9,7 @@ const EXCERPTS = [
 		name: "fact",
 		first: "export const Asked = Schema.Struct({",
 		last: "export type Fact = typeof Fact.Type;",
-		lines: 22,
+		lines: 27,
 	},
 	{
 		file: "backend/src/modules/MailingList/state.ts",

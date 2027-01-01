@@ -16,7 +16,8 @@ export function decide({ stage }: State, command: Command): Fact[] {
 			return stage === "asked" ? [{ type: "MailingListConfirmed", id }] : [];
 		case "remove":
 			return stage === "asked" ||
-				(stage === "confirmed" && command.why === "left")
+				(stage === "confirmed" &&
+					(command.why === "left" || command.why === "refused"))
 				? [{ type: "MailingListRemoved", id, why: command.why }]
 				: [];
 	}

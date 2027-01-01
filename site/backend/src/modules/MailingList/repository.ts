@@ -1,4 +1,6 @@
 import {
+	flowOn,
+	holderOf,
 	JournalStore,
 	readFact,
 	repository,
@@ -40,5 +42,16 @@ export const load = repository(
 export const append = repository(
 	(id: string, facts: ReadonlyArray<Fact>, after: number) =>
 		stage({ entityId: entityId(id), facts, after, versions, schema: Fact }),
+);
+
+/** An issue's flow that the engine holds goes on only by a `retry`. */
+export const isHeld = repository(
+	(flow: string, id: string): Effect.Effect<boolean, never, JournalStore> =>
+		Effect.gen(function* () {
+			const store: StoreReads = yield* JournalStore;
+			const holder = yield* Effect.orDie(holderOf(store, flowOn(flow, id)));
+			const row = yield* Effect.orDie(store.instance(holder));
+			return row?.state === "held";
+		}),
 );
 // psytogen:repository

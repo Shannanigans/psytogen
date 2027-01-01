@@ -92,3 +92,19 @@ older release wrote it.
   default): the runtime, the gates and the standing rules; each `psytogen add`
   writes its own lines there.
 - `docs/`: the model, the roadmap, the board of briefs and the way of working.
+
+## Sending an issue to the mailing list
+
+Live, in the shell that `pnpm command deploy.shell` opens; on this machine, where `pnpm dev` runs. Put the text in a file, plain text, and then, in this order:
+
+```sh
+pnpm command mailingList.issue --issue 1.2.3 --subject "Psytogen 1.2.3" --text /tmp/issue.txt
+pnpm command mailingList.issue --issue 1.2.3 --subject "Psytogen 1.2.3" --text /tmp/issue.txt --preview you@example.com
+pnpm command mailingList.issue --issue 1.2.3 --subject "Psytogen 1.2.3" --text /tmp/issue.txt --send
+```
+
+The first sends nothing: it shows the mail and how many it would go to. The second mails it to the one address you name. The third sends it to every confirmed address, and waits to say how many were sent to.
+
+The server sends it, so the command may be closed meanwhile. If it says that the sending is not done, type the same line again: it goes on where it stopped, and nobody is mailed twice. An issue is known by the name `--issue` gives it. Until a mail of it has gone out, its subject and text may be changed by running it with others; after that, others are refused under that name. Another name is another issue, and everybody would be mailed again.
+
+It exits 0 when every address was sent to, 1 when one was not, and 75 while the sending tries again by itself.

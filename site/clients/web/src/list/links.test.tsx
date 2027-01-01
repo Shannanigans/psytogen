@@ -37,3 +37,21 @@ test.each([
 		expect(pressed.mock.calls).toEqual([[{ token: "the-token" }]]);
 	},
 );
+
+test("a mail program's one-click post to the link takes its address off, with no page opened, no session and no origin", async () => {
+	const leave = vi.fn(async () => ({}));
+	const context = new RouterContextProvider();
+	context.set(callerContext, { mailingList: { leave } } as never);
+	const { query } = createStaticHandler([
+		{ path: "/link", ...LeavePage } as never,
+	]);
+	const answered = (await query(
+		new Request("https://site.example.com/link?token=the-token", {
+			method: "POST",
+			body: new URLSearchParams({ "List-Unsubscribe": "One-Click" }),
+		}),
+		{ requestContext: context },
+	)) as StaticHandlerContext;
+	expect(answered.statusCode).toBe(200);
+	expect(leave.mock.calls).toEqual([[{ token: "the-token" }]]);
+});

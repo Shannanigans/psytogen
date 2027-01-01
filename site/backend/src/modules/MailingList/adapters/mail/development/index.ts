@@ -15,12 +15,14 @@ export const development = adapter(mailPort, "development", (): Mail => {
 		);
 	}
 	return {
-		send: ({ to, subject, text, key }) =>
+		send: ({ to, subject, text, headers = {}, key }) =>
 			Effect.sync(() => {
 				mkdirSync(WRITTEN, { recursive: true });
 				writeFileSync(
 					join(WRITTEN, `${key}.txt`),
-					`To: ${to}\nSubject: ${subject}\n\n${text}`,
+					`${Object.entries({ To: to, Subject: subject, ...headers })
+						.map(([name, value]) => `${name}: ${value}\n`)
+						.join("")}\n${text}`,
 				);
 				return "sent" as const;
 			}),

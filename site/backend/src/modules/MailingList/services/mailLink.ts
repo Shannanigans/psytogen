@@ -20,7 +20,7 @@ export const mailLink = service({
 			const { state } = yield* load(id);
 			if (held === undefined || state.stage !== "asked") return "gone";
 			yield* touchConfirmation(press, yield* now());
-			return yield* mail({
+			const came = yield* mail({
 				to: held.email,
 				key: press,
 				...confirmation({
@@ -29,5 +29,6 @@ export const mailLink = service({
 					until: held.asked.getTime() + LINK_LASTS_MS,
 				}),
 			});
+			return came === "held" ? "unreachable" : came;
 		}),
 });

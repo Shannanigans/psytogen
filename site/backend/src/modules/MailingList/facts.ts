@@ -12,7 +12,12 @@ export const Confirmed = Schema.Struct({
 	id: Schema.String,
 });
 
-export const Why = Schema.Literals(["left", "unconfirmed", "unmailed"]);
+export const Why = Schema.Literals([
+	"left",
+	"unconfirmed",
+	"unmailed",
+	"refused",
+]);
 export type Why = typeof Why.Type;
 
 export const Removed = Schema.Struct({

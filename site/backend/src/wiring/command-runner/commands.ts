@@ -1,12 +1,14 @@
 import { type CommandIo, describeFailure, shown } from "@psytogen/flow";
 import { COMMANDS as deployCommands } from "../../modules/Deploy/commands/index.ts";
 import { COMMANDS as journalCommands } from "../../modules/Journal/commands/index.ts";
+import { COMMANDS as mailingListCommands } from "../../modules/MailingList/commands/index.ts";
 import type { Command } from "../../providers/command/command.ts";
 // psytogen:registry-imports
 
 export const commands: readonly Command[] = [
 	...deployCommands,
 	...journalCommands,
+	...mailingListCommands,
 	// psytogen:registries
 ];
 
