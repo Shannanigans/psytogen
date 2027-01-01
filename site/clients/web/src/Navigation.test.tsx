@@ -3,8 +3,9 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub } from "react-router";
 import { expect, test } from "vitest";
 import { DocumentationRail, Navigation } from "./Navigation.tsx";
+import { READING_ORDER } from "./sections.ts";
 
-function currentAt(path: string) {
+function drawn(path: string): string {
 	const Stub = createRoutesStub([
 		{
 			path: "*",
@@ -16,10 +17,13 @@ function currentAt(path: string) {
 			),
 		},
 	]);
-	const html = renderToString(<Stub initialEntries={[path]} />);
-	return [...html.matchAll(/<a ([^>]*aria-current="page"[^>]*)>([^<]*)</g)].map(
-		([, , text]) => text,
-	);
+	return renderToString(<Stub initialEntries={[path]} />);
+}
+
+function currentAt(path: string) {
+	return [
+		...drawn(path).matchAll(/<a ([^>]*aria-current="page"[^>]*)>([^<]*)</g),
+	].map(([, , text]) => text);
 }
 
 test.each([
@@ -46,3 +50,24 @@ test.each([urls.home(), urls.start(), "/docsy"])(
 		expect(currentAt(path)).toEqual([]);
 	},
 );
+
+test.each([
+	[urls.docflows(), "Writing a flow"],
+	[urls.harness(), "Harness: coding agents"],
+])(
+	"at %s the button over a narrow rail is shut and says %s, the page that is open",
+	(path, title) => {
+		expect(drawn(path)).toMatch(
+			new RegExp(
+				`<button[^>]*aria-expanded="false"[^>]*><span>${title}</span>`,
+			),
+		);
+	},
+);
+
+test("every page of the documentation has a line in the rail, whichever is open", () => {
+	const html = drawn(urls.docwaits());
+	expect(
+		READING_ORDER.filter((path) => !html.includes(`href="${path}"`)),
+	).toEqual([]);
+});

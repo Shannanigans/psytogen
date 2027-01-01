@@ -161,6 +161,10 @@
 	font-size: 11px;
 }
 
+.fold {
+	display: none;
+}
+
 .doc-rail ol {
 	list-style: none;
 	padding: 0;
@@ -182,6 +186,10 @@
 .doc-rail .inside a {
 	padding-left: 34px;
 	font-size: 12px;
+}
+
+.doc-rail .elsewhere {
+	display: none;
 }
 
 .doc-rail li a:hover {
@@ -438,27 +446,94 @@ kbd {
 	.doc-rail {
 		border: 0;
 		border-bottom: 1px solid var(--seam);
-		padding: 14px 0 0;
+		padding: 0;
+	}
+
+	.doc-rail .label {
+		display: none;
+	}
+
+	.fold {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		width: 100%;
+		min-height: 48px;
+		padding: 0 16px;
+		font-size: 13px;
+		text-align: left;
+		color: var(--bright);
+	}
+
+	.fold span + span {
+		flex: none;
+		color: var(--blue-t);
+	}
+
+	.fold span + span::after {
+		content: "";
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		margin: 0 2px 3px 10px;
+		border: solid currentColor;
+		border-width: 0 1px 1px 0;
+		transform: rotate(45deg);
+	}
+
+	.fold[aria-expanded="true"] span + span::after {
+		margin-bottom: -1px;
+		transform: rotate(225deg);
 	}
 
 	.doc-rail ol {
-		display: flex;
-		overflow-x: auto;
-		margin-top: 6px;
-		scrollbar-width: none;
+		margin: 0;
+		padding: 4px 0 8px;
+		border-top: 1px solid var(--seam);
 	}
 
-	.doc-rail li {
-		flex: none;
+	.doc-rail li a {
+		padding: 12px 16px;
 	}
 
 	.doc-rail .inside a {
-		padding: 9px 18px;
+		padding-left: 34px;
 		font-size: 13px;
 	}
 
-	.doc-rail li a[aria-current="page"] {
-		box-shadow: inset 0 -3px var(--bright);
+	.doc-rail .elsewhere {
+		display: list-item;
+	}
+
+	.colophon a {
+		padding: 11px 0;
+	}
+
+	.colophon nav {
+		gap: 0 24px;
+	}
+}
+
+@media (max-width: 1100px) and (scripting: enabled) {
+	button.fold[aria-expanded="false"] ~ * {
+		display: none;
+	}
+}
+
+@media (max-width: 1100px) and (scripting: none) {
+	.fold {
+		display: none;
+	}
+}
+
+@media (hover: none) and (pointer: coarse) {
+	:root {
+		--bar: 0px;
+	}
+
+	.key-bar {
+		display: none;
 	}
 }
 

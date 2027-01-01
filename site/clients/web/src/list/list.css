@@ -172,18 +172,27 @@ main:has(> .join:only-child) {
 	}
 }
 
-@media (max-width: 700px) {
-	.join {
-		grid-template-columns: minmax(0, 1fr);
-		padding: 48px 16px;
+/* iOS enlarges the page around a field whose text is smaller. */
+@media (max-width: 1100px) {
+	.control input {
+		font-size: 16px;
 	}
+}
 
+@media (max-width: 860px) {
 	.join-row {
 		flex-direction: column;
 	}
 
 	.join-row .control:first-child {
 		flex: none;
+	}
+}
+
+@media (max-width: 700px) {
+	.join {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 48px 16px;
 	}
 
 	.link-page {

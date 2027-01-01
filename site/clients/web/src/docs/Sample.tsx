@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { marked } from "../marked.ts";
 import { Coloured } from "./Code.tsx";
 import { SAMPLES } from "./samples.ts";
 
@@ -25,7 +26,7 @@ export function Sample({
 			{code ? (
 				<Coloured source={text} />
 			) : (
-				<pre className={columns ? "columns" : "wrapped"}>{text}</pre>
+				<pre className={columns ? "columns" : "wrapped"}>{marked(text)}</pre>
 			)}
 		</figure>
 	);

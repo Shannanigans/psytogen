@@ -131,7 +131,9 @@ test("each sample is shown whole and once, and holds no path of the machine it w
 	const samples = readdirSync(SAMPLES).map((file) =>
 		readFileSync(join(SAMPLES, file), "utf8").trimEnd(),
 	);
-	expect(shown.toSorted()).toEqual(samples.toSorted());
+	expect(
+		shown.map((text) => text.replaceAll("\u00a0", " ")).toSorted(),
+	).toEqual(samples.toSorted());
 	for (const sample of samples) {
 		expect(sample).not.toMatch(/\/(Users|home)\//);
 		expect(sample).not.toMatch(/https?:\/\/(?!(?:127\.0\.0\.1|localhost):)/);

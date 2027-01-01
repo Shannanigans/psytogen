@@ -690,11 +690,15 @@ a.word {
 	padding: 0;
 }
 
-.beside > div {
+.sub.adjacent {
+	flex-flow: row nowrap;
+}
+
+.adjacent > div {
 	display: grid;
 }
 
-.beside > .next {
+.adjacent > .next {
 	margin-left: auto;
 	text-align: right;
 }
@@ -777,8 +781,7 @@ a.word {
 
 @media (max-width: 760px) {
 	.table thead {
-		position: absolute;
-		clip-path: inset(50%);
+		display: none;
 	}
 
 	.table tr {
@@ -798,5 +801,91 @@ a.word {
 	.table td::before {
 		content: attr(data-column);
 		color: var(--low);
+	}
+}
+
+@media (max-width: 1100px) {
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
+	.label {
+		font-size: 12px;
+		letter-spacing: 0.1em;
+		overflow-wrap: anywhere;
+	}
+
+	.label code,
+	.table td code {
+		font-size: 12px;
+	}
+
+	.rail .nav {
+		min-height: 44px;
+	}
+
+	.ref a {
+		display: inline-block;
+		padding: 11px 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* Out of the line, the arrow never wraps to one of its own. */
+	.ref .external {
+		padding-right: 1.15em;
+	}
+
+	.ref .external svg {
+		position: absolute;
+		margin-top: 0.5em;
+	}
+
+	.feature dt a {
+		display: inline-block;
+		padding: 13px 0;
+		margin: -13px 0;
+	}
+
+	.ref {
+		align-items: baseline;
+		row-gap: 0;
+	}
+
+	.sub.adjacent {
+		padding: 24px 0;
+	}
+
+	/* The ground's own colour moves with the text and covers the shade at the end that is reached. */
+	.sample pre,
+	.sample pre.code,
+	.doc pre,
+	.diagram-box:not(:focus-visible) {
+		--under: var(--pane);
+		background:
+			linear-gradient(to right, var(--under) 40%, transparent) 0 0 / 48px 100%
+			local,
+			linear-gradient(to left, var(--under) 40%, transparent) 100% 0 / 48px 100%
+			local,
+			linear-gradient(to right, var(--seam2), transparent) 0 0 / 20px 100%,
+			linear-gradient(to left, var(--seam2), transparent) 100% 0 / 20px 100%,
+			var(--under);
+		background-repeat: no-repeat;
+	}
+
+	.sample pre.code {
+		--under: var(--code-ground);
+	}
+}
+
+@media (max-width: 720px) {
+	.intro {
+		gap: 14px;
+		padding-top: 32px;
+		padding-bottom: 32px;
+	}
+
+	.rail {
+		padding: 24px 0 12px;
 	}
 }

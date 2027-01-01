@@ -268,14 +268,44 @@
 		border-bottom: 1px solid var(--seam2);
 	}
 
-	.docs .p-cmd .scroll {
-		flex: none;
-		height: 286px;
+	.docs .ph {
+		flex-wrap: wrap;
+		gap: 0 16px;
+		height: auto;
+		min-height: 44px;
 	}
 
-	.docs .p-tree .scroll {
+	.docs .p-doc .ph {
+		padding: 8px 18px;
+	}
+
+	.docs .fold {
+		padding: 0 18px;
+	}
+
+	.docs .ph span {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	.docs :is(.p-cmd, .p-tree) .scroll {
 		flex: none;
-		height: 390px;
+		height: min(60svh, 520px);
+		border-top: 1px solid var(--seam);
+	}
+
+	.docs .scroll {
+		overscroll-behavior: auto;
+	}
+
+	.docs .row,
+	.docs .tree .row {
+		height: 40px;
+	}
+
+	.docs .gh,
+	.docs .row .mk {
+		font-size: 12px;
 	}
 
 	.docs .foot {
@@ -293,7 +323,13 @@
 	}
 
 	.doc pre {
-		font-size: 11px;
+		font-size: 12px;
 		padding-left: 12px;
+	}
+}
+
+@media (max-width: 1100px) and (scripting: enabled) {
+	.docs :is(.p-cmd, .p-tree) .ph {
+		display: none;
 	}
 }

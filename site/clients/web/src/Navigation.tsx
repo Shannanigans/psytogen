@@ -1,11 +1,18 @@
 import { urls } from "@site/backend/paths/web";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { GUIDES } from "./docs/guides.ts";
 import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "./docs/pages.ts";
 import { External } from "./External.tsx";
+import { useFold } from "./Fold.tsx";
 import { Glide } from "./Glide.tsx";
-import { pathOf, SECTIONS, sectionAt } from "./sections.ts";
+import {
+	pathOf,
+	SECTIONS,
+	type Section,
+	sectionAt,
+	titleOf,
+} from "./sections.ts";
 import { REPOSITORY } from "./source.ts";
 import { ThemeChoice } from "./Theme.tsx";
 import { Wordmark } from "./Wordmark.tsx";
@@ -39,35 +46,32 @@ export function DocumentationRail() {
 	/** The server is never told the hash: the first render marks what the server's did. */
 	const [told, setTold] = useState("");
 	useEffect(() => setTold(hash), [hash]);
-	const list = useRef<HTMLOListElement>(null);
+	const [open, setOpen] = useState(false);
+	const { shut, fold } = useFold(open, setOpen);
 	const current = sectionAt(pathname, told);
 	const here = pathOf(pathname);
 	const inside = current?.holds?.includes(here) ?? false;
-	const under = HELD.filter(
-		({ path }) =>
-			inside &&
-			(path === here || (current?.lists && current.holds?.includes(path))),
-	);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: another page is another current line
-	useEffect(() => {
-		const line = list.current?.querySelector<HTMLElement>(
-			"[aria-current=page]",
-		);
-		if (list.current && line)
-			list.current.scrollLeft = (line.parentElement?.offsetLeft ?? 0) - 18;
-	}, [pathname, told]);
+	const isNear = (section: Section, path: string) =>
+		section === current &&
+		inside &&
+		(path === here || section.lists !== undefined);
 	return (
 		<nav className="doc-rail" aria-labelledby="documentation">
 			<p className="label" id="documentation">
 				Documentation
 			</p>
-			<ol ref={list}>
+			{fold(
+				inside ? titleOf(here) : (current?.name ?? "Documentation"),
+				"All pages",
+			)}
+			<ol>
 				<Glide over="a" />
 				{SECTIONS.map((section) => (
 					<Fragment key={section.name}>
 						<li>
 							<Link
 								to={section.to}
+								onClick={shut}
 								aria-current={
 									section !== current ? undefined : inside ? "true" : "page"
 								}
@@ -75,17 +79,24 @@ export function DocumentationRail() {
 								{section.name}
 							</Link>
 						</li>
-						{section === current &&
-							under.map(({ path, title }) => (
-								<li className="inside" key={path}>
+						{HELD.filter(({ path }) => section.holds?.includes(path)).map(
+							({ path, title }) => (
+								<li
+									className={
+										isNear(section, path) ? "inside" : "inside elsewhere"
+									}
+									key={path}
+								>
 									<Link
 										to={path}
+										onClick={shut}
 										aria-current={path === here ? "page" : undefined}
 									>
 										{title}
 									</Link>
 								</li>
-							))}
+							),
+						)}
 					</Fragment>
 				))}
 			</ol>

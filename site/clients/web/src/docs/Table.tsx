@@ -31,7 +31,7 @@ export function Table({
 					<tr key={key}>
 						{columns.map((column, at) => (
 							<td key={column} data-column={column}>
-								{cells[at]}
+								<div>{cells[at]}</div>
 							</td>
 						))}
 					</tr>

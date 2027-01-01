@@ -25,7 +25,7 @@ const RULES = [...CSS.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(
 	}),
 );
 
-test("no two stylesheets style one class, since every page loads them all", () => {
+test("no two stylesheets begin a rule with one class, since every page loads them all, but where one draws within the other's part", () => {
 	const sheets = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter(
 		(path) => path.endsWith(".css"),
 	);
@@ -34,10 +34,18 @@ test("no two stylesheets style one class, since every page loads them all", () =
 		for (const [, name = ""] of readFileSync(
 			new URL(sheet, SRC),
 			"utf8",
-		).matchAll(/^\.([\w-]+)(?:,| \{)$/gm))
+		).matchAll(/^\t*\.([\w-]+)[^;\n]*[,{]$/gm))
 			styledBy.set(name, (styledBy.get(name) ?? new Set()).add(sheet));
-	expect(styledBy.size).toBeGreaterThan(0);
-	expect([...styledBy].filter(([, by]) => by.size > 1)).toEqual([]);
+	expect(
+		Object.fromEntries(
+			[...styledBy]
+				.filter(([, by]) => by.size > 1)
+				.map(([name, by]) => [name, [...by].toSorted()]),
+		),
+	).toEqual({
+		doc: ["explorer/explorer.css", "site.css"],
+		map: ["hero/hero.css", "walk/walk.css"],
+	});
 });
 
 describe("the masthead keeps its place", () => {

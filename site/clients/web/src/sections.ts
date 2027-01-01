@@ -29,7 +29,7 @@ export interface Section {
 	readonly press: string;
 	/** Pages without a line of their own in the rail, shown under this one. */
 	readonly holds?: readonly string[];
-	/** Whether the rail lists every page it holds while one of them is open. */
+	/** Whether a wide screen's rail lists every page it holds while one of them is open. A narrow one's lists every page always. */
 	readonly lists?: true;
 }
 

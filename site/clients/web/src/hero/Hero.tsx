@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Word } from "../docs/Word.tsx";
 import { type Bound, usePageKeys } from "../keys/bound.ts";
+import { marked } from "../marked.ts";
 import { Wordmark } from "../Wordmark.tsx";
 import { MapView } from "./MapView.tsx";
 import {
@@ -74,7 +75,7 @@ function Readout({ made, toggle }: { made: boolean; toggle: () => void }) {
 							className={line.startsWith("~") ? "chgd step" : "step"}
 							style={{ "--n": 3 + i } as object}
 						>
-							{line}
+							{marked(line)}
 						</div>
 					))}
 				</div>
@@ -190,7 +191,9 @@ export function Hero() {
 						over === null ? undefined : Number(over.getAttribute("data-card")),
 					);
 				}}
-				onPointerLeave={() => setCard(undefined)}
+				onPointerLeave={({ pointerType }) => {
+					if (pointerType !== "touch") setCard(undefined);
+				}}
 				onBlur={() => setCard(undefined)}
 				onKeyDown={(event) => {
 					const key = event.key.toLowerCase();

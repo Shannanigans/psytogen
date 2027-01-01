@@ -8,7 +8,9 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
+import { useFold } from "../Fold.tsx";
 import { Glide } from "../Glide.tsx";
 import { type Bound, usePageKeys } from "../keys/bound.ts";
 import {
@@ -36,8 +38,6 @@ import { FIRST, Manual } from "./Manual.tsx";
 const useLaidOut =
 	typeof document === "undefined" ? useEffect : useLayoutEffect;
 
-const ROW = 24;
-
 function bringIntoView(pane: HTMLElement, row: HTMLElement | null) {
 	if (row === null) return;
 	const top = row.offsetTop;
@@ -52,12 +52,17 @@ function Commands({
 	command,
 	path,
 	pick,
+	open,
+	turn,
 }: {
 	pane: RefObject<HTMLDivElement | null>;
 	command: Command;
 	path: string | undefined;
 	pick: (command: Command) => void;
+	open: boolean;
+	turn: (open: boolean) => void;
 }) {
+	const { shut, fold } = useFold(open, turn);
 	const touched = useMemo(
 		() => (path === undefined ? undefined : commandsOf(path)),
 		[path],
@@ -69,13 +74,14 @@ function Commands({
 				host,
 				host.querySelector(touched === undefined ? ".sel" : ".w"),
 			);
-	}, [command, touched, pane]);
+	}, [command, touched, pane, open]);
 	return (
 		<section className="pane p-cmd" aria-labelledby="commands">
 			<div className="ph">
 				<h2 id="commands">Commands</h2>
 				<span>{COMMANDS.length}</span>
 			</div>
+			{fold(command, `All ${COMMANDS.length} commands`)}
 			<div
 				className="scroll cmds"
 				role="listbox"
@@ -86,7 +92,9 @@ function Commands({
 				onClick={(event) => {
 					const row = (event.target as Element).closest("[data-command]");
 					const chosen = commandAt(row?.getAttribute("data-command") ?? "");
-					if (chosen !== undefined) pick(chosen);
+					if (chosen === undefined) return;
+					pick(chosen);
+					shut();
 				}}
 				onKeyDown={(event) => {
 					const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -166,12 +174,17 @@ function Files({
 	command,
 	path,
 	pick,
+	unfolded,
+	unfold,
 }: {
 	pane: RefObject<HTMLDivElement | null>;
 	command: Command;
 	path: string | undefined;
 	pick: (path: string) => void;
+	unfolded: boolean;
+	unfold: (unfolded: boolean) => void;
 }) {
+	const { fold } = useFold(unfolded, unfold);
 	const [open, setOpen] = useState(() => openFor(command));
 	const entries = useMemo(() => entriesOf(open), [open]);
 	const marks = useMemo(
@@ -188,10 +201,11 @@ function Files({
 		const rows = entriesOf(opened);
 		const at = rows.findIndex((entry) => lit.has(entry.path));
 		const above = rows[at]?.path.replace(/\/?[^/]*$/, "");
-		const most = at * ROW - host.clientHeight + 5 * ROW;
+		const row = host.querySelector<HTMLElement>(".row")?.offsetHeight ?? 0;
+		const most = (at + 5) * row - host.clientHeight;
 		host.scrollTop =
 			most > 0
-				? Math.max(most, rows.findIndex(({ path }) => path === above) * ROW)
+				? Math.max(most, rows.findIndex(({ path }) => path === above) * row)
 				: 0;
 	}, [command, pane]);
 	useLaidOut(() => {
@@ -203,6 +217,13 @@ function Files({
 		if (path !== undefined && shown && pane.current)
 			bringIntoView(pane.current, pane.current.querySelector(".sel"));
 	}, [path, shown, pane]);
+	useLaidOut(() => {
+		if (unfolded && pane.current)
+			bringIntoView(
+				pane.current,
+				pane.current.querySelector(".sel, .w:not(.dir)"),
+			);
+	}, [unfolded, pane]);
 
 	const turn = (entry: Entry, to = !open.has(entry.path)) =>
 		setOpen((now) => {
@@ -237,6 +258,7 @@ function Files({
 				<h2 id="files">{PROJECT}/</h2>
 				<span>{FILES.length} files</span>
 			</div>
+			{fold(`${PROJECT}/`, `${FILES.length} files`)}
 			<div
 				className={marks.size > 0 ? "scroll tree on" : "scroll tree"}
 				role="tree"
@@ -322,6 +344,7 @@ export function Explorer() {
 	const navigate = useNavigate();
 	const [command, setCommand] = useState<Command>(FIRST);
 	const [path, setPath] = useState<string>();
+	const [unfolded, setUnfolded] = useState<"commands" | "files">();
 	const commands = useRef<HTMLDivElement>(null);
 	const files = useRef<HTMLDivElement>(null);
 	const manual = useRef<HTMLDivElement>(null);
@@ -360,12 +383,18 @@ export function Explorer() {
 				{
 					press: "c",
 					help: "commands, then ↑ ↓",
-					run: () => commands.current?.focus(),
+					run: () => {
+						flushSync(() => setUnfolded("commands"));
+						commands.current?.focus();
+					},
 				},
 				{
 					press: "f",
 					help: "files, then arrows",
-					run: () => files.current?.focus(),
+					run: () => {
+						flushSync(() => setUnfolded("files"));
+						files.current?.focus();
+					},
 				},
 				{
 					press: "d",
@@ -391,7 +420,10 @@ export function Explorer() {
 						label: file,
 						hint: "",
 						run: () => {
-							setPath(file);
+							flushSync(() => {
+								setPath(file);
+								setUnfolded("files");
+							});
 							files.current?.focus();
 						},
 					})),
@@ -403,8 +435,22 @@ export function Explorer() {
 
 	return (
 		<div className="docs">
-			<Commands pane={commands} command={command} path={path} pick={pick} />
-			<Files pane={files} command={command} path={path} pick={setPath} />
+			<Commands
+				pane={commands}
+				command={command}
+				path={path}
+				pick={pick}
+				open={unfolded === "commands"}
+				turn={(to) => setUnfolded(to ? "commands" : undefined)}
+			/>
+			<Files
+				pane={files}
+				command={command}
+				path={path}
+				pick={setPath}
+				unfolded={unfolded === "files"}
+				unfold={(to) => setUnfolded(to ? "files" : undefined)}
+			/>
 			<section className="pane p-doc" aria-labelledby="command">
 				<div className="ph">
 					<h2 id="command">{command}</h2>

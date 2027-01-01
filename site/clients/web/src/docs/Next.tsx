@@ -8,7 +8,7 @@ export function Next() {
 	const previous = READING_ORDER[at - 1];
 	const next = READING_ORDER[at + 1];
 	return (
-		<nav className="sub ref beside" aria-label="Previous and next page">
+		<nav className="sub ref adjacent" aria-label="Previous and next page">
 			{previous && (
 				<div>
 					<span className="label">Previous</span>
