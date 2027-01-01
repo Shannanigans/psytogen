@@ -35,7 +35,7 @@ export default defineRailway(() => {
 			SITE_ORIGIN: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
 		},
 	});
-	return project("site", {
+	return project("psytogen-site", {
 		resources: [db, server],
 	});
 });
