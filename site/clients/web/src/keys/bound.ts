@@ -25,21 +25,29 @@ export interface PageKeys {
 }
 
 const NONE: PageKeys = { keys: [] };
+const parts = new Set<PageKeys>();
 let held: PageKeys = NONE;
 const told = new Set<() => void>();
 
-function hold(next: PageKeys): void {
-	held = next;
+function gather(): void {
+	const all = [...parts];
+	const find = all.find((part) => part.find !== undefined)?.find;
+	held = {
+		keys: all.flatMap(({ keys }) => keys),
+		...(find === undefined ? {} : { find }),
+	};
 	for (const tell of told) tell();
 }
 
-/** The keys of the page shown, for as long as it is. */
+/** The keys of one part of the page shown, held beside its other parts' for as long as it is. */
 export function usePageKeys(keys: readonly Bound[], find?: Find): void {
 	useEffect(() => {
 		const mine = { keys, ...(find === undefined ? {} : { find }) };
-		hold(mine);
+		parts.add(mine);
+		gather();
 		return () => {
-			if (held === mine) hold(NONE);
+			parts.delete(mine);
+			gather();
 		};
 	}, [keys, find]);
 }

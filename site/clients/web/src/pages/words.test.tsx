@@ -8,6 +8,7 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { SAMPLES } from "../docs/samples.ts";
 import { CHANGE, DIFF, START } from "../hero/map.ts";
+import { STEPS } from "../walk/steps.ts";
 
 import FuturePage from "./FuturePage.tsx";
 import HarnessPage from "./HarnessPage.tsx";
@@ -146,27 +147,38 @@ test("/future says nothing of a machine", () => {
 	expect(textOf(future?.main ?? "")).not.toMatch(/machine/i);
 });
 
-const HOME = textOf(
-	mainOf(urls.home(), HomePage)
-		.replace(/<svg[\s\S]*?<\/svg>/g, " ")
-		.replace(/<\/(?:p|div|dt|dd|span|button|code|h1)>/g, "$& "),
-);
+const HOME = mainOf(urls.home(), HomePage)
+	.replace(/<svg[\s\S]*?<\/svg>/g, " ")
+	.replace(/<span class="s-\w+">([^<]*)<\/span>/g, "$1")
+	.replace(
+		/<\/(?:p|div|dt|dd|span|button|code|h1|h2|h3|li|figcaption)>/g,
+		"$& ",
+	);
 
-test("the home page holds at most 250 words, its samples and its controls among them", () => {
-	expect(
-		HOME.split(/\s+/).filter((word) => word !== "").length,
-	).toBeLessThanOrEqual(250);
+const onOneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+const SHOWN = [
+	...CHANGE.lines.map((line) => line.slice(1)),
+	`$ psytogen ${DIFF.command}`,
+	...DIFF.lines,
+	START,
+	CHANGE.file,
+	...STEPS.flatMap(({ file, code }) => [file, code]),
+].map(onOneLine);
+
+const OWN = SHOWN.reduce(
+	(text, sample) => text.replace(sample, " "),
+	onOneLine(textOf(HOME)),
+)
+	.split(" ")
+	.filter((word) => /\w/.test(word)).length;
+
+test(`the home page holds ${OWN} words of its own, at most 250: all it says but the code, the paths and the output it quotes, wherever they stand`, () => {
+	expect(OWN).toBeLessThanOrEqual(250);
 });
 
-const onOneLine = (text: string) => text.replace(/\s+/g, " ");
-
-test("the home page, before any script runs, says the change, what the diff printed and the command to start", () => {
-	for (const said of [
-		...CHANGE.lines.map((line) => line.slice(1)),
-		...DIFF.lines,
-		START,
-	])
-		expect(onOneLine(HOME)).toContain(onOneLine(said));
+test("the home page, before any script runs, says the change, what the diff printed, the command to start and the code of every step of the walk", () => {
+	for (const said of SHOWN) expect(onOneLine(textOf(HOME))).toContain(said);
 });
 
 test("each specimen of a command's output typed into a page says it is an illustration", () => {

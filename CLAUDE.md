@@ -27,7 +27,7 @@ from the code and never also declared; the declaration holds only what code cann
 - `pnpm typecheck` — `tsc -b` over the workspace's packages and test projects, then Vite builds the
   observatory's page. A gate; it builds the `dist/` the binary and the integrated run use
   ([scripts](packages/cli/reference/topics/scripts.md)).
-- `pnpm test:unit` — `vitest run` over `packages/*/src/**/*.test.{ts,tsx}`; zero files collected is a failure.
+- `pnpm test:unit` — `vitest run`, its module cache emptied first, over `packages/*/src/**/*.test.{ts,tsx}`; zero files collected is a failure.
   The browser tests are skipped unless `PSYTOGEN_CHROME` names Chrome; `pnpm gates` looks for it.
 - `pnpm test:integrated` — the integrated tests, each on its own database on compose's `db` or
   `pgvector`, after `pnpm typecheck`; a gate `pnpm check` does not run

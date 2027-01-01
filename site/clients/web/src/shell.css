@@ -248,6 +248,17 @@
 	overflow: hidden;
 }
 
+@media (max-width: 860px) {
+	.key-bar,
+	.key-bar .keys {
+		column-gap: 10px;
+	}
+
+	.key-bar {
+		padding: 0 8px;
+	}
+}
+
 .key-bar button:hover {
 	color: var(--bright);
 }

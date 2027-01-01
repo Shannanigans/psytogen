@@ -1,5 +1,6 @@
 import { Hero } from "../hero/Hero.tsx";
 import { headersFor, pageMeta } from "../seo/site.ts";
+import { Walk } from "../walk/Walk.tsx";
 
 export const meta = pageMeta(
 	"Psytogen: harnesses for agents, observatories for engineers",
@@ -12,6 +13,7 @@ export default function HomePage() {
 	return (
 		<main>
 			<Hero />
+			<Walk />
 		</main>
 	);
 }

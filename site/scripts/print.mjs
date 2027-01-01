@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { printFlows } from "./flows.mjs";
 import { printPassages } from "./passages.mjs";
 import { newProject, PROJECT, run, VERSION, wordsOf } from "./scratch.mjs";
+import { PAGE, walkOf } from "./walk.mjs";
 
 const VIEW_PORT = 4791;
 
@@ -381,6 +382,9 @@ try {
 		].join("\n"),
 	);
 
+	psytogen(PAGE);
+	commit(PAGE);
+
 	const checked = psytogen("check");
 	const [placed, routed] = await served(["map/bands", "map/bands/square"]);
 	const before = readFileSync(join(root, RULE), "utf8");
@@ -417,10 +421,15 @@ try {
 	const map = await drawing(placed, routed, after, changes);
 	git("checkout", "--", RULE);
 
+	const manifest = JSON.parse(psytogen("map --format json"));
+	save(
+		"walk.json",
+		walkOf(map, manifest, (file) => readFileSync(join(root, file), "utf8")),
+	);
 	save("map.json", {
 		project: PROJECT,
 		version: VERSION,
-		commands: [NEW, ...GROWN, "check", "view", DIFF],
+		commands: [NEW, ...GROWN, PAGE, "check", "view", DIFF],
 		check: checked.trimEnd().split("\n"),
 		change: { file: RULE, lines },
 		diff: { command: DIFF, lines: diffed.trimEnd().split("\n") },

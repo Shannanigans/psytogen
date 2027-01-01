@@ -1,0 +1,29 @@
+{
+	"steps": [
+		{
+			"card": 5,
+			"file": "clients/web/src/pages/OrderPage.tsx",
+			"code": "const entity = trpc.order;\n…\nexport function OrderPage() {\n\tconst { id = \"\" } = useParams();\n\t\t…\n\t\tentity.get.query({ id }).then(\n\t\t\t\t…\n\t\t\t\tsetAnswer(read);"
+		},
+		{
+			"card": 75,
+			"file": "backend/src/modules/Order/router.ts",
+			"code": "import { get as orderGet } from \"./services/get.ts\";\n…\nexport const moduleRouter = router({\n\t…\n\tget: protectedProcedure.input(orderGet.input).query(serve(orderGet)),\n…\n});"
+		},
+		{
+			"card": 63,
+			"file": "backend/src/modules/Order/services/get.ts",
+			"code": "export const get = service({\n\t…\n\trun: ({ id }) =>\n\t\tEffect.gen(function* () {\n\t\t\tif (!mayRead(yield* Caller, { owner: yield* ownerOf(id) })) {\n\t\t\t\treturn yield* refuse(REFUSED.reason(id), REFUSED.next);\n\t\t\t}\n\t\t\treturn yield* load(id);\n\t\t}),\n});"
+		},
+		{
+			"card": 49,
+			"file": "backend/src/modules/Order/repository.ts",
+			"code": "export const load = repository(\n\t(id: string): Effect.Effect<Loaded, never, JournalStore> =>\n\t\tEffect.gen(function* () {\n\t\t\tconst store: StoreReads = yield* JournalStore;\n\t\t\tconst held = yield* Effect.orDie(store.load(entityId(id)));\n\t\t\treturn {\n\t\t\t\tstate: visible(held).reduce(fold, initial),\n\t\t\t\tseq: held.at(-1)?.seq ?? 0,\n\t\t\t};\n\t\t}),\n);"
+		},
+		{
+			"card": 16,
+			"file": "backend/src/modules/Order/facts.ts",
+			"code": "export const Created = Schema.Struct({\n\ttype: Schema.Literal(\"OrderCreated\"),\n\tid: Schema.String,\n\tby: Schema.optional(person(Schema.String)),\n});"
+		}
+	]
+}

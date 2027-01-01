@@ -143,18 +143,31 @@ const Spreading = memo(function Spreading() {
 const bracket = (w: number, h: number) =>
 	`M-5 3V-5H3M${w - 3} -5H${w + 5}V3M${w + 5} ${h - 3}V${h + 5}H${w - 3}M3 ${h + 5}H-5V${h - 3}`;
 
+/** A path through the map, each card connected to the next by the connector at its own place. */
+export interface Way {
+	readonly cards: readonly number[];
+	readonly connectors: readonly number[];
+}
+
+type Stage = "passed" | "reached" | "ahead";
+
+const stageOf = (step: number, at: number): Stage =>
+	step === at ? "reached" : step < at ? "passed" : "ahead";
+
 const Card = memo(function Card({
 	card,
 	index,
 	made,
 	lit,
 	selected,
+	stage,
 }: {
 	card: MapCard;
 	index: number;
 	made: boolean;
 	lit: boolean;
 	selected: boolean;
+	stage?: Stage | undefined;
 }) {
 	const hop = made ? reached.get(index) : undefined;
 	const source = made && CHANGED.includes(index);
@@ -165,6 +178,7 @@ const Card = memo(function Card({
 		`d-${card.depth}`,
 		...(source ? ["src"] : hop === undefined ? [] : ["hit"]),
 		...(selected ? ["sel"] : lit ? ["lit"] : []),
+		...(stage === undefined ? [] : ["on-way", stage]),
 	];
 	return (
 		<g
@@ -194,7 +208,7 @@ const Card = memo(function Card({
 					{card.after?.replace(/^admits /, "")}
 				</text>
 			)}
-			{(selected || source) && (
+			{(selected || source || stage === "reached") && (
 				<path className="ret" d={bracket(card.w, card.h)} />
 			)}
 			{source && (
@@ -209,15 +223,19 @@ const Card = memo(function Card({
 export const MapView = memo(function MapView({
 	made,
 	selected,
+	way,
+	at = 0,
 }: {
 	made: boolean;
 	selected: number | undefined;
+	way?: Way;
+	at?: number;
 }) {
 	const card = selected === undefined ? undefined : CARDS[selected];
 	const lit = new Set(card?.lights);
 	return (
 		<svg
-			className={`map${made ? " made" : ""}${card === undefined ? "" : " hov"}`}
+			className={`map${made ? " made" : ""}${card === undefined ? "" : " hov"}${way === undefined ? "" : " walked"}`}
 			viewBox={`${BOUNDS.x} ${BOUNDS.y - 4} ${BOUNDS.w} ${BOUNDS.h}`}
 			aria-hidden="true"
 		>
@@ -226,6 +244,14 @@ export const MapView = memo(function MapView({
 			<Connectors />
 			{card?.along.map((each) => (
 				<path key={each} className="hot" d={CONNECTORS[each]?.path} />
+			))}
+			{way?.connectors.map((each, i) => (
+				<path
+					key={each}
+					className={`way ${stageOf(i + 1, at)}`}
+					d={CONNECTORS[each]?.path}
+					style={vars({ "--len": LENGTHS[each] ?? 0 })}
+				/>
 			))}
 			{made && <Spreading />}
 			<Titles />
@@ -237,6 +263,11 @@ export const MapView = memo(function MapView({
 					made={made}
 					lit={lit.has(i)}
 					selected={i === selected}
+					stage={
+						way?.cards.includes(i)
+							? stageOf(way.cards.indexOf(i), at)
+							: undefined
+					}
 				/>
 			))}
 		</svg>

@@ -16,6 +16,7 @@ import {
 import "./site.css";
 import "./shell.css";
 import "./hero/hero.css";
+import "./walk/walk.css";
 import "./explorer/explorer.css";
 import { useNonce } from "./context.ts";
 import { Ground } from "./Ground.tsx";

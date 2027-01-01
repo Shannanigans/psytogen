@@ -5,6 +5,7 @@ import { DOC_PAGES, FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
 import { anchorOf, GROUPS } from "../explorer/groups.ts";
 import { OTHER_PAGES, SECTIONS } from "../sections.ts";
 import { CHOICES, choose, chooseNext } from "../Theme.tsx";
+import { WALK } from "../walk/steps.ts";
 import { type Find, pressOf, type Row, useHeldKeys } from "./bound.ts";
 import { Palette } from "./Palette.tsx";
 
@@ -35,6 +36,9 @@ export function goToRows(go: (to: string) => void): readonly Row[] {
 	return [
 		...SECTIONS.map(row("Documentation", "section")),
 		...OTHER_PAGES.map(row("Pages", "page")),
+		...[{ name: "Walk through one request", to: `${urls.home()}#${WALK}` }].map(
+			row("Pages", "section"),
+		),
 		...[...DOC_PAGES, ...FLOW_PAGES, ...LIVE_PAGES]
 			.map(({ title, path }) => ({ name: title, to: path }))
 			.map(row("Features", "page")),

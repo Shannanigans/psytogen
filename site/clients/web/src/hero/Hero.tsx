@@ -134,11 +134,11 @@ export function Hero() {
 	usePageKeys(
 		useMemo(
 			(): readonly Bound[] => [
-				{ press: "u", help: "undo or make the change", run: toggle },
-				{ press: "y", help: "copy the command", run: copy },
+				{ press: "u", help: "undo or redo", run: toggle },
+				{ press: "y", help: "copy command", run: copy },
 				{
 					press: "m",
-					help: "the map, then arrows",
+					help: "map, then arrows",
 					run: () => box.current?.focus(),
 				},
 			],

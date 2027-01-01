@@ -260,6 +260,60 @@
 	opacity: 1;
 }
 
+.map.walked .n {
+	cursor: default;
+}
+
+.map.walked .n:not(.passed, .reached) {
+	opacity: 0.36;
+}
+
+.map.walked .e {
+	opacity: 0.25;
+}
+
+.map.walked .grp {
+	opacity: 0.6;
+}
+
+.map .way {
+	fill: none;
+	stroke: var(--blue);
+	stroke-width: 4;
+	stroke-dasharray: var(--len);
+	animation: draw 0.45s var(--ease) backwards;
+}
+
+.map .way.ahead {
+	visibility: hidden;
+	animation: none;
+}
+
+.map .n.passed .cb {
+	fill: var(--blue-w);
+	stroke: var(--blue);
+	stroke-width: 2.6;
+}
+
+.map .n.reached .cb {
+	fill: var(--blue);
+	stroke: var(--blue);
+	stroke-width: 3;
+}
+
+.map .n.reached .ret {
+	stroke: var(--blue);
+}
+
+.map .n:is(.passed, .reached) .cl {
+	fill: var(--bright);
+	font-weight: 700;
+}
+
+.map .n.reached :is(.cl, .ct) {
+	fill: var(--on-blue);
+}
+
 .map .hot {
 	fill: none;
 	stroke: var(--bright);
