@@ -1729,7 +1729,7 @@ describe("newProject: the server's security", () => {
 			const app = files["backend/src/wiring/server/app.ts"] ?? "";
 			expect(app).toContain("\tmountSecurity(app);\n\tmountHooks(app);\n");
 			expect(app.slice(app.indexOf("Fastify({"))).toMatch(
-				/^Fastify\(\{\n(?:\t\t[^\n]*\n)*\t\}\);\n\tconst sessions = countedSessions\([^;]*;\n\tapp\.decorate\("sessions", sessions\);\n\tmountTelemetry\(app\);\n\tapp\.addHook\("onRequest", countArrival\(sessions\)\);\n\tapp\.addHook\("preHandler", refuseWhilePaused\(\)\);\n\tapp\.addHook\("preHandler", countBatch\(sessions\)\);\n(?:\tapp\.addHook\("onSend", sendRenewed\);\n)?\tmountSecurity\(app\);\n/,
+				/^Fastify\(\{\n(?:\t\t[^\n]*\n)*\t\}\);\n\tconst sessions = countedSessions\([^;]*;\n\tapp\.decorate\("sessions", sessions\);\n\tconst \{ arriving, countPassedOn \} = countedOnArrival\(sessions\);\n\tapp\.decorate\("countPassedOn", countPassedOn\);\n\tmountTelemetry\(app\);\n\tapp\.addHook\("onRequest", countArrival\(arriving\)\);\n\tapp\.addHook\("preHandler", refuseWhilePaused\(\)\);\n\tapp\.addHook\("preHandler", countBatch\(sessions\)\);\n(?:\tapp\.addHook\("onSend", sendRenewed\);\n)?\tmountSecurity\(app\);\n/,
 			);
 			expect(app).toContain('import { mountSecurity } from "./security.ts";\n');
 			expect(files["backend/psytogen.ts"]).toContain(

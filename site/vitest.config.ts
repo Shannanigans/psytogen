@@ -9,5 +9,6 @@ export default defineConfig({
 		exclude: [...configDefaults.exclude, "**/evals/**"],
 		passWithNoTests: false,
 		reporters: ["verbose"],
+		fsModuleCache: false,
 	},
 });

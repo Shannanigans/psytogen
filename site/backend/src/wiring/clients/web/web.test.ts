@@ -6,12 +6,15 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import fastifyStatic from "@fastify/static";
+import { useRequestCaps } from "@psytogen/runtime";
 import Fastify from "fastify";
 import { createContext, type ServerBuild } from "react-router";
 import { expect, test, vi } from "vitest";
+import { testApp } from "../../../../test/server.ts";
 import { NO_URL } from "../../../providers/offers/request.ts";
 import {
 	addressOf,
@@ -22,6 +25,18 @@ import {
 	routerContext,
 	serve,
 } from "./web.ts";
+
+vi.mock("vite", () => ({
+	createServer: async () => ({
+		middlewares: (
+			request: IncomingMessage,
+			response: ServerResponse,
+			next: () => void,
+		) => (request.url?.startsWith("/src/") ? response.end("a module") : next()),
+		ssrLoadModule: async () => ({ entry: { module: {} } }),
+		close: async () => {},
+	}),
+}));
 
 function server(trustProxy = false) {
 	const app = Fastify({ trustProxy });
@@ -145,13 +160,12 @@ test("a form posted to a page reaches the handler as it was sent", async () => {
 
 test("the raw body stays in the provider's scope: outside it JSON is parsed and a form refused", async () => {
 	vi.stubEnv("NODE_ENV", "development");
-	const app = Fastify();
+	const app = testApp();
 	app.route({
 		method: "POST",
 		url: "/outside",
 		handler: async (request) => ({ body: request.body }),
 	});
-	mountWeb(app);
 	try {
 		const json = await app.inject({
 			method: "POST",
@@ -167,6 +181,36 @@ test("the raw body stays in the provider's scope: outside it JSON is parsed and 
 		});
 		expect(form.statusCode).toBe(415);
 	} finally {
+		vi.unstubAllEnvs();
+		await app.close();
+	}
+});
+
+test("in development a file Vite answers is not counted against the address's cap, and a page it passes on is", async () => {
+	vi.stubEnv("NODE_ENV", "development");
+	vi.spyOn(process.stderr, "write").mockReturnValue(true);
+	vi.spyOn(console, "error").mockReturnValue(undefined);
+	useRequestCaps({
+		address: 1,
+		account: 1,
+		window: "1 minute",
+		follows: undefined,
+		followTime: undefined,
+	});
+	const app = testApp();
+	try {
+		for (const [url, status] of [
+			["/src/root.tsx", 200],
+			["/src/root.tsx", 200],
+			["/", 500],
+			["/", 429],
+			["/src/root.tsx", 200],
+		] as const) {
+			expect((await app.inject({ url })).statusCode, url).toBe(status);
+		}
+	} finally {
+		useRequestCaps(undefined);
+		vi.restoreAllMocks();
 		vi.unstubAllEnvs();
 		await app.close();
 	}

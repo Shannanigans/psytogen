@@ -27,6 +27,7 @@ declare module "fastify" {
 	interface FastifyInstance {
 		sessions: Sessions &
 			Partial<Pick<CountedSessions<FastifyRequest, Session>, "hold">>;
+		countPassedOn(scope: FastifyInstance): void;
 	}
 }
 

@@ -287,6 +287,54 @@ describe("buildApp", () => {
 		log.mockRestore();
 	});
 
+	test.each([
+		["development", [200, 200, 200, 200, 200, 429]],
+		["production", [200, 200, 429, 429, 429, 429]],
+		["test", [200, 200, 429, 429, 429, 429]],
+		["prodution", [200, 200, 429, 429, 429, 429]],
+	])(
+		"what a scope's middleware answers is not counted in development alone, what it passes on is, and the server's own routes are: NODE_ENV=%s, a cap of 2",
+		async (env, statuses) => {
+			useRequestCaps({
+				address: 2,
+				account: 2,
+				window: "1 minute",
+				follows: undefined,
+				followTime: undefined,
+			});
+			vi.spyOn(console, "error").mockReturnValue(undefined);
+			const app = testApp();
+			vi.stubEnv("NODE_ENV", env);
+			app.register(async (scope) => {
+				scope.addHook("onRequest", async (request, reply) => {
+					if (request.url === "/file") return reply.send("");
+				});
+				scope.countPassedOn(scope);
+				for (const url of ["/file", "/passed"])
+					scope.route({ method: "GET", url, handler: async () => "" });
+			});
+			try {
+				const answers = async (urls: readonly string[], from: string) => {
+					const codes: number[] = [];
+					for (const url of urls)
+						codes.push(
+							(await app.inject({ url, remoteAddress: from })).statusCode,
+						);
+					return codes;
+				};
+				const files = ["/file", "/file", "/file"];
+				const passed = ["/passed", "/passed", "/passed"];
+				expect(await answers([...files, ...passed], "198.51.100.7")).toEqual(
+					statuses,
+				);
+				const typed = new Array(3).fill("/trpc/missing.a");
+				expect(await answers(typed, "198.51.100.8")).toEqual([404, 404, 429]);
+			} finally {
+				await app.close();
+			}
+		},
+	);
+
 	test("a typed call another site's page sends is refused 403, however its path is spelt; one of the project's own, one typed in and one no browser sends is answered, and so is a route's", async () => {
 		useHealthStore(ANSWERING);
 		const app = testApp();

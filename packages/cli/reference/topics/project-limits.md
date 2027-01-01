@@ -178,7 +178,8 @@ ACCOUNT_REQUESTS
   bounds  the requests one address sends in one REQUEST_WINDOW with nobody
           signed in, and the requests one account sends in it from whatever
           address, every one counted: a read, a refusal, a page and its
-          files, a follow's opening, an address no route has. One more is
+          files, a follow's opening, an address no route has, but no file
+          Vite answers in development (What a server counts, below). One more is
           answered 429 with Retry-After, the seconds left of the window,
           the cap in the server's log (What a server counts, below)
   off     undefined, each alone. Warning: such a caller is then answered as
@@ -582,6 +583,14 @@ signals too (`caps.ts`), which `app.ts` puts around the server's session reader:
   past them the address is refused with none read, an account's requests too,
   until the window ends. A request an account's own cap refuses stays counted
   against its address, so a flood with a session comes to the same end.
+- In development alone (`NODE_ENV=development`) a file Vite answers from inside
+  the server, an `ssr` client's source modules, styles and assets, is counted
+  against nobody, so a page loaded spends one request, not one for each of its
+  files. What Vite passes on, a page or its data, is counted then, and the
+  server's own routes as they arrive: `countPassedOn` (`app.ts`), which the
+  client's web provider calls after it mounts Vite, and which does nothing under
+  any other `NODE_ENV`. A `spa` client's files come from Vite's own port and
+  never reach the server.
 - A batch of typed calls counts as its calls, and a body that is a list, an MCP
   batch, as its items (a tool's endpoint takes at most 100); a batch that would
   pass the cap is refused whole and not counted. A preflight counts as a

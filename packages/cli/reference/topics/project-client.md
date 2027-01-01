@@ -315,7 +315,8 @@ element wrapping another) has no calls read, and no line, as its access.
   `PORT` (3000 unless set): the web provider
   (`backend/src/wiring/clients/<client>/`, mounted in
   `backend/src/wiring/server/app.ts`) runs Vite in middleware mode there and
-  renders each page on the server.
+  renders each page on the server. The files Vite answers there are not counted
+  against the server's request caps ([its limits](project-limits.md)).
   The web provider answers every path no route of the server holds from its
   scope's not-found handler, so it registers no route, and each page under the
   server's content-security policy (`backend/src/providers/csp/csp.ts`, which

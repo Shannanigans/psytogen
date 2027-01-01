@@ -12,6 +12,8 @@ import { SOURCE_BASE } from "./source.ts";
 const CLI = fileURLToPath(
 	new URL("../../../node_modules/@psytogen/cli", import.meta.url),
 );
+const REPOSITORY = fileURLToPath(new URL("../../../../", import.meta.url));
+const REFERENCE = "packages/cli/reference/";
 const pages = import.meta.glob<{ default: ComponentType }>(
 	"./pages/*Page.tsx",
 	{
@@ -53,7 +55,7 @@ test("the tag is the version of the command line the site is written by", () => 
 	expect(SOURCE_BASE.endsWith(`/blob/v${version}`)).toBe(true);
 });
 
-test("each path of the reference a page names is a link, and each link's file is in the reference", () => {
+test("each path a page names is a link, and each link's file exists: the reference's in the installed package, another in the repository", () => {
 	let links = 0;
 	for (const { file, html } of HTML) {
 		expect(html, file).not.toMatch(/(?<!">)<code>packages\//);
@@ -61,8 +63,9 @@ test("each path of the reference a page names is a link, and each link's file is
 			/href="https:\/\/github\.com\/[^"]*?\/blob\/[^/"]+\/([^"#]+)(?:#([^"]+))?"/g,
 		)) {
 			links++;
-			expect(path, file).toMatch(/^packages\/cli\/reference\//);
-			const named = join(CLI, path.replace("packages/cli/", ""));
+			const named = path.startsWith(REFERENCE)
+				? join(CLI, "reference", path.slice(REFERENCE.length))
+				: join(REPOSITORY, path);
 			expect(existsSync(named), `${file}: ${path}`).toBe(true);
 			if (at !== undefined)
 				expect(

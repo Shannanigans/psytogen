@@ -196,6 +196,7 @@ async function development(scope: FastifyInstance): Promise<Pages> {
 	scope.use((request, response, next) => {
 		vite().then((server) => server.middlewares(request, response, next), next);
 	});
+	scope.countPassedOn(scope);
 	scope.addHook("onClose", async () => {
 		if (started !== undefined) await (await started).close();
 	});

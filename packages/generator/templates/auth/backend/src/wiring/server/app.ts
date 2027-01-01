@@ -1,5 +1,6 @@
 import { STATUS_CODES } from "node:http";
 import {
+	type CountedSessions,
 	countArrival,
 	countBatch,
 	countedSessions,
@@ -12,7 +13,7 @@ import {
 	fastifyTRPCPlugin,
 } from "@trpc/server/adapters/fastify";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import type { Auth } from "../../modules/Auth/auth.ts";
 import { mountAuth } from "../../modules/Auth/handler.ts";
 import { markSignIn } from "../../modules/Auth/hooks.ts";
@@ -24,6 +25,7 @@ import {
 	createContext,
 	errorLine,
 	RefusalError,
+	type Session,
 	waitOf,
 } from "../../providers/procedures/trpc.ts";
 import { type AppRouter, appRouter } from "../trpc/appRouter.ts";
@@ -59,6 +61,23 @@ export function originForm(request: {
 		: target;
 }
 
+function countedOnArrival(sessions: CountedSessions<FastifyRequest, Session>) {
+	const passing = new WeakSet<FastifyInstance>();
+	return {
+		arriving: {
+			...sessions,
+			count: async (request: FastifyRequest, calls: number) => {
+				if (!passing.has(request.server)) await sessions.count(request, calls);
+			},
+		},
+		countPassedOn: (scope: FastifyInstance) => {
+			if (environment() !== "development") return;
+			passing.add(scope);
+			scope.addHook("onRequest", countArrival(sessions));
+		},
+	};
+}
+
 export function buildApp(auth: Auth) {
 	const app = Fastify({
 		forceCloseConnections: true,
@@ -75,8 +94,10 @@ export function buildApp(auth: Auth) {
 		followTime: FOLLOW_TIME,
 	});
 	app.decorate("sessions", sessions);
+	const { arriving, countPassedOn } = countedOnArrival(sessions);
+	app.decorate("countPassedOn", countPassedOn);
 	mountTelemetry(app);
-	app.addHook("onRequest", countArrival(sessions));
+	app.addHook("onRequest", countArrival(arriving));
 	app.addHook("preHandler", refuseWhilePaused());
 	app.addHook("preHandler", countBatch(sessions));
 	app.addHook("onSend", sendRenewed);
