@@ -32,7 +32,7 @@ export default defineRailway(() => {
 			MAILING_LIST_SECRET: preserve(),
 			RESEND_API_KEY: preserve(),
 			MAIL_FROM: preserve(),
-			SITE_ORIGIN: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+			SITE_ORIGIN: "https://psytogen.com",
 		},
 	});
 	return project("psytogen-site", {
