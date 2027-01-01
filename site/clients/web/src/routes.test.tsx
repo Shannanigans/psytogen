@@ -546,7 +546,7 @@ test("the mailinglist page renders its heading", () => {
 	const Component = MailinglistRoute.default;
 	const Stub = createRoutesStub([{ path: "*", Component }]);
 	expect(renderToString(<Stub />)).toContain(
-		">One mail a release, nothing else</h2>",
+		">Get Psytogen&#x27;s news by email</h2>",
 	);
 });
 

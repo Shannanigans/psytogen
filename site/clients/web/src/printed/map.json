@@ -30,6 +30,16 @@
 	],
 	"change": {
 		"file": "backend/src/modules/Order/rule.ts",
+		"before": [
+			"export const mayCreate = rule(anyone);",
+			"",
+			"export const CREATE_REFUSED = {",
+			"\treason: (id: string) => `Order ${id}: you may not create it`,",
+			"\tnext: \"sign in as someone who may\",",
+			"};",
+			"",
+			"export const mayRead = rule(anyOf(hasRole(ADMIN), isOwner));"
+		],
 		"lines": [
 			"-export const mayCreate = rule(anyone);",
 			"+export const mayCreate = rule(signedIn);"
@@ -47,6 +57,12 @@
 	"counts": {
 		"parts": 73,
 		"connectors": 206
+	},
+	"holds": {
+		"modules": [["Auth", 33], ["Journal", 18], ["Order", 19]],
+		"clients": [["web", 6]],
+		"stores": [["db", "postgres", 10]],
+		"systems": 2
 	},
 	"bounds": {
 		"x": 0,
@@ -164,6 +180,17 @@
 			"tag": "signed-in",
 			"name": "/",
 			"says": "signed-in",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/"],
+				["resolved from", "urls.home() in backend/src/paths/web.ts"],
+				["who may open", "signed-in"],
+				["reads", "none"],
+				["tools", "none"],
+				["calls", "none"]
+			],
+			"links": [],
 			"lights": [],
 			"along": []
 		},
@@ -178,6 +205,17 @@
 			"tag": "anyone",
 			"name": "/sign-in",
 			"says": "anyone",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/sign-in"],
+				["resolved from", "urls.signIn() in backend/src/paths/web.ts"],
+				["who may open", "anyone"],
+				["reads", "none"],
+				["tools", "none"],
+				["calls", "GET /api/auth/*, POST /api/auth/*"]
+			],
+			"links": [["calls in", [69, 71]], ["imports", [80]]],
 			"lights": [69, 71, 80],
 			"along": [19, 20, 201]
 		},
@@ -192,6 +230,17 @@
 			"tag": "anyone",
 			"name": "/sign-up",
 			"says": "anyone",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/sign-up"],
+				["resolved from", "urls.signUp() in backend/src/paths/web.ts"],
+				["who may open", "anyone"],
+				["reads", "none"],
+				["tools", "none"],
+				["calls", "GET /api/auth/*, POST /api/auth/*"]
+			],
+			"links": [["calls in", [69, 71]], ["imports", [80]]],
 			"lights": [69, 71, 80],
 			"along": [21, 22, 202]
 		},
@@ -206,6 +255,17 @@
 			"tag": "anyo…",
 			"name": "/verify-email",
 			"says": "anyone",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/verify-email"],
+				["resolved from", "urls.verifyEmail() in backend/src/paths/web.ts"],
+				["who may open", "anyone"],
+				["reads", "none"],
+				["tools", "none"],
+				["calls", "GET /api/auth/*, POST /api/auth/*"]
+			],
+			"links": [["calls in", [69, 71]], ["imports", [80]]],
 			"lights": [69, 71, 80],
 			"along": [23, 24, 203]
 		},
@@ -220,6 +280,17 @@
 			"tag": "an…",
 			"name": "/reset-password",
 			"says": "anyone",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/reset-password"],
+				["resolved from", "urls.resetPassword() in backend/src/paths/web.ts"],
+				["who may open", "anyone"],
+				["reads", "none"],
+				["tools", "none"],
+				["calls", "GET /api/auth/*, POST /api/auth/*"]
+			],
+			"links": [["calls in", [69, 71]], ["imports", [80]]],
 			"lights": [69, 71, 80],
 			"along": [25, 26, 204]
 		},
@@ -234,6 +305,17 @@
 			"tag": "signed-in",
 			"name": "/order/:id",
 			"says": "signed-in",
+			"facts": [
+				["client", "web"],
+				["directory", "clients/web"],
+				["path", "/order/:id"],
+				["resolved from", "urls.order(\":id\") in backend/src/paths/web.ts"],
+				["who may open", "signed-in"],
+				["reads", "Order"],
+				["tools", "none"],
+				["calls", "order.follow, order.get"]
+			],
+			"links": [["calls in", [76, 75]], ["reads", [16]], ["imports", [81]]],
 			"lights": [76, 75, 16, 81, 6, 63, 50, 49, 58, 51],
 			"along": [27, 28, 93, 205, 16, 5, 88, 89, 69, 70, 6, 78, 79, 71]
 		},
@@ -250,6 +332,22 @@
 			"name": "facts",
 			"says": "facts",
 			"module": "Journal",
+			"facts": [
+				["owned by", "Journal"],
+				["store", "db"],
+				["holds", "facts"],
+				[
+					"columns",
+					"id BigInt, entity_id String, seq Int, kind String, payload Json, recorded_at DateTime, version Int, tx BigInt, erased_at DateTime?"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [
+				["read by", [37, 38, 39, 40, 42, 44, 46, 47]],
+				["written by", [41, 45]],
+				["stores", [16]]
+			],
 			"lights": [
 				16, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47, 60, 78, 59, 62, 73, 74, 57,
 				61, 77, 48, 49, 50, 51, 5, 58, 76, 63, 75, 64, 65
@@ -273,6 +371,18 @@
 			"name": "instances",
 			"says": "stateful",
 			"module": "Journal",
+			"facts": [
+				["owned by", "Journal"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, flow String, by String?, thread String, segment Int, parent String?, started_at DateTime, state String, head Int, inbox Int, due DateTime?, fold Json, version String"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [],
 			"lights": [],
 			"along": []
 		},
@@ -289,6 +399,15 @@
 			"name": "open_requests",
 			"says": "stateful",
 			"module": "Journal",
+			"facts": [
+				["owned by", "Journal"],
+				["store", "db"],
+				["holds", "stateful"],
+				["columns", "address String, opened BigInt"],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [],
 			"lights": [],
 			"along": []
 		},
@@ -305,6 +424,15 @@
 			"name": "person_streams",
 			"says": "stateful",
 			"module": "Journal",
+			"facts": [
+				["owned by", "Journal"],
+				["store", "db"],
+				["holds", "stateful"],
+				["columns", "entity_id String, person String, holds Boolean"],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [],
 			"lights": [],
 			"along": []
 		},
@@ -321,6 +449,15 @@
 			"name": "person_marks",
 			"says": "stateful",
 			"module": "Journal",
+			"facts": [
+				["owned by", "Journal"],
+				["store", "db"],
+				["holds", "stateful"],
+				["columns", "kind String, marks String"],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [],
 			"lights": [],
 			"along": []
 		},
@@ -337,6 +474,23 @@
 			"name": "user",
 			"says": "stateful",
 			"module": "Auth",
+			"facts": [
+				["owned by", "Auth"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, name String, email String, emailVerified Boolean, image String?, createdAt DateTime, updatedAt DateTime, role String?, lastActive DateTime"
+				],
+				["relations", "session (1-n), account (1-n)"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [
+				["read by", [18, 19, 20, 23, 24, 26, 27, 28, 33, 35, 36, 65]],
+				["written by", [17, 22]],
+				["read and written by", [34]],
+				["relates to", [12, 13]]
+			],
 			"lights": [
 				12, 13, 17, 18, 19, 20, 22, 23, 24, 26, 27, 28, 33, 34, 35, 36, 65, 62,
 				73, 54, 72, 53
@@ -359,6 +513,22 @@
 			"name": "session",
 			"says": "stateful",
 			"module": "Auth",
+			"facts": [
+				["owned by", "Auth"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, expiresAt DateTime, token String, createdAt DateTime, updatedAt DateTime, ipAddress String?, userAgent String?, userId String"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [
+				["read by", [20, 34, 35]],
+				["written by", [25]],
+				["related from", [11]]
+			],
 			"lights": [11, 20, 25, 34, 35, 52],
 			"along": [17, 32, 40, 51, 55, 72]
 		},
@@ -375,6 +545,22 @@
 			"name": "account",
 			"says": "stateful",
 			"module": "Auth",
+			"facts": [
+				["owned by", "Auth"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, accountId String, providerId String, userId String, accessToken String?, refreshToken String?, idToken String?, accessTokenExpiresAt DateTime?, refreshTokenExpiresAt DateTime?, scope String?, password String?, createdAt DateTime, updatedAt DateTime"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [
+				["read by", [29, 35]],
+				["written by", [22]],
+				["related from", [11]]
+			],
 			"lights": [11, 22, 29, 35],
 			"along": [18, 35, 46, 53]
 		},
@@ -391,6 +577,18 @@
 			"name": "verification",
 			"says": "stateful",
 			"module": "Auth",
+			"facts": [
+				["owned by", "Auth"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, identifier String, value String, expiresAt DateTime, createdAt DateTime, updatedAt DateTime"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [["written by", [25]]],
 			"lights": [25, 52],
 			"along": [41, 72]
 		},
@@ -407,6 +605,18 @@
 			"name": "apiKey",
 			"says": "stateful",
 			"module": "Auth",
+			"facts": [
+				["owned by", "Auth"],
+				["store", "db"],
+				["holds", "stateful"],
+				[
+					"columns",
+					"id String, userId String, name String, hash String, expiresAt DateTime?, createdAt DateTime"
+				],
+				["relations", "none"],
+				["file", "backend/prisma/schema.prisma"]
+			],
+			"links": [["read by", [27, 30, 31, 35]], ["written by", [21, 25, 32]]],
 			"lights": [21, 25, 27, 30, 31, 32, 35, 52],
 			"along": [34, 39, 43, 47, 48, 49, 54, 72]
 		},
@@ -423,6 +633,19 @@
 			"name": "Order",
 			"says": "entity",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["history", "every fact kept"],
+				["facts", "OrderCreated"],
+				["tables", "facts"],
+				["personal data", "OrderCreated.by names the person"],
+				["file", "backend/src/modules/Order/facts.ts"]
+			],
+			"links": [
+				["read by", [49, 50, 51, 5]],
+				["written by", [48]],
+				["stored in", [6]]
+			],
 			"lights": [6, 48, 49, 50, 51, 5, 58, 76, 63, 75, 62, 64, 65, 73],
 			"along": [
 				16, 68, 69, 70, 71, 93, 79, 6, 27, 78, 88, 5, 28, 85, 89, 90, 14, 13, 3,
@@ -441,6 +664,14 @@
 			"tag": "",
 			"name": "activeToday",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "none"],
+				["writes", "user"],
+				["at the commit", "user"],
+				["file", "backend/src/modules/Auth/activity.ts"]
+			],
+			"links": [["writes", [11]], ["written by", [53]]],
 			"lights": [11, 53],
 			"along": [29, 73]
 		},
@@ -456,6 +687,13 @@
 			"tag": "",
 			"name": "isQuiet",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/activity.ts"]
+			],
+			"links": [["reads", [11]]],
 			"lights": [11],
 			"along": [30]
 		},
@@ -471,6 +709,13 @@
 			"tag": "",
 			"name": "quietSince",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/activity.ts"]
+			],
+			"links": [["reads", [11]]],
 			"lights": [11],
 			"along": [31]
 		},
@@ -486,6 +731,17 @@
 			"tag": "",
 			"name": "accountOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "session, user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["reads", [12, 11]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [12, 11, 87, 65, 89],
 			"along": [32, 33, 96, 129, 170]
 		},
@@ -501,6 +757,14 @@
 			"tag": "",
 			"name": "addKey",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "none"],
+				["writes", "apiKey"],
+				["at the commit", "apiKey"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["writes", [15]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [15, 87, 65, 89],
 			"along": [34, 97, 130, 171]
 		},
@@ -516,6 +780,18 @@
 			"tag": "",
 			"name": "addUser",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "none"],
+				["writes", "account, user"],
+				["at the commit", "account, user"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["writes", [13, 11]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [13, 11, 87, 65, 89],
 			"along": [35, 36, 98, 131, 172]
 		},
@@ -531,6 +807,13 @@
 			"tag": "",
 			"name": "callerStatement",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [11]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [11, 87, 65, 89],
 			"along": [37, 99, 132, 173]
 		},
@@ -546,6 +829,18 @@
 			"tag": "",
 			"name": "emailOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["reads", [11]],
+				["read by", [54]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [11, 87, 54, 65, 89, 72],
 			"along": [38, 100, 74, 133, 174, 2]
 		},
@@ -561,6 +856,19 @@
 			"tag": "",
 			"name": "endAccessOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "none"],
+				["writes", "apiKey, session, verification"],
+				["at the commit", "apiKey, session, verification"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["writes", [15, 12, 14]],
+				["written by", [52]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [15, 12, 14, 87, 52, 65, 89],
 			"along": [39, 40, 41, 101, 72, 134, 175]
 		},
@@ -576,6 +884,13 @@
 			"tag": "",
 			"name": "fromTable",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [11]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [11, 87, 65, 89],
 			"along": [42, 102, 135, 176]
 		},
@@ -591,6 +906,17 @@
 			"tag": "",
 			"name": "holderOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "apiKey, user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["reads", [15, 11]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [15, 11, 87, 65, 89],
 			"along": [43, 44, 103, 136, 177]
 		},
@@ -606,6 +932,13 @@
 			"tag": "",
 			"name": "holdersOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [11]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [11, 87, 65, 89],
 			"along": [45, 104, 137, 178]
 		},
@@ -621,6 +954,13 @@
 			"tag": "",
 			"name": "holdsPassword",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "account"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [13]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [13, 87, 65, 89],
 			"along": [46, 105, 138, 179]
 		},
@@ -636,6 +976,13 @@
 			"tag": "",
 			"name": "keyOwnerOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "apiKey"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [15]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [15, 87, 65, 89],
 			"along": [47, 106, 139, 180]
 		},
@@ -651,6 +998,13 @@
 			"tag": "",
 			"name": "keysOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "apiKey"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [15]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [15, 87, 65, 89],
 			"along": [48, 107, 140, 181]
 		},
@@ -666,6 +1020,14 @@
 			"tag": "",
 			"name": "removeKey",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "none"],
+				["writes", "apiKey"],
+				["at the commit", "apiKey"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["writes", [15]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [15, 87, 65, 89],
 			"along": [49, 108, 141, 182]
 		},
@@ -681,6 +1043,13 @@
 			"tag": "",
 			"name": "roleOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [11]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [11, 87, 65, 89],
 			"along": [50, 109, 142, 183]
 		},
@@ -696,6 +1065,19 @@
 			"tag": "",
 			"name": "setRoleOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "session, user"],
+				["writes", "user"],
+				["at the commit", "user"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["reads", [12]],
+				["reads and writes", [11]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [12, 11, 87, 65, 89],
 			"along": [51, 52, 110, 143, 184]
 		},
@@ -711,6 +1093,17 @@
 			"tag": "",
 			"name": "unprovedOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "account, apiKey, session, user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [
+				["reads", [13, 15, 12, 11]],
+				["imports", [87]],
+				["imported by", [65, 89]]
+			],
 			"lights": [13, 15, 12, 11, 87, 65, 89],
 			"along": [53, 54, 55, 56, 111, 144, 185]
 		},
@@ -726,6 +1119,13 @@
 			"tag": "",
 			"name": "userOf",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/repository.ts"]
+			],
+			"links": [["reads", [11]], ["imports", [87]], ["imported by", [65, 89]]],
 			"lights": [11, 87, 65, 89],
 			"along": [57, 112, 145, 186]
 		},
@@ -741,6 +1141,13 @@
 			"tag": "",
 			"name": "starterAt",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/follow.ts"]
+			],
+			"links": [["reads", [6]], ["read by", [59]], ["imports", [85, 86]]],
 			"lights": [6, 85, 86, 59, 74],
 			"along": [58, 115, 117, 81, 4]
 		},
@@ -756,6 +1163,13 @@
 			"tag": "",
 			"name": "watchFlow",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/follow.ts"]
+			],
+			"links": [["reads", [6]], ["read by", [59]], ["imports", [85, 86]]],
 			"lights": [6, 85, 86, 59, 74],
 			"along": [59, 116, 118, 82, 4]
 		},
@@ -771,6 +1185,13 @@
 			"tag": "",
 			"name": "agentHolding",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["imports", [85]]],
 			"lights": [6, 85],
 			"along": [60, 120]
 		},
@@ -786,6 +1207,13 @@
 			"tag": "",
 			"name": "agentRun",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["imports", [85]]],
 			"lights": [6, 85],
 			"along": [61, 121]
 		},
@@ -801,6 +1229,14 @@
 			"tag": "",
 			"name": "begin",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "none"],
+				["writes", "facts"],
+				["at the commit", "facts"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["writes", [6]], ["written by", [62]], ["imports", [85]]],
 			"lights": [6, 85, 62, 73],
 			"along": [62, 122, 87, 3]
 		},
@@ -816,6 +1252,13 @@
 			"tag": "",
 			"name": "endOf",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["imports", [85]]],
 			"lights": [6, 85],
 			"along": [63, 123]
 		},
@@ -831,6 +1274,13 @@
 			"tag": "",
 			"name": "healthNow",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "none"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["read by", [56]], ["imports", [85]]],
 			"lights": [85, 56, 79, 70],
 			"along": [124, 75, 10, 9]
 		},
@@ -846,6 +1296,13 @@
 			"tag": "",
 			"name": "holding",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["read by", [57]], ["imports", [85]]],
 			"lights": [6, 85, 57, 61, 77],
 			"along": [64, 125, 76, 12, 7]
 		},
@@ -861,6 +1318,14 @@
 			"tag": "",
 			"name": "send",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "none"],
+				["writes", "facts"],
+				["at the commit", "facts"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["writes", [6]], ["written by", [57]], ["imports", [85]]],
 			"lights": [6, 85, 57, 61, 77],
 			"along": [65, 126, 77, 12, 7]
 		},
@@ -876,6 +1341,13 @@
 			"tag": "",
 			"name": "starterOf",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["read by", [59, 62]], ["imports", [85]]],
 			"lights": [6, 85, 59, 62, 73, 74],
 			"along": [66, 127, 80, 84, 3, 4]
 		},
@@ -891,6 +1363,13 @@
 			"tag": "",
 			"name": "startsBy",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reads", "facts"],
+				["writes", "none"],
+				["file", "backend/src/modules/Journal/registry.ts"]
+			],
+			"links": [["reads", [6]], ["read by", [60]], ["imports", [85]]],
 			"lights": [6, 85, 60, 78],
 			"along": [67, 128, 83, 8]
 		},
@@ -906,6 +1385,14 @@
 			"tag": "",
 			"name": "append",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["reads", "none"],
+				["writes", "Order"],
+				["at the commit", "Order"],
+				["file", "backend/src/modules/Order/repository.ts"]
+			],
+			"links": [["writes", [16]], ["written by", [62, 64]]],
 			"lights": [16, 6, 62, 64, 65, 73],
 			"along": [68, 16, 86, 91, 14, 13, 3]
 		},
@@ -921,6 +1408,13 @@
 			"tag": "",
 			"name": "load",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/repository.ts"]
+			],
+			"links": [["reads", [16]], ["read by", [62, 63, 64]]],
 			"lights": [16, 6, 62, 63, 64, 65, 73, 75, 5],
 			"along": [69, 16, 85, 89, 90, 14, 13, 3, 5, 28]
 		},
@@ -936,6 +1430,13 @@
 			"tag": "",
 			"name": "ownerOf",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/repository.ts"]
+			],
+			"links": [["reads", [16]], ["read by", [58, 63]]],
 			"lights": [16, 6, 58, 63, 75, 5, 76],
 			"along": [70, 16, 78, 88, 5, 28, 6, 27]
 		},
@@ -951,6 +1452,13 @@
 			"tag": "",
 			"name": "watch",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/repository.ts"]
+			],
+			"links": [["reads", [16]], ["read by", [58]]],
 			"lights": [16, 6, 58, 76, 5],
 			"along": [71, 16, 79, 6, 27]
 		},
@@ -967,6 +1475,24 @@
 			"name": "endAccess",
 			"says": "admits anyone",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				[
+					"description",
+					"Ends an account's sessions, its keys and its reset links but the one being used, before its password is reset and after. It asks no rule and no surface offers it: Auth's own code runs it."
+				],
+				[
+					"input",
+					"Schema.Struct({\n\t\tid: Schema.String,\n\t\tusing: Schema.optional(Schema.String),\n\t})"
+				],
+				["admits", "anyone"],
+				["reads", "none"],
+				["writes", "apiKey, session, verification"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Auth/services/endAccess.ts"]
+			],
+			"links": [["writes", [25]]],
 			"lights": [25, 15, 12, 14],
 			"along": [72, 39, 40, 41]
 		},
@@ -983,6 +1509,18 @@
 			"name": "markActive",
 			"says": "admits signed-in",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["description", "Keeps today as the last day its caller was active."],
+				["input", "Schema.Struct({})"],
+				["admits", "signed-in"],
+				["reads", "none"],
+				["writes", "user"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Auth/services/markActive.ts"]
+			],
+			"links": [["writes", [17]]],
 			"lights": [17, 11],
 			"along": [73, 29]
 		},
@@ -999,6 +1537,18 @@
 			"name": "me",
 			"says": "admits signed-in",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["description", "Answers the signed-in caller's email."],
+				["input", "Schema.Struct({})"],
+				["admits", "signed-in"],
+				["reads", "user"],
+				["writes", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Auth/services/me.ts"]
+			],
+			"links": [["offered as", [72]], ["reads", [24]]],
 			"lights": [24, 11, 72],
 			"along": [74, 38, 2]
 		},
@@ -1015,6 +1565,24 @@
 			"name": "sendMail",
 			"says": "admits anyone",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				[
+					"description",
+					"Sends one email. It asks no rule and no surface offers it: Auth's own code runs it."
+				],
+				[
+					"input",
+					"Schema.Struct({\n\t\tto: Schema.String,\n\t\tsubject: Schema.String,\n\t\ttext: Schema.String,\n\t})"
+				],
+				["admits", "anyone"],
+				["store", "none"],
+				["services", "none"],
+				["gateways", "Auth.mail"],
+				["sends", "Auth.mail"],
+				["file", "backend/src/modules/Auth/services/sendMail.ts"]
+			],
+			"links": [["reaches", [67]]],
 			"lights": [67],
 			"along": [11]
 		},
@@ -1031,6 +1599,20 @@
 			"name": "health",
 			"says": "admits anyone",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				[
+					"description",
+					"Whether the server serves, and whether something is wrong, never what: the server's log says that."
+				],
+				["input", "Schema.Struct({})"],
+				["admits", "anyone"],
+				["store", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Journal/services/health.ts"]
+			],
+			"links": [["offered as", [79]], ["reads", [43]], ["imported by", [89]]],
 			"lights": [43, 79, 89, 70],
 			"along": [75, 10, 164, 9]
 		},
@@ -1047,6 +1629,30 @@
 			"name": "signal",
 			"says": "admits custom rule",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				[
+					"description",
+					"Sends the flow on an entity, or the flow now holding its thread, a signal on a wait its waits list, when the wait's answer admits the caller."
+				],
+				[
+					"input",
+					"Schema.Struct({ flow: Schema.String, ...SignalInput.fields })"
+				],
+				["admits", "custom rule"],
+				["reads", "facts"],
+				["writes", "facts"],
+				["services", "none"],
+				["gateways", "none"],
+				["libraries", "@psytogen/runtime"],
+				["file", "backend/src/modules/Journal/services/signal.ts"]
+			],
+			"links": [
+				["called by", [61]],
+				["reads", [44]],
+				["writes", [45]],
+				["imported by", [61]]
+			],
 			"lights": [44, 45, 6, 61, 77],
 			"along": [76, 77, 65, 64, 12, 158, 7]
 		},
@@ -1063,6 +1669,25 @@
 			"name": "follow",
 			"says": "admits owner or role:admin",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Follows one Order by its id: the seq and kind of each of its facts after `after`, or after `lastEventId` where that is later, then each as it lands."
+				],
+				[
+					"input",
+					"Schema.Struct({\n\t\tid: Schema.String,\n\t\tafter: Schema.Int.check(\n\t\t\tSchema.isBetween({ minimum: 0, maximum: MOST_SEQ }),\n\t\t),\n\t\tlastEventId: Schema.optional(Schema.String),\n\t})"
+				],
+				["admits", "owner or role:admin"],
+				["reads", "Order"],
+				["writes", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["libraries", "@psytogen/runtime"],
+				["file", "backend/src/modules/Order/services/follow.ts"]
+			],
+			"links": [["offered as", [76]], ["reads", [50, 51]]],
 			"lights": [50, 51, 16, 6, 76, 5],
 			"along": [78, 79, 71, 16, 70, 6, 27]
 		},
@@ -1079,6 +1704,24 @@
 			"name": "fulfilFollow",
 			"says": "admits starter or role:admin",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Follows the fulfil on one Order: each event a page shows, from its start or after `lastEventId`, once the module's rule admits the caller."
+				],
+				[
+					"input",
+					"Schema.Struct({\n\t\tid: Schema.String,\n\t\tlastEventId: Schema.optional(Schema.String),\n\t})"
+				],
+				["admits", "starter or role:admin"],
+				["reads", "Order"],
+				["writes", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/fulfilFollow.ts"]
+			],
+			"links": [["offered as", [74]], ["reads", [46, 37, 38]]],
 			"lights": [46, 37, 38, 6, 74],
 			"along": [80, 81, 82, 59, 58, 66, 4]
 		},
@@ -1095,6 +1738,21 @@
 			"name": "fulfilList",
 			"says": "admits starter or role:admin",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Lists the fulfil flows the caller started that its follow sends them, newest first, a page at a time (before: the next a full page answers): each by its Order's id, with its state, when its current segment started and its last words, once the module's rule admits the caller."
+				],
+				["input", "PageInput"],
+				["admits", "starter or role:admin"],
+				["reads", "Order"],
+				["writes", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/fulfilList.ts"]
+			],
+			"links": [["offered as", [78]], ["reads", [47]]],
 			"lights": [47, 6, 78],
 			"along": [83, 67, 8]
 		},
@@ -1111,6 +1769,23 @@
 			"name": "fulfilSignal",
 			"says": "admits custom rule",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Sends the fulfil on one Order a signal on a wait it lists, when the wait's answer admits the caller."
+				],
+				["input", "signal.input.mapFields(Struct.omit([\"flow\"]))"],
+				["admits", "custom rule"],
+				["reads", "Order"],
+				["writes", "facts"],
+				["services", "Journal.signal"],
+				["gateways", "none"],
+				["libraries", "@psytogen/runtime"],
+				["answers the waits of", "Order.fulfil"],
+				["file", "backend/src/modules/Order/services/fulfilSignal.ts"]
+			],
+			"links": [["offered as", [77]], ["calls", [57]], ["imports", [57]]],
 			"lights": [57, 44, 45, 6, 77],
 			"along": [12, 158, 76, 77, 65, 64, 7]
 		},
@@ -1127,6 +1802,46 @@
 			"name": "fulfilStart",
 			"says": "admits anyone",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Creates one Order under an id nothing holds, its caller its owner, and begins its fulfil in the same commit."
+				],
+				[
+					"input",
+					"Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) })"
+				],
+				["admits", "anyone"],
+				["reads", "Order"],
+				["writes", "Order, facts"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/fulfilStart.ts"]
+			],
+			"factsAfter": [
+				["module", "Order"],
+				[
+					"description",
+					"Creates one Order under an id nothing holds, its caller its owner, and begins its fulfil in the same commit."
+				],
+				[
+					"input",
+					"Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) })"
+				],
+				["admits", "signed-in"],
+				["reads", "Order"],
+				["writes", "Order, facts"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/fulfilStart.ts"]
+			],
+			"links": [
+				["offered as", [73]],
+				["reads", [46, 49]],
+				["writes", [48, 41]],
+				["starts", [65]]
+			],
 			"after": "admits signed-in",
 			"lights": [65, 46, 49, 48, 41, 6, 16, 64, 11, 73],
 			"along": [13, 84, 85, 86, 87, 62, 68, 16, 69, 66, 14, 92, 90, 91, 3]
@@ -1144,6 +1859,21 @@
 			"name": "get",
 			"says": "admits owner or role:admin",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Reads one Order by its id: its current state and the seq of its last fact."
+				],
+				["input", "Schema.Struct({ id: Schema.String })"],
+				["admits", "owner or role:admin"],
+				["reads", "Order"],
+				["writes", "none"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/get.ts"]
+			],
+			"links": [["offered as", [75]], ["reads", [50, 49]]],
 			"lights": [50, 49, 16, 6, 75, 5],
 			"along": [88, 89, 69, 16, 70, 5, 28]
 		},
@@ -1160,6 +1890,41 @@
 			"name": "make",
 			"says": "admits anyone",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				[
+					"description",
+					"Makes one Order for its caller inside the flow that carries it, and stages nothing for one already made."
+				],
+				[
+					"input",
+					"Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) })"
+				],
+				["admits", "anyone"],
+				["reads", "Order"],
+				["writes", "Order"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/make.ts"]
+			],
+			"factsAfter": [
+				["module", "Order"],
+				[
+					"description",
+					"Makes one Order for its caller inside the flow that carries it, and stages nothing for one already made."
+				],
+				[
+					"input",
+					"Schema.Struct({ id: Schema.String.check(Schema.isMinLength(1)) })"
+				],
+				["admits", "signed-in"],
+				["reads", "Order"],
+				["writes", "Order"],
+				["services", "none"],
+				["gateways", "none"],
+				["file", "backend/src/modules/Order/services/make.ts"]
+			],
+			"links": [["called by", [65]], ["reads", [49]], ["writes", [48]]],
 			"after": "admits signed-in",
 			"lights": [49, 48, 16, 6, 65, 62, 73],
 			"along": [90, 91, 68, 16, 69, 14, 13, 3]
@@ -1177,6 +1942,37 @@
 			"name": "Order.fulfil",
 			"says": "version 1",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["version", "1"],
+				["input", "{ id: Schema.String }"],
+				["waits", "retry (role:admin)"],
+				["runs at its id", "started by Order.fulfilStart (anyone)"],
+				["signalled by", "Order.fulfilSignal (custom rule)"],
+				["reads", "user"],
+				["evals", "none"],
+				["file", "backend/src/modules/Order/flows/fulfil.ts"]
+			],
+			"factsAfter": [
+				["module", "Order"],
+				["version", "1"],
+				["input", "{ id: Schema.String }"],
+				["waits", "retry (role:admin)"],
+				["runs at its id", "started by Order.fulfilStart (signed-in)"],
+				["signalled by", "Order.fulfilSignal (custom rule)"],
+				["reads", "user"],
+				["evals", "none"],
+				["file", "backend/src/modules/Order/flows/fulfil.ts"]
+			],
+			"links": [
+				["calls", [64]],
+				["reads", [11]],
+				["started by", [62]],
+				[
+					"imports",
+					[20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
+				]
+			],
 			"lights": [
 				64, 11, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
 				36, 49, 48, 16, 6, 62, 73
@@ -1199,6 +1995,16 @@
 			"name": "mail",
 			"says": "AUTH_MAIL",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["contract", "mailPort.contract"],
+				["members", "ready, send"],
+				["chosen by", "AUTH_MAIL"],
+				["gateways", "Auth.mail"],
+				["adapters", "development (contracted), resend (contracted)"],
+				["file", "backend/src/modules/Auth/ports/mail.ts"]
+			],
+			"links": [["reaches", [67]]],
 			"lights": [67],
 			"along": [15]
 		},
@@ -1214,6 +2020,14 @@
 			"name": "mail",
 			"says": "Auth",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["reaches", "the mail port's adapters"],
+				["sends", "yes"],
+				["configuration", "AUTH_MAIL, MAIL_FROM, RESEND_API_KEY (secret)"],
+				["file", "backend/src/modules/Auth/gateways/mail.ts"]
+			],
+			"links": [["reached by", [55, 66]], ["imports", [84]]],
 			"lights": [84, 55, 66],
 			"along": [95, 11, 15]
 		},
@@ -1229,6 +2043,18 @@
 			"name": "telemetry",
 			"says": "Journal",
 			"module": "Journal",
+			"facts": [
+				["module", "Journal"],
+				["reaches", "the metrics and traces collector"],
+				["sends", "no"],
+				["called", "at the server's start"],
+				[
+					"configuration",
+					"OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_HEADERS (secret), OTEL_EXPORTER_OTLP_TRACES_ENDPOINT, OTEL_TRACES_SAMPLER_ARG"
+				],
+				["file", "backend/src/modules/Journal/gateways/telemetry.ts"]
+			],
+			"links": [["imports", [84]], ["imported by", [89]]],
 			"lights": [84, 89],
 			"along": [119, 187]
 		},
@@ -1244,6 +2070,16 @@
 			"tag": "",
 			"name": "GET /api/auth/*",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["binding", "http"],
+				["gate", "anyone"],
+				["who may call", "anyone"],
+				["reads", "account, apiKey, session, user, verification"],
+				["writes", "account, apiKey, session, user, verification"],
+				["file", "backend/src/modules/Auth/handler.ts"]
+			],
+			"links": [["called in from", [70, 1, 2, 3, 4]]],
 			"lights": [70, 1, 2, 3, 4],
 			"along": [0, 19, 21, 23, 25]
 		},
@@ -1257,6 +2093,8 @@
 			"label": "anyone over HTTP",
 			"tag": "",
 			"name": "anyone over HTTP",
+			"facts": [["calls", "HTTP"]],
+			"links": [["calls in", [69, 71, 79]]],
 			"lights": [69, 71, 79, 56, 43],
 			"along": [0, 1, 9, 10, 75]
 		},
@@ -1272,6 +2110,16 @@
 			"tag": "",
 			"name": "POST /api/auth/*",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["binding", "http"],
+				["gate", "anyone"],
+				["who may call", "anyone"],
+				["reads", "account, apiKey, session, user, verification"],
+				["writes", "account, apiKey, session, user, verification"],
+				["file", "backend/src/modules/Auth/handler.ts"]
+			],
+			"links": [["called in from", [70, 1, 2, 3, 4]]],
 			"lights": [70, 1, 2, 3, 4],
 			"along": [1, 20, 22, 24, 26]
 		},
@@ -1287,6 +2135,19 @@
 			"tag": "",
 			"name": "auth.me",
 			"module": "Auth",
+			"facts": [
+				["module", "Auth"],
+				["binding", "trpc"],
+				["offers", "Auth.me"],
+				["gate", "signed-in"],
+				["service admits", "signed-in"],
+				["who may call", "signed-in"],
+				["shape", "query · input authMe.input"],
+				["reads", "user"],
+				["writes", "none"],
+				["file", "backend/src/modules/Auth/router.ts"]
+			],
+			"links": [["offers", [54]], ["imports", [85, 87]], ["imported by", [90]]],
 			"lights": [54, 85, 87, 24, 11, 90],
 			"along": [2, 113, 114, 74, 38, 191]
 		},
@@ -1302,6 +2163,31 @@
 			"tag": "",
 			"name": "order.fulfilStart",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.fulfilStart"],
+				["gate", "signed-in"],
+				["service admits", "anyone"],
+				["who may call", "signed-in"],
+				["shape", "mutation · input orderFulfilStart.input"],
+				["reads", "Order"],
+				["writes", "Order, facts"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"factsAfter": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.fulfilStart"],
+				["gate", "signed-in"],
+				["service admits", "signed-in"],
+				["who may call", "signed-in"],
+				["shape", "mutation · input orderFulfilStart.input"],
+				["reads", "Order"],
+				["writes", "Order, facts"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [["offers", [62]], ["imports", [85, 87]], ["imported by", [90]]],
 			"lights": [62, 85, 87, 65, 46, 49, 48, 41, 6, 16, 64, 11, 90],
 			"along": [
 				3, 146, 152, 13, 84, 85, 86, 87, 62, 68, 16, 69, 66, 14, 92, 90, 91, 192
@@ -1319,6 +2205,19 @@
 			"tag": "",
 			"name": "order.fulfilFollow",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.fulfilFollow"],
+				["gate", "signed-in"],
+				["service admits", "starter or role:admin"],
+				["who may call", "signed-in admits starter or role:admin"],
+				["shape", "subscription · input orderFulfilFollow.input"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [["offers", [59]], ["imports", [85, 87]], ["imported by", [90]]],
 			"lights": [59, 85, 87, 46, 37, 38, 6, 90],
 			"along": [4, 147, 153, 80, 81, 82, 59, 58, 66, 193]
 		},
@@ -1334,6 +2233,24 @@
 			"tag": "",
 			"name": "order.get",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.get"],
+				["gate", "signed-in"],
+				["service admits", "owner or role:admin"],
+				["who may call", "signed-in admits owner or role:admin"],
+				["shape", "query · input orderGet.input"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [
+				["called in from", [5]],
+				["offers", [63]],
+				["imports", [85, 87]],
+				["imported by", [90]]
+			],
 			"lights": [63, 85, 87, 50, 49, 16, 6, 5, 90],
 			"along": [5, 148, 154, 88, 89, 69, 16, 70, 28, 194]
 		},
@@ -1349,6 +2266,24 @@
 			"tag": "",
 			"name": "order.follow",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.follow"],
+				["gate", "signed-in"],
+				["service admits", "owner or role:admin"],
+				["who may call", "signed-in admits owner or role:admin"],
+				["shape", "subscription · input orderFollow.input"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [
+				["called in from", [5]],
+				["offers", [58]],
+				["imports", [85, 87]],
+				["imported by", [90]]
+			],
 			"lights": [58, 85, 87, 50, 51, 16, 6, 5, 90],
 			"along": [6, 149, 155, 78, 79, 71, 16, 70, 27, 195]
 		},
@@ -1364,6 +2299,19 @@
 			"tag": "",
 			"name": "order.fulfilSignal",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.fulfilSignal"],
+				["gate", "anyone"],
+				["service admits", "custom rule"],
+				["who may call", "anyone admits custom rule"],
+				["shape", "mutation · input orderFulfilSignal.input"],
+				["reads", "Order"],
+				["writes", "facts"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [["offers", [61]], ["imports", [85, 87]], ["imported by", [90]]],
 			"lights": [61, 85, 87, 57, 44, 45, 6, 90],
 			"along": [7, 150, 156, 12, 76, 77, 65, 64, 196]
 		},
@@ -1379,6 +2327,19 @@
 			"tag": "",
 			"name": "order.fulfilList",
 			"module": "Order",
+			"facts": [
+				["module", "Order"],
+				["binding", "trpc"],
+				["offers", "Order.fulfilList"],
+				["gate", "signed-in"],
+				["service admits", "starter or role:admin"],
+				["who may call", "signed-in admits starter or role:admin"],
+				["shape", "query · input orderFulfilList.input"],
+				["reads", "Order"],
+				["writes", "none"],
+				["file", "backend/src/modules/Order/router.ts"]
+			],
+			"links": [["offers", [60]], ["imports", [85, 87]], ["imported by", [90]]],
 			"lights": [60, 85, 87, 47, 6, 90],
 			"along": [8, 151, 157, 83, 67, 197]
 		},
@@ -1394,6 +2355,17 @@
 			"tag": "",
 			"name": "GET /health",
 			"module": "Server",
+			"facts": [
+				["module", "Server"],
+				["binding", "http"],
+				["offers", "Journal.health"],
+				["gate", "anyone"],
+				["service admits", "anyone"],
+				["who may call", "anyone"],
+				["store", "none"],
+				["file", "backend/src/wiring/server/app.ts"]
+			],
+			"links": [["called in from", [70]], ["offers", [56]]],
 			"lights": [56, 43, 70],
 			"along": [10, 75, 9]
 		},
@@ -1410,6 +2382,13 @@
 			"name": "@my-dispatch-app/backend/paths/web",
 			"says": "1 file",
 			"module": "Paths",
+			"facts": [
+				["module", "Paths"],
+				["file", "backend/src/paths/web.ts"],
+				["values", "urls"],
+				["types", "none"]
+			],
+			"links": [["imported by", [86, 1, 2, 3, 4]]],
 			"lights": [86, 1, 2, 3, 4],
 			"along": [161, 201, 202, 203, 204]
 		},
@@ -1426,6 +2405,13 @@
 			"name": "@my-dispatch-app/backend/router",
 			"says": "1 file",
 			"module": "Router",
+			"facts": [
+				["module", "Router"],
+				["file", "backend/src/api/router/router.ts"],
+				["values", "none"],
+				["types", "AppRouter"]
+			],
+			"links": [["imports", [90]], ["imported by", [5]]],
 			"lights": [90, 5],
 			"along": [94, 205]
 		},
@@ -1441,6 +2427,20 @@
 			"tag": "",
 			"name": "Csp",
 			"module": "Csp",
+			"facts": [
+				[
+					"description",
+					"Builds the content-security policy that the server's security headers and an ssr client's pages send, so a browser runs only the scripts and styles the project serves."
+				],
+				["provides", "csp.ts"],
+				["files", "3"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/csp"],
+				["taken by, on no card", "none"],
+				["takes, on no card", "none"]
+			],
+			"links": [["imported by", [89]]],
 			"lights": [89],
 			"along": [190]
 		},
@@ -1456,6 +2456,20 @@
 			"tag": "",
 			"name": "Database",
 			"module": "Database",
+			"facts": [
+				[
+					"description",
+					"Opens a Prisma client and a connection pool on the database the environment names, which the sign-in library and the server's check of its migrations use where the project has sign-in; services reach their tables through the journal's store, which Offers opens, not through it."
+				],
+				["provides", "client.ts"],
+				["files", "2"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/database"],
+				["taken by, on no card", "backend/src/modules/Auth/generate.ts"],
+				["takes, on no card", "none"]
+			],
+			"links": [["imports", [84]], ["imported by", [89]]],
 			"lights": [84, 89],
 			"along": [159, 188]
 		},
@@ -1471,6 +2485,23 @@
 			"tag": "",
 			"name": "Env",
 			"module": "Env",
+			"facts": [
+				[
+					"description",
+					"Reads the server's settings and secrets from the environment, filling any the shell leaves unset from the project's .env file, checks them before the server starts and hands each module the values it reads."
+				],
+				["provides", "env.ts"],
+				["files", "3"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/env"],
+				[
+					"taken by, on no card",
+					"backend/src/modules/Auth/adapters/mail/development/index.ts, backend/src/modules/Auth/adapters/mail/resend/index.ts, backend/src/modules/Auth/auth.ts, backend/src/modules/Auth/generate.ts, backend/src/modules/Journal/migrations.ts"
+				],
+				["takes, on no card", "none"]
+			],
+			"links": [["imported by", [67, 68, 83, 87, 88, 89, 91]]],
 			"lights": [67, 68, 83, 87, 88, 89, 91],
 			"along": [95, 119, 159, 162, 163, 165, 199]
 		},
@@ -1486,6 +2517,32 @@
 			"tag": "",
 			"name": "Offers",
 			"module": "Offers",
+			"facts": [
+				[
+					"description",
+					"Runs a module's service for each surface that offers it, with its caller and the journal's store, and opens that store when the server or a command starts."
+				],
+				["provides", "offers.ts, request.ts"],
+				["files", "5"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/offers"],
+				[
+					"taken by, on no card",
+					"backend/src/modules/Auth/auth.ts, backend/src/modules/Auth/handler.ts, backend/src/modules/Auth/letters.ts, backend/src/modules/Auth/sessions.ts"
+				],
+				["takes, on no card", "none"]
+			],
+			"links": [
+				["imports", [87]],
+				[
+					"imported by",
+					[
+						72, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 73, 74, 75, 76, 77,
+						78, 89, 91
+					]
+				]
+			],
 			"lights": [
 				87, 72, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 73, 74, 75, 76, 77,
 				78, 89, 91
@@ -1507,6 +2564,20 @@
 			"tag": "",
 			"name": "Pages",
 			"module": "Pages",
+			"facts": [
+				[
+					"description",
+					"Declares every client's pages, each page's path and what it reads, and the links an agent uses to send a person to one; the server's code may import it, a client's code may not."
+				],
+				["provides", "navigate.ts"],
+				["files", "6"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/pages"],
+				["taken by, on no card", "none"],
+				["takes, on no card", "none"]
+			],
+			"links": [["imports", [80]], ["imported by", [37, 38]]],
 			"lights": [80, 37, 38],
 			"along": [161, 117, 118]
 		},
@@ -1522,6 +2593,32 @@
 			"tag": "",
 			"name": "Procedures",
 			"module": "Procedures",
+			"facts": [
+				[
+					"description",
+					"Sets up tRPC: the context each call carries, a procedure for each access a surface may ask (anyone, signed in, one of the project's roles) and how a refusal is answered; every module's tRPC router is built from them."
+				],
+				["provides", "roles.ts, trpc.ts"],
+				["files", "3"],
+				["opted out", "0"],
+				["layer", "providers"],
+				["path", "backend/src/providers/procedures"],
+				[
+					"taken by, on no card",
+					"backend/src/modules/Auth/hooks.ts, backend/src/modules/Auth/rule.ts, backend/src/modules/Auth/sessions.ts, backend/src/modules/Order/rule.ts"
+				],
+				["takes, on no card", "none"]
+			],
+			"links": [
+				["imports", [84]],
+				[
+					"imported by",
+					[
+						20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+						72, 73, 74, 75, 76, 77, 78, 85, 89, 90
+					]
+				]
+			],
 			"lights": [
 				84, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
 				72, 73, 74, 75, 76, 77, 78, 85, 89, 90
@@ -1543,6 +2640,20 @@
 			"tag": "",
 			"name": "WebClient",
 			"module": "WebClient",
+			"facts": [
+				[
+					"description",
+					"Serves the web client at its base: its built files, and for an ssr client each page rendered on the server."
+				],
+				["provides", "web.ts"],
+				["files", "3"],
+				["opted out", "0"],
+				["layer", "wiring"],
+				["path", "backend/src/wiring/clients/web"],
+				["taken by, on no card", "none"],
+				["takes, on no card", "none"]
+			],
+			"links": [["imports", [84]], ["imported by", [89]]],
 			"lights": [84, 89],
 			"along": [163, 168]
 		},
@@ -1558,6 +2669,35 @@
 			"tag": "",
 			"name": "Server",
 			"module": "Server",
+			"facts": [
+				[
+					"description",
+					"Builds the HTTP server and starts it: its security headers, the sign-in library, every module's routes, the tRPC router, the MCP endpoint and the clients, each where the project has it, then opens the journal's store, and the worker where flows run, before it listens."
+				],
+				["provides", "nothing another module imports"],
+				[
+					"imported by",
+					"nothing: it is the server's start, at backend/src/wiring/server/app.ts"
+				],
+				["files", "10"],
+				["opted out", "0"],
+				["layer", "wiring"],
+				["path", "backend/src/wiring/server"],
+				["taken by, on no card", "none"],
+				[
+					"takes, on no card",
+					"backend/src/modules/Auth/auth.ts, backend/src/modules/Auth/handler.ts, backend/src/modules/Auth/hooks.ts, backend/src/modules/Auth/library.ts, backend/src/modules/Auth/sessions.ts, backend/src/modules/Journal/migrations.ts"
+				]
+			],
+			"links": [
+				[
+					"imports",
+					[
+						56, 84, 85, 87, 88, 90, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+						31, 32, 33, 34, 35, 36, 68, 83, 91, 82
+					]
+				]
+			],
 			"lights": [
 				56, 84, 85, 87, 88, 90, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
 				32, 33, 34, 35, 36, 68, 83, 91, 82
@@ -1579,6 +2719,23 @@
 			"tag": "",
 			"name": "Trpc",
 			"module": "Trpc",
+			"facts": [
+				[
+					"description",
+					"Composes every module's tRPC router into the one router the server mounts, from which the clients take their types."
+				],
+				["provides", "appRouter.ts"],
+				["files", "2"],
+				["opted out", "0"],
+				["layer", "wiring"],
+				["path", "backend/src/wiring/trpc"],
+				["taken by, on no card", "none"],
+				["takes, on no card", "none"]
+			],
+			"links": [
+				["imports", [72, 73, 74, 75, 76, 77, 78, 87]],
+				["imported by", [81, 89]]
+			],
 			"lights": [72, 73, 74, 75, 76, 77, 78, 87, 81, 89],
 			"along": [191, 192, 193, 194, 195, 196, 197, 198, 94, 169]
 		},
@@ -1594,6 +2751,23 @@
 			"tag": "",
 			"name": "Worker",
 			"module": "Worker",
+			"facts": [
+				[
+					"description",
+					"Lists each module's registration with the journal, its flows, reactions, read models and facts, which the server, the worker it mounts, the command runner and a read model's rebuild take."
+				],
+				["provides", "registrations.ts, worker.ts"],
+				["files", "4"],
+				["opted out", "0"],
+				["layer", "wiring"],
+				["path", "backend/src/wiring/worker"],
+				["taken by, on no card", "none"],
+				[
+					"takes, on no card",
+					"backend/src/modules/Journal/limits.ts, backend/src/modules/Order/registration.ts"
+				]
+			],
+			"links": [["imports", [84, 85]], ["imported by", [89]]],
 			"lights": [84, 85, 89],
 			"along": [199, 200, 189]
 		}

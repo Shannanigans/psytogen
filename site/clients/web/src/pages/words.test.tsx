@@ -167,6 +167,7 @@ const HOME = mainOf(urls.home(), HomePage)
 const onOneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 const SHOWN = [
+	CHANGE.before.join(" "),
 	...CHANGE.lines.map((line) => line.slice(1)),
 	`$ psytogen ${DIFF.command}`,
 	...DIFF.lines,
@@ -175,15 +176,22 @@ const SHOWN = [
 	...STEPS.flatMap(({ file, code }) => [file, code]),
 ].map(onOneLine);
 
-const OWN = SHOWN.reduce(
-	(text, sample) => text.replace(sample, " "),
-	onOneLine(textOf(HOME)),
-)
-	.split(" ")
-	.filter((word) => /\w/.test(word)).length;
+const ownWords = (html: string) =>
+	SHOWN.reduce(
+		(text, sample) => text.replace(sample, " "),
+		onOneLine(textOf(html)),
+	)
+		.split(" ")
+		.filter((word) => /\w/.test(word)).length;
 
-test(`the home page holds ${OWN} words of its own, at most 250: all it says but the code, the paths and the output it quotes, wherever they stand`, () => {
-	expect(OWN).toBeLessThanOrEqual(250);
+const ARTICLE = /<article[\s\S]*?<\/article>/g;
+const AROUND = ownWords(HOME.replace(ARTICLE, " "));
+const LONGEST = Math.max(...(HOME.match(ARTICLE) ?? []).map(ownWords));
+
+test(`the home page shows ${AROUND + LONGEST} words of its own at once, at most 230: all it says but the code, the paths and the output it quotes, with the longest step of the walk, ${LONGEST} words, at most 60`, () => {
+	expect(LONGEST).toBeGreaterThan(0);
+	expect(LONGEST).toBeLessThanOrEqual(60);
+	expect(AROUND + LONGEST).toBeLessThanOrEqual(230);
 });
 
 test("the home page, before any script runs, says the change, what the diff printed, the command to start and the code of every step of the walk", () => {

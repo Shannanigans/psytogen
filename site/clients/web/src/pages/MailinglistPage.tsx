@@ -16,7 +16,7 @@ export const clientAction = ({ serverAction }: ClientActionFunctionArgs) =>
 
 export const meta = pageMeta(
 	"Psytogen: the mailing list",
-	"One mail a release, nothing else, at an address you confirm and can take off.",
+	"We email you when there is a release, a new article or other Psytogen news. You confirm your address first, and you can take it off at any time.",
 );
 
 export const headers = headersFor("the one who asks");

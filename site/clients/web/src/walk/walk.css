@@ -1,8 +1,12 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: no element is matched by both of two such rules */
 .walk {
-	--map: min(calc((100svh - var(--bar)) * 1.0374), 50vw);
+	--map: min(calc((100svh - var(--bar)) * 1.048), 50vw);
 	display: grid;
-	grid-template: "map title" 1fr "map says" 2.4fr / var(--map) minmax(0, 1fr);
+	/* The title's row is as tall as leaves a step of middling length in the middle of the screen: a longer or shorter one moves no control. */
+	grid-template:
+		"map title" minmax(min-content, calc(50svh - 245px))
+		"map says" 1fr
+		/ var(--map) minmax(0, 1fr);
 	gap: 0 30px;
 	min-height: calc(100svh - var(--bar));
 	padding-right: 24px;
@@ -24,12 +28,13 @@
 	letter-spacing: -0.02em;
 }
 
-/* The map without its outside systems, which no step reaches: 1360 by 1311 of its 1742 by 1311. */
+/* The map is 1374 by 1311. */
 .walk-map {
 	grid-area: map;
-	align-self: center;
+	align-self: start;
+	margin-top: calc((100svh - var(--bar) - var(--map) * 1311 / 1374) / 2);
 	position: relative;
-	aspect-ratio: 1360 / 1311;
+	aspect-ratio: 1374 / 1311;
 	overflow: hidden;
 }
 
@@ -37,7 +42,7 @@
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: calc(1742 / 1360 * 100%);
+	width: 100%;
 	height: 100%;
 }
 
@@ -61,8 +66,8 @@
 
 .walk-controls button {
 	min-height: 44px;
-	font-size: 12px;
-	color: var(--dim);
+	font-size: 13px;
+	color: var(--text);
 	transition: background 0.15s;
 }
 
@@ -74,6 +79,11 @@
 .walk-controls button:hover {
 	color: var(--bright);
 	background: var(--raised);
+}
+
+.walk-controls li button:hover {
+	background: var(--blue-w);
+	box-shadow: inset 0 -3px var(--blue);
 }
 
 .walk-controls button:focus-visible {
@@ -98,11 +108,53 @@
 
 .walk-controls > div {
 	display: flex;
-	gap: 24px;
+	gap: 12px;
+	margin-top: 10px;
 }
 
 .walk-controls > div button {
+	padding: 0 16px;
 	color: var(--bright);
+}
+
+.walk-controls > div button:first-child {
+	margin-left: -16px;
+}
+
+.walk-controls > div .next {
+	padding: 0 28px;
+	color: var(--on-blue);
+	background: var(--blue);
+	font-size: 14px;
+	font-weight: 700;
+	clip-path: polygon(
+		0 0,
+		calc(100% - 7px) 0,
+		100% 12px,
+		100% 100%,
+		7px 100%,
+		0 calc(100% - 12px)
+	);
+}
+
+.walk-controls > div .next:hover {
+	color: var(--inv-t);
+	background: var(--inv);
+}
+
+.walk-controls > div .next:focus-visible {
+	outline-color: currentColor;
+}
+
+.nudge {
+	display: inline-block;
+	animation: nudge 1.6s var(--ease) infinite;
+}
+
+@keyframes nudge {
+	50% {
+		transform: translateX(6px);
+	}
 }
 
 .walk-controls > div button[aria-disabled="true"] {
@@ -129,6 +181,13 @@
 	min-height: 3.1em;
 	font-size: 15px;
 	line-height: 1.55;
+}
+
+.walk article .gives {
+	margin-top: 12px;
+	padding-left: 14px;
+	border-left: 3px solid var(--blue);
+	color: var(--bright);
 }
 
 .walk figure {
@@ -161,18 +220,8 @@
 }
 
 @media (scripting: enabled) {
-	/* Every step keeps its room, so nothing below moves from one to another. */
-	.walk-steps {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.walk article {
-		grid-area: 1 / 1;
-	}
-
 	.walk article:not(.now) {
-		visibility: hidden;
+		display: none;
 	}
 }
 
@@ -186,7 +235,7 @@
 	}
 
 	.walk-map {
-		align-self: start;
+		margin-top: 0;
 		position: sticky;
 		top: 0;
 	}
@@ -210,12 +259,6 @@
 	}
 }
 
-@media (max-height: 880px) {
-	.walk {
-		grid-template-rows: auto 1fr;
-	}
-}
-
 @media (max-width: 1100px) {
 	.walk {
 		--map: 100%;
@@ -235,7 +278,6 @@
 	}
 }
 
-/* `cropOf` in steps.ts says where the part shown, 430 by 330, begins. */
 @media (max-width: 700px) {
 	.walk-controls ol {
 		grid-template-columns: 1fr 1.2fr 1.2fr 1.5fr 1.2fr;
@@ -260,13 +302,14 @@
 	}
 }
 
-@media (max-width: 700px) and (scripting: enabled) {
+/* `cropOf` in steps.ts says where the part shown, 430 by 330, begins. */
+@media (max-width: 480px) and (scripting: enabled) {
 	.walk-map {
 		aspect-ratio: 430 / 330;
 	}
 
 	.walk-map .map {
-		width: calc(1742 / 430 * 100%);
+		width: calc(1374 / 430 * 100%);
 		height: calc(1311 / 330 * 100%);
 		left: var(--crop-left);
 		top: var(--crop-top);

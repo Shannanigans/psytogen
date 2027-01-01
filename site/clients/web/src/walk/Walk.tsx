@@ -15,33 +15,47 @@ import { CARDS } from "../hero/map.ts";
 import { type Bound, usePageKeys } from "../keys/bound.ts";
 import { cropOf, STEPS, WALK, WAY } from "./steps.ts";
 
-const LAYERS: readonly { readonly name: string; readonly says: ReactNode }[] = [
+const LAYERS: readonly {
+	readonly name: string;
+	readonly says: ReactNode;
+	readonly gives: ReactNode;
+}[] = [
 	{
 		name: "Client",
 		says: (
 			<>
-				The <Word id="client">client</Word> is the app in the browser: this page
+				The <Word id="client">client</Word> is the app in the browser. This page
 				asks the server for the order named in its address.
 			</>
 		),
+		gives:
+			"Psytogen reads which parts of the server each page calls. Before you change one of them, the map shows every page that depends on it.",
 	},
 	{
 		name: "Surface",
 		says: (
 			<>
-				A <Word id="surface">surface</Word> is a way in to the server: this one
-				asks only that the caller is signed in, then hands the call to a
+				A <Word id="surface">surface</Word> is a way in to the server. This one
+				asks only that the caller is signed in, and it hands the call to a
 				service.
 			</>
 		),
+		gives:
+			"You can offer the same service to an AI agent, over HTTP or as a command. You do not write the logic or the access rule again.",
 	},
 	{
 		name: "Service",
 		says: (
 			<>
-				A <Word id="service">service</Word> does the work and decides access:
-				this one refuses everyone but the order's owner and an admin, then loads
-				the order.
+				A <Word id="service">service</Word> does the work and decides access.
+				This one refuses everyone but the order's owner and an admin, and then
+				it loads the order.
+			</>
+		),
+		gives: (
+			<>
+				The map shows who each service lets in. When somebody changes that rule,{" "}
+				<code>psytogen diff</code> lists every service that it affects.
 			</>
 		),
 	},
@@ -50,19 +64,23 @@ const LAYERS: readonly { readonly name: string; readonly says: ReactNode }[] = [
 		says: (
 			<>
 				A <Word id="repository-function">repository function</Word> is how a
-				service reaches stored data: this one reads the order's history and
+				service reaches stored data. This one reads the order's history and
 				works out how it stands now.
 			</>
 		),
+		gives:
+			"The map connects each table to every service, surface and page that uses it. It can do this because a service reaches a table only through a function like this one.",
 	},
 	{
 		name: "Storage",
 		says: (
 			<>
-				Storage is a PostgreSQL database, where an order is one row for each
-				thing that happened to it: this is the shape of the first, its creation.
+				Storage is a PostgreSQL database. It keeps one row for each thing that
+				happened to an order, and this is the shape of the first row.
 			</>
 		),
+		gives:
+			"A change to an order adds a row and does not overwrite one. A report that you add next year can cover every change since the first order.",
 	},
 ];
 
@@ -70,10 +88,13 @@ const LAST = STEPS.length - 1;
 
 export function Walk() {
 	const [at, setAt] = useState(0);
+	const [used, setUsed] = useState(false);
 	const box = useRef<HTMLElement>(null);
 	const location = useLocation();
-	const move = (by: number) =>
-		setAt((now) => Math.max(0, Math.min(now + by, LAST)));
+	const show = (step: number) => {
+		setUsed(true);
+		setAt(Math.max(0, Math.min(step, LAST)));
+	};
 	const go = useCallback(() => {
 		box.current?.scrollIntoView({ block: "start" });
 		box.current?.focus({ preventScroll: true });
@@ -97,7 +118,7 @@ export function Walk() {
 			event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 		if (by === undefined || held) return;
 		event.preventDefault();
-		move(by);
+		show(at + by);
 	};
 
 	return (
@@ -125,7 +146,7 @@ export function Walk() {
 									type="button"
 									className={i < at ? "passed" : undefined}
 									aria-current={i === at ? "step" : undefined}
-									onClick={() => setAt(i)}
+									onClick={() => show(i)}
 								>
 									<b>{i + 1}</b> {name}
 								</button>
@@ -136,16 +157,22 @@ export function Walk() {
 						<button
 							type="button"
 							aria-disabled={at === 0}
-							onClick={() => move(-1)}
+							onClick={() => show(at - 1)}
 						>
 							← Previous
 						</button>
 						<button
 							type="button"
-							aria-disabled={at === LAST}
-							onClick={() => move(1)}
+							className={at === LAST ? undefined : "next"}
+							onClick={() => show(at === LAST ? 0 : at + 1)}
 						>
-							Next →
+							{at === LAST ? (
+								"Start again"
+							) : (
+								<>
+									Next <span className={used ? undefined : "nudge"}>→</span>
+								</>
+							)}
 						</button>
 					</div>
 				</div>
@@ -156,6 +183,7 @@ export function Walk() {
 								{LAYERS[i]?.name} <code>{CARDS[card]?.name}</code>
 							</h3>
 							<p>{LAYERS[i]?.says}</p>
+							<p className="gives">{LAYERS[i]?.gives}</p>
 							<figure className="cut">
 								<figcaption>{file}</figcaption>
 								<Coloured source={code} />
@@ -164,8 +192,9 @@ export function Walk() {
 					))}
 				</div>
 				<p className="walk-end">
-					Every project keeps its code in these same layers, each written one
-					way, so Psytogen can read the code and draw this map from it.
+					Every project keeps its code in these same layers, and each layer is
+					written in one way. That is how Psytogen can read the code and draw
+					this map.
 				</p>
 			</div>
 		</section>

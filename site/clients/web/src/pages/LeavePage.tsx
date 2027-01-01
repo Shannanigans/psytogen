@@ -8,7 +8,7 @@ export const action = (args: ActionFunctionArgs) => leave(args);
 
 export const meta = pageMeta(
 	"Psytogen: take your address off",
-	"The page a mailed link opens, to take an address off the mailing list.",
+	"A link in our emails opens this page, and you take your address off the mailing list here.",
 );
 
 export const headers = headersFor("the one who asks");
@@ -31,7 +31,7 @@ export default function LeavePage() {
 			}}
 			spent={{
 				title: "This link is not whole",
-				says: "Part of it is missing or changed. Open it again from the mail.",
+				says: "Part of it is missing or changed. Open it again from the email.",
 			}}
 		/>
 	);

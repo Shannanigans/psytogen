@@ -37,13 +37,17 @@ export function JoinForm({ given }: { given?: Answer | undefined }) {
 	return (
 		<section className="join" id={LIST} aria-labelledby="join-title">
 			<div>
-				<h2 id="join-title">One mail a release, nothing else</h2>
-				<p>Each time Psytogen has a release, we write to say what is new.</p>
+				<h2 id="join-title">Get Psytogen's news by email</h2>
 				<p>
-					You are on the list once you use the link we mail you. An address
-					nobody confirms is deleted after seven days. Yours is kept until you
-					take it off, by a link in every mail, or until nothing was sent for a
-					year. <Link to={urls.privacy()}>What this site keeps about you</Link>
+					We email you when there is a release, a new article or other Psytogen
+					news.
+				</p>
+				<p>
+					You are on the list once you use the link that we email you. We delete
+					an address after seven days if nobody confirms it. We keep yours until
+					you take it off with the link in any email, or until we have sent
+					nothing for a year.{" "}
+					<Link to={urls.privacy()}>What this site keeps about you</Link>
 				</p>
 			</div>
 			<div className="join-side">
@@ -55,15 +59,15 @@ export function JoinForm({ given }: { given?: Answer | undefined }) {
 							it to confirm.
 						</p>
 						<p>
-							Nothing there? Look in spam. An address is mailed once a day at
-							most, so ask again tomorrow.
+							If you find nothing there, look in your spam folder. We email an
+							address at most once per day, and you can ask again tomorrow.
 						</p>
 					</div>
 				) : (
 					<fetcher.Form method="post" action={urls.mailinglist()} noValidate>
 						<label htmlFor="email">Email address</label>
 						<div className="join-row">
-							<span className={refused ? "cut bad" : "cut"}>
+							<span className={refused ? "control bad" : "control"}>
 								<input
 									ref={input}
 									id="email"
@@ -77,7 +81,7 @@ export function JoinForm({ given }: { given?: Answer | undefined }) {
 									aria-describedby="join-answer"
 								/>
 							</span>
-							<span className="cut press">
+							<span className="control press">
 								<button type="submit" disabled={sending}>
 									{sending ? "Sending…" : "Join the list"}
 								</button>

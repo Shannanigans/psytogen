@@ -21,7 +21,7 @@ export function LinkPage(props: {
 			<p>{shown.says}</p>
 			{shown === props && (
 				<Form method="post" action={search === "" ? "?" : search}>
-					<span className="cut press">
+					<span className="control press">
 						<button type="submit" disabled={sending}>
 							{press}
 						</button>

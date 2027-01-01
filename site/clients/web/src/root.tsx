@@ -32,7 +32,7 @@ import { THEME_SCRIPT } from "./Theme.tsx";
 import { siteTokensCss } from "./tokens.ts";
 
 export const EXPERIMENTAL =
-	"Psytogen is experimental: what these pages describe may change.";
+	"Psytogen is experimental, and what these pages describe may change.";
 
 export function headers({ errorHeaders }: HeadersArgs): Record<string, string> {
 	const wait = errorHeaders?.get("Retry-After");

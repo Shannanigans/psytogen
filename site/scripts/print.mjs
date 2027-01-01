@@ -199,7 +199,8 @@ async function drawing(placed, routed, after, changes) {
 	const load = (path) => import(pathToFileURL(join(dirname(page), path)).href);
 	const { MapDrawing } = await load("app/map-drawing.js");
 	const { litBy, drawnOnSelection } = await load("lit.js");
-	const { CARD_KINDS, isPart } = await load("kinds.js");
+	const { CARD_KINDS, CONNECTOR_KINDS, isPart, laneId } =
+		await load("kinds.js");
 	const { createElement } = from("react");
 	const { renderToStaticMarkup } = from("react-dom/server");
 	const { model, placement } = placed;
@@ -247,11 +248,51 @@ async function drawing(placed, routed, after, changes) {
 	const connectors = model.connectors.filter(({ id }) => drawn.has(id));
 	const at = new Map(connectors.map(({ id }, i) => [id, i]));
 	const tagAfter = new Map(after.model.cards.map((c) => [c.id, c.tag]));
+	const factsOf = (card) => card.facts.map(({ name, value }) => [name, value]);
+	const factsAfter = new Map(
+		after.model.cards.map((card) => [card.id, factsOf(card)]),
+	);
+	const groups = (kind) => model.groups.filter((group) => group.kind === kind);
+	const linksOf = (id) =>
+		Object.entries(CONNECTOR_KINDS).flatMap(([kind, { title, by }]) =>
+			[
+				[title, "from", "to"],
+				[by, "to", "from"],
+			]
+				.map(([said, here, there]) => [
+					said,
+					model.connectors
+						.filter((c) => c.kind === kind && c[here] === id)
+						.flatMap((c) => index.get(c[there]) ?? []),
+				])
+				.filter(([, ends]) => ends.length > 0),
+		);
 
 	return {
 		counts: {
 			parts: model.cards.filter(isPart).length,
 			connectors: routed.connectors,
+		},
+		holds: {
+			modules: model.lanes
+				.filter(({ kind }) => kind === "module")
+				.map(({ id, title }) => [
+					title,
+					model.cards.filter(
+						(c) =>
+							isPart(c) && c.module !== undefined && laneId(c.module) === id,
+					).length,
+				]),
+			clients: groups("client").map(({ id, title }) => [
+				title,
+				model.cards.filter((c) => c.group === id && c.kind === "page").length,
+			]),
+			stores: model.stores.map(({ name, engine, tables }) => [
+				name,
+				engine,
+				tables.length,
+			]),
+			systems: groups("system").length,
 		},
 		bounds: placement.bounds,
 		ground: shapesOf(ground).map(number),
@@ -296,6 +337,11 @@ async function drawing(placed, routed, after, changes) {
 				name: card.label,
 				says: card.tag,
 				module: card.module,
+				facts: factsOf(card),
+				...(JSON.stringify(factsAfter.get(id)) === JSON.stringify(factsOf(card))
+					? {}
+					: { factsAfter: factsAfter.get(id) }),
+				links: linksOf(id),
 				...(changed ? { after: tagAfter.get(id) } : {}),
 				lights: [...lit.cards]
 					.filter((each) => index.has(each))
@@ -409,6 +455,11 @@ try {
 			([, module, service]) => `${module} ${service}`,
 		),
 	);
+	const rules = before.split("\n");
+	const from = rules.findIndex((line) => line.includes("mayCreate"));
+	const to = rules.findIndex(
+		(line, i) => i > from && /^export const \w+ = rule\(/.test(line),
+	);
 	const changes = {
 		cards: Object.fromEntries(
 			placed.model.cards
@@ -433,7 +484,7 @@ try {
 		version: VERSION,
 		commands: [NEW, ...GROWN, PAGE, "check", "view", DIFF],
 		check: checked.trimEnd().split("\n"),
-		change: { file: RULE, lines },
+		change: { file: RULE, before: rules.slice(from, to + 1), lines },
 		diff: { command: DIFF, lines: diffed.trimEnd().split("\n") },
 		...map,
 	});

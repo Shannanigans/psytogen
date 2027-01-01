@@ -147,7 +147,8 @@ export default function FuturePage() {
 						<p>It is the furthest step and depends on everything before it.</p>
 						<p className="aside">
 							The <Link to={`${urls.home()}#${LIST}`}>mailing list</Link> sends
-							one mail for each release.
+							you an email when there is a release, a new article or other
+							Psytogen news.
 						</p>
 					</section>
 					<section className="sub" aria-labelledby="more-from-one-reading">

@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { KINDS } from "./docs/excerpt.ts";
+
+const SRC = new URL("./", import.meta.url);
 
 const CSS = ["./site.css", "./shell.css"]
 	.map((sheet) => readFileSync(new URL(sheet, import.meta.url), "utf8"))
@@ -22,6 +24,21 @@ const RULES = [...CSS.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(
 		),
 	}),
 );
+
+test("no two stylesheets style one class, since every page loads them all", () => {
+	const sheets = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter(
+		(path) => path.endsWith(".css"),
+	);
+	const styledBy = new Map<string, Set<string>>();
+	for (const sheet of sheets)
+		for (const [, name = ""] of readFileSync(
+			new URL(sheet, SRC),
+			"utf8",
+		).matchAll(/^\.([\w-]+)(?:,| \{)$/gm))
+			styledBy.set(name, (styledBy.get(name) ?? new Set()).add(sheet));
+	expect(styledBy.size).toBeGreaterThan(0);
+	expect([...styledBy].filter(([, by]) => by.size > 1)).toEqual([]);
+});
 
 describe("the masthead keeps its place", () => {
 	test("the root keeps the scrollbar's room on a page that does not scroll", () => {

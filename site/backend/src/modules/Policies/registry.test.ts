@@ -55,7 +55,7 @@ test("the privacy page's words, the periods in them too, change only together wi
 	expect(shown).toEqual([
 		{
 			from: "2027-01-01",
-			hash: "feef6518690e2d9cec979a9e7462644ae60aef3de35c38c62c8ee8316aa724e3",
+			hash: "3bb47b95b7c5dc64f2f1518461dd496fb19c9197e0d33c598229ada22e4330ab",
 		},
 	]);
 });

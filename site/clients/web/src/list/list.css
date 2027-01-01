@@ -44,7 +44,7 @@
 }
 
 /* The cut corners clip a border away, so the edge is a shape of its own under the face. */
-.cut {
+.control {
 	--edge: var(--dim);
 	--face: var(--pane);
 	--w: 1px;
@@ -63,7 +63,7 @@
 	clip-path: var(--shape);
 }
 
-.cut::before {
+.control::before {
 	content: "";
 	position: absolute;
 	inset: var(--w);
@@ -71,12 +71,12 @@
 	clip-path: var(--shape);
 }
 
-.join-row .cut:first-child {
+.join-row .control:first-child {
 	flex: 1;
 	min-width: 0;
 }
 
-.cut :is(input, button, a) {
+.control :is(input, button, a) {
 	position: relative;
 	width: 100%;
 	padding: 0 18px;
@@ -87,11 +87,11 @@
 	outline: none;
 }
 
-.cut input::placeholder {
+.control input::placeholder {
 	color: var(--dim);
 }
 
-.cut.press {
+.control.press {
 	--edge: var(--bright);
 }
 
@@ -101,35 +101,35 @@
 	gap: 0 12px;
 }
 
-.cut a {
+.control a {
 	display: flex;
 	align-items: center;
 	text-decoration: none;
 }
 
-.cut :is(button, a) {
+.control :is(button, a) {
 	white-space: nowrap;
 	cursor: pointer;
 }
 
-.cut.press:hover {
+.control.press:hover {
 	--face: var(--raised);
 }
 
-.cut:focus-within {
+.control:focus-within {
 	--edge: var(--blue);
 	--w: 2px;
 }
 
-.cut.bad {
+.control.bad {
 	--edge: var(--red);
 }
 
-.cut:has(:disabled, :read-only:not(button, a)) {
+.control:has(:disabled, :read-only:not(button, a)) {
 	--edge: var(--dim);
 }
 
-.cut :is(:disabled, input:read-only) {
+.control :is(:disabled, input:read-only) {
 	color: var(--dim);
 	cursor: default;
 }
@@ -157,17 +157,17 @@ main:has(> .join:only-child) {
 	padding: 96px 24px;
 }
 
-.link-page .cut {
+.link-page .control {
 	margin-top: 28px;
 }
 
 @media (forced-colors: active) {
-	.cut {
+	.control {
 		clip-path: none;
 		border: 1px solid;
 	}
 
-	.cut:focus-within {
+	.control:focus-within {
 		outline: 2px solid;
 	}
 }
@@ -182,7 +182,7 @@ main:has(> .join:only-child) {
 		flex-direction: column;
 	}
 
-	.join-row .cut:first-child {
+	.join-row .control:first-child {
 		flex: none;
 	}
 

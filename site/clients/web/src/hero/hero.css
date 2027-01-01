@@ -1,6 +1,9 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: no element is matched by both of two such rules */
 .hero {
-	--tall: max(600px, calc(100svh - var(--notice) - var(--nav) - var(--bar)));
+	--tall: max(
+		572px,
+		calc(100svh - var(--notice) - var(--nav) - var(--bar) - var(--below))
+	);
 	--map: min(var(--tall), calc((100vw - 560px) / 1.045));
 	position: relative;
 	height: var(--tall);
@@ -9,12 +12,34 @@
 	line-height: 1.55;
 }
 
+/* The foot of the first screen: it stays there until its own place, above the walk, is reached. */
+.below {
+	position: sticky;
+	bottom: var(--bar);
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	height: var(--below);
+	padding: 0 16px;
+	border-top: 1px solid var(--blue);
+	font-size: 13px;
+	color: var(--bright);
+	background: var(--pane);
+	text-decoration: none;
+}
+
+.below:hover {
+	background: var(--blue-w);
+}
+
 .map-box {
 	position: absolute;
 	left: 0;
 	top: calc((var(--tall) - var(--map)) / 2);
 	height: var(--map);
-	width: calc(var(--map) * 1.3288);
+	width: calc(var(--map) * 1374 / 1311);
 	user-select: none;
 }
 
@@ -465,11 +490,34 @@
 	}
 }
 
-.hud {
+.beside {
 	position: absolute;
-	right: 24px;
 	top: 24px;
-	width: clamp(230px, calc(100vw - var(--map) * 1.3288 - 40px), 340px);
+	bottom: 28px;
+	left: calc(var(--map) * 1.045 + 30px);
+	right: 24px;
+	max-width: 860px;
+	display: flex;
+	flex-direction: column;
+}
+
+.hud {
+	--row: 25px;
+	flex: 1;
+	min-height: 0;
+	margin-bottom: 8px;
+	display: flex;
+	flex-direction: column;
+}
+
+/* A row with no room wraps into a column out of sight, so no row is cut through. */
+.hud dl {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-flow: column wrap;
+	align-content: flex-start;
+	overflow: hidden;
 }
 
 .hud .hd {
@@ -492,34 +540,56 @@
 	white-space: nowrap;
 }
 
+.hud .hd span {
+	flex: none;
+}
+
+.hud .does {
+	max-width: none;
+	margin: 9px 0 3px;
+	font-size: 12px;
+	line-height: 18px;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.hud .does + dl {
+	--row: 21px;
+}
+
 .hud dl > div {
+	flex: none;
+	width: 100%;
 	display: grid;
-	grid-template-columns: 1fr auto;
-	gap: 16px;
-	padding: 6px 0;
+	grid-template-columns: 124px minmax(0, 1fr);
+	align-items: center;
+	height: var(--row);
 	border-bottom: 1px solid var(--seam);
 	font-size: 12px;
 }
 
 .hud dt {
-	letter-spacing: 0.12em;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--dim);
-	font-size: 11px;
-	line-height: 19px;
+	font-size: 10.5px;
 }
 
 .hud dd {
 	color: var(--bright);
-	text-align: right;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-.side {
-	position: absolute;
-	left: calc(var(--map) * 1.045 + 30px);
-	right: 24px;
-	bottom: 28px;
-	max-width: 860px;
+.hud dd code {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--blue-t);
+	font-size: inherit;
 }
 
 .cut,
@@ -600,14 +670,23 @@
 
 .chg pre {
 	margin: 0;
-	font: 500 clamp(10.5px, 0.76vw, 13px) / 1.65 var(--mono);
+	font: 500 clamp(10.5px, min(0.76vw, 1.2svh), 13px) / 1.65 var(--mono);
 	padding: 11px 16px 13px;
 	white-space: pre-wrap;
-	height: 178px;
-	overflow: hidden;
+	display: grid;
 }
 
-.chg pre div {
+/* Both states keep their room, so the card is as tall before the change as after it. */
+.chg pre > div {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+
+.chg pre > [aria-hidden="true"] {
+	visibility: hidden;
+}
+
+.chg pre > div > div {
 	padding-left: 2ch;
 	text-indent: -2ch;
 }
@@ -634,6 +713,16 @@
 
 .chg .plus {
 	color: var(--blue-t);
+}
+
+.chg .whole {
+	tab-size: 2;
+}
+
+.chg .whole .due {
+	color: var(--bright);
+	background: var(--blue-w);
+	box-shadow: -3px 0 var(--blue);
 }
 
 .chg .cmdl {
@@ -743,9 +832,22 @@
 	color: var(--on-blue);
 }
 
-@media (min-width: 1101px) and (max-height: 900px) {
+@media (scripting: none) {
+	.below kbd {
+		display: none;
+	}
+}
+
+@media (min-width: 1101px) and (max-height: 960px) {
+	.hud {
+		--row: 21px;
+	}
+
+	.wmk {
+		width: min(100%, calc((100svh - 500px) * 1.4));
+	}
+
 	.chg pre {
-		height: 150px;
 		padding: 6px 14px;
 		line-height: 1.5;
 	}
@@ -773,32 +875,38 @@
 		min-height: 42px;
 	}
 
-	.side {
+	.beside {
 		bottom: 16px;
 	}
 }
 
-@media (min-width: 1101px) and (max-height: 840px) {
+@media (min-width: 1101px) and (min-height: 1200px) {
 	.hud {
-		top: 12px;
+		--row: 40px;
+	}
+}
+
+@media (min-width: 1101px) and (max-height: 840px) {
+	:root {
+		--below: 32px;
 	}
 
-	.hud dl > div {
-		padding: 1px 0;
+	.hud,
+	.hud .does + dl {
+		--row: 16px;
 	}
 
-	.hud dt,
-	.hud dd {
-		line-height: 17px;
+	.beside {
+		top: 7px;
+		bottom: 6px;
 	}
 
 	.chg pre {
-		height: 136px;
 		line-height: 1.4;
 	}
 
 	.wmk {
-		width: 82%;
+		width: min(72%, calc((100svh - 500px) * 1.4));
 		margin-top: 14px;
 	}
 
@@ -812,7 +920,24 @@
 	}
 }
 
+@media (min-width: 1101px) and (max-height: 870px) {
+	.hud .does {
+		display: none;
+	}
+}
+
+/* Here the hero's foot is under the fold, so the cue keeps to the map's width and leaves the command beside it uncovered. */
+@media (min-width: 1101px) and (max-height: 719px) {
+	.below {
+		width: calc(min(572px, (100vw - 560px) / 1.045) * 1.045);
+	}
+}
+
 @media (max-width: 1100px) {
+	.below {
+		display: none;
+	}
+
 	.hero {
 		height: auto;
 		display: flex;
@@ -822,24 +947,25 @@
 	.map-box {
 		position: relative;
 		top: 0;
-		width: 100%;
+		width: min(100%, max(70%, calc((100svh - 190px) * 1374 / 1311)));
 		height: auto;
-		aspect-ratio: 1742 / 1311;
+		margin: 0 auto;
+		aspect-ratio: 1374 / 1311;
 	}
 
-	.hud {
-		display: none;
+	.beside {
+		position: static;
+		max-width: none;
+		padding: 0 16px 28px;
 	}
 
 	.side {
-		position: relative;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		padding: 0 16px 28px;
-		display: flex;
-		flex-direction: column;
-		max-width: none;
+		display: contents;
+	}
+
+	.hud {
+		order: 8;
+		margin: 26px 0 0;
 	}
 
 	.chg {
@@ -848,8 +974,6 @@
 	}
 
 	.chg pre {
-		height: auto;
-		min-height: 190px;
 		font-size: 10.8px;
 	}
 
@@ -862,19 +986,13 @@
 	}
 }
 
-/* The part of the map the change reaches: 566 by 706 of its 1742 by 1311, from 790, 218. */
 @media (max-width: 700px) {
-	.map-box {
-		aspect-ratio: 566 / 706;
-		overflow: hidden;
+	.below {
+		font-size: 11.5px;
 	}
 
-	.map {
-		position: absolute;
-		width: calc(1742 / 566 * 100%);
-		height: calc(1311 / 706 * 100%);
-		left: calc(-790 / 566 * 100%);
-		top: calc(-218 / 706 * 100%);
+	.below kbd {
+		display: none;
 	}
 
 	.chg .bar span {

@@ -10,9 +10,12 @@ import {
 	CHANGE,
 	cardTowards,
 	DIFF,
+	isCode,
+	kindOf,
 	PROJECT,
 	rowsOf,
 	START,
+	saysOf,
 } from "./map.ts";
 
 const [REMOVED = "", ADDED = ""] = CHANGE.lines;
@@ -23,17 +26,19 @@ const WAITS = "1.9s";
 function Panel({ card, made }: { card: number | undefined; made: boolean }) {
 	const chosen = card === undefined ? undefined : CARDS[card];
 	const rows = chosen === undefined ? AT_REST : rowsOf(chosen, made);
+	const says = chosen === undefined ? undefined : saysOf(chosen);
 	return (
 		<aside className="hud" aria-label="The map's figures" aria-live="polite">
 			<p className="hd">
 				<b>{chosen?.name ?? PROJECT}</b>
-				<span>{chosen?.title ?? "Map"}</span>
+				<span>{chosen === undefined ? "Map" : kindOf(chosen)}</span>
 			</p>
+			{says !== undefined && <p className="does">{says}</p>}
 			<dl>
 				{rows.map(([name, value]) => (
 					<div key={name}>
 						<dt>{name}</dt>
-						<dd>{value}</dd>
+						<dd title={value}>{isCode(name) ? <code>{value}</code> : value}</dd>
 					</div>
 				))}
 			</dl>
@@ -52,34 +57,38 @@ function Readout({ made, toggle }: { made: boolean; toggle: () => void }) {
 					{made ? "Undo the change" : "Make the change"}
 				</button>
 			</div>
-			<pre aria-live="polite">
-				{made ? (
-					<>
-						<div className="minus">
-							<i>-</i> {REMOVED.slice(1)}
-						</div>
-						<div className="plus step" style={{ "--n": 0 } as object}>
-							+ {ADDED.slice(1)}
-						</div>
-						<div className="cmdl step" style={{ "--n": 2 } as object}>
-							$ psytogen {DIFF.command}
-						</div>
-						{DIFF.lines.map((line, i) => (
-							<div
-								key={line}
-								className={line.startsWith("~") ? "chgd step" : "step"}
-								style={{ "--n": 3 + i } as object}
-							>
-								{line}
-							</div>
-						))}
-					</>
-				) : (
-					<div>
-						{"  "}
-						{REMOVED.slice(1)}
+			<pre>
+				<div key={`after ${made}`} aria-hidden={!made} aria-live="polite">
+					<div className="minus">
+						<i>-</i> {REMOVED.slice(1)}
 					</div>
-				)}
+					<div className="plus step" style={{ "--n": 0 } as object}>
+						+ {ADDED.slice(1)}
+					</div>
+					<div className="cmdl step" style={{ "--n": 2 } as object}>
+						$ psytogen {DIFF.command}
+					</div>
+					{DIFF.lines.map((line, i) => (
+						<div
+							key={line}
+							className={line.startsWith("~") ? "chgd step" : "step"}
+							style={{ "--n": 3 + i } as object}
+						>
+							{line}
+						</div>
+					))}
+				</div>
+				<div className="whole" aria-hidden={made}>
+					{CHANGE.before.map((line, i) => (
+						<div
+							// biome-ignore lint/suspicious/noArrayIndexKey: the lines of a file, never reordered
+							key={i}
+							className={line === REMOVED.slice(1) ? "due" : undefined}
+						>
+							{line === "" ? " " : line}
+						</div>
+					))}
+				</div>
 			</pre>
 		</div>
 	);
@@ -196,28 +205,31 @@ export function Hero() {
 			>
 				<MapView made={made} selected={card} />
 			</div>
-			<Panel card={card} made={made} />
-			<div className="side">
-				<Readout made={made} toggle={toggle} />
-				<p className="wmk">
-					<span className="unseen">Psytogen</span>
-					<Wordmark />
-				</p>
-				<p className="org">
-					<b>SY-toh-jen</b>
-					<span>psy · cyto · gen = mind · cell · generator</span>
-				</p>
-				<h1>
-					<span>Agents get harnesses, </span>
-					<span>engineers get observatories.</span>
-				</h1>
-				<p className="about">
-					A TypeScript stack for building agentic systems. Every project is
-					built in a structured way, so its <Word id="flow">flows</Word>,
-					services, pages and data are read from the code and drawn on one{" "}
-					<Word id="map">map</Word>.
-				</p>
-				<StartCommand command={command} said={said} copy={copy} />
+			<div className="beside">
+				<Panel card={card} made={made} />
+				<div className="side">
+					<Readout made={made} toggle={toggle} />
+					<p className="wmk">
+						<span className="unseen">Psytogen</span>
+						<Wordmark />
+					</p>
+					<p className="org">
+						<b>SY-toh-jen</b>
+						<span>psy · cyto · gen = mind · cell · generator</span>
+					</p>
+					<h1>
+						<span>Agents get harnesses, </span>
+						<span>engineers get observatories.</span>
+					</h1>
+					<p className="about">
+						Psytogen is a TypeScript stack for building agentic systems and an{" "}
+						<Word id="observatory-page">observatory</Word> for understanding
+						them. Every project is built in a structured way, so its{" "}
+						<Word id="flow">flows</Word>, services, pages and data are read from
+						the code and drawn on one <Word id="map">map</Word>.
+					</p>
+					<StartCommand command={command} said={said} copy={copy} />
+				</div>
 			</div>
 		</div>
 	);

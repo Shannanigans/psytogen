@@ -8,7 +8,7 @@ export function loader({ context }: LoaderFunctionArgs) {
 
 export const meta = pageMeta(
 	"Psytogen: what this site keeps about you",
-	"What this site keeps of an address given to its mailing list, why, and how to take it off.",
+	"This page says what this site keeps about you, why it keeps it, and for how long.",
 );
 
 /** No stale answer after `S_MAXAGE`, as other public pages allow: a cache would go on showing a version no longer in force. */

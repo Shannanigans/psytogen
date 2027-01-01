@@ -9,16 +9,16 @@ export function Refused({ told }: { told: Told }) {
 			<p>{told.says}</p>
 			<nav aria-label="Where to go">
 				{told.again && (
-					<span className="cut press">
+					<span className="control press">
 						{/* biome-ignore lint/a11y/useValidAnchor: an empty address is the page's own, its query with it */}
 						<a href="">Try again</a>
 					</span>
 				)}
-				<span className="cut press">
+				<span className="control press">
 					<a href={urls.home()}>Home page</a>
 				</span>
 				{!told.again && (
-					<span className="cut press">
+					<span className="control press">
 						<a href={urls.docroot()}>Documentation</a>
 					</span>
 				)}
