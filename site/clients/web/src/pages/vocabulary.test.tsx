@@ -92,12 +92,8 @@ const PAGES: Readonly<Record<string, ComponentType>> = {
 };
 
 const ORDINARY: Readonly<Record<string, readonly string[]>> = {
-	[urls.future()]: ["two steps below", "furthest step"],
-	[urls.docdeploying()]: [
-		"script's steps",
-		"a step fails",
-		"the steps succeed",
-	],
+	[urls.future()]: ["We plan"],
+	[urls.docdeploying()]: ["these steps", "a step fails"],
 };
 
 function mainOf(path: string, Component: ComponentType): string {

@@ -8,7 +8,7 @@ import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
 	"Psytogen: future",
-	"Not built yet: the operations service, for projects that are deployed, and constellation mode, for several connected Psytogen applications.",
+	"We plan an operations service for projects that are deployed, and constellation mode for several connected applications. Neither is built yet.",
 );
 
 export default function FuturePage() {
@@ -47,11 +47,9 @@ export default function FuturePage() {
 				</div>
 				<h1>{titleOf(urls.future())}</h1>
 				<p>
-					Nothing on this page is built. Today the observatory looks at one
-					project at a time, from an engineer's own copy of it: its code, and
-					the journal of the database it is pointed at. The two steps below
-					widen that: first to a service that watches projects where they are
-					deployed, then to several applications at once.
+					Nothing on this page is built. Today the observatory shows you one
+					project at a time. We intend to show you your deployed projects, and
+					after that several connected applications at once.
 				</p>
 				<ul className="steps">
 					<li>
@@ -116,16 +114,9 @@ export default function FuturePage() {
 						</div>
 						<h2 id="the-operations-service">The operations service</h2>
 						<p>
-							A project that runs leaves a journal. The operations service is to
-							be a separate service that reads the journals of running projects
-							and shows them to an engineer: which <Word id="flow">flows</Word>{" "}
-							run, which wait, which failed, and what they cost.
-						</p>
-						<p>
-							It is to be granted read access to each project. It will not be a{" "}
-							module of the project, and it will copy nothing from it. It will
-							show the same things as the <Word id="map">map</Word>, in the same
-							look.
+							We plan a separate service that can read all of your deployed
+							projects. It will show you which <Word id="flow">flows</Word> are
+							running, waiting or failed, and what they cost.
 						</p>
 					</section>
 
@@ -138,17 +129,13 @@ export default function FuturePage() {
 						</div>
 						<h2 id="constellation-mode">Constellation mode</h2>
 						<p>
-							A constellation is several Psytogen applications that are
-							connected. Because each is built in the same structured manner,
-							the same reading that draws one application's map can draw them
-							together: which application calls which, and where a flow in one
-							waits on another.
+							We plan one <Word id="map">map</Word> for several connected
+							applications. It will show you which of them calls which, and
+							where a flow in one waits for another.
 						</p>
-						<p>It is the furthest step and depends on everything before it.</p>
 						<p className="aside">
-							The <Link to={`${urls.home()}#${LIST}`}>mailing list</Link> sends
-							you an email when there is a release, a new article or other
-							Psytogen news.
+							The <Link to={`${urls.home()}#${LIST}`}>mailing list</Link> will
+							tell you when there is news.
 						</p>
 					</section>
 					<section className="sub" aria-labelledby="more-from-one-reading">
@@ -160,19 +147,17 @@ export default function FuturePage() {
 						</div>
 						<h2 id="more-from-one-reading">More from one reading</h2>
 						<p>
-							Every project is built in one known form, and more could follow
-							from that than is built. A branch's <Word id="diff">diff</Word>{" "}
-							could be told on its pull request. An <Word id="eval">eval</Word>{" "}
-							could be sampled from what really ran. Cost could be told by
-							person and by feature.
+							We intend to show a branch's <Word id="diff">diff</Word> on its
+							pull request, take <Word id="eval">evals</Word> from real runs,
+							and report cost for each person and feature.
 						</p>
 						<p>
-							The agents of the operations service are to defend a project as
-							well as report on it. In a system of one known form, what belongs
-							can be told from what does not. None of this is built.
+							We want the operations service to have agents that defend your
+							project. Every project has one known form, so they may be able to
+							tell what does not belong there.
 						</p>
 						<p className="aside">
-							What is built is under <PageLink to={urls.docs()} />.
+							You can read what is built under <PageLink to={urls.docs()} />.
 						</p>
 					</section>
 				</div>

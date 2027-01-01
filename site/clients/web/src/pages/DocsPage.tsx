@@ -21,12 +21,12 @@ export default function DocsPage() {
 				</div>
 				<h1>{titleOf(urls.docs())}</h1>
 				<p>
-					Every command Psytogen has, and every topic its reference covers. A
-					command opens beside the files it writes; a topic opens in the
-					repository. The sentences are shortened from the reference itself.
+					Here you can look up everything that Psytogen does. Each command and
+					each topic of the reference has one sentence. A command opens beside
+					the files that it writes, and a topic opens in the repository.
 				</p>
 				<p>
-					New here? Begin with <PageLink to={urls.start()} />.
+					If you are new, begin with <PageLink to={urls.start()} />.
 				</p>
 			</section>
 

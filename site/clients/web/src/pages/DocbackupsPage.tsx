@@ -20,35 +20,30 @@ export default function DocbackupsPage() {
 			what={
 				<>
 					<p>
-						<code>psytogen add backup</code> makes a project copy its whole
-						database, each day and each week, into its own file store, which{" "}
-						<code>psytogen add files</code> adds. The project takes the copies
-						itself, with no other tool to install. Each is sealed with a key
-						that you make and keep.
+						If your database is lost, damaged or emptied by mistake, you can put
+						a recent copy back with one command.{" "}
+						<code>psytogen add backup</code> makes the project copy its own
+						database each day and each week, with no other tool to install. The
+						copies go to the file store that <code>psytogen add files</code>{" "}
+						adds.
 					</p>
 					<p>
-						A copy is for a database that was lost, damaged or emptied by
-						mistake. It lies with the same provider as the project, so it does
-						not help if you lose that account. If you lose the key, nothing
-						opens the copies.
+						You make the key that seals each copy. Keep it safe, because nothing
+						opens the copies without it.
 					</p>
 				</>
 			}
 			example={
 				<>
-					<p>
-						Copies are listed and restored from the shell of the running server.{" "}
-						<code>opens</code> says whether the keys the server holds open the
-						start of a copy:
-					</p>
+					<p>You list the copies from the server's shell.</p>
 					<Sample name="backupList">
 						a shell command and the JSON it answers, set out on lines here, on a
 						project deployed to Railway
 					</Sample>
 					<p>
-						A restore fills a new database beside the one in use, then swaps the
-						two. It answers with the name the older database was kept under, and
-						the statement that drops it once you want nothing more from it:
+						A restore fills a new database beside the one in use, and then it
+						swaps the two. The old one is kept until you drop it. You then
+						deploy the project again.
 					</p>
 					<Sample name="backupRestore">
 						the same shell and JSON, what it says as it works left out at …
@@ -58,49 +53,41 @@ export default function DocbackupsPage() {
 			how={
 				<>
 					<li>
-						One copy a day is kept for six days and one a week for twenty-seven.
-						Each holds the database as it was at one moment.
+						A daily copy is kept for six days, and a weekly copy for
+						twenty-seven.
 					</li>
 					<li>
-						If there is no copy, or the newest is thirty hours old, the server's{" "}
-						<code>/health</code> says <code>degraded</code>. It does not say
-						why, since anyone may ask it: the log does, again each hour.
+						When the newest copy is thirty hours old, <code>/health</code> says{" "}
+						<code>degraded</code> and the log says why.
 					</li>
 					<li>
-						To change the key, set the new one and give the old one as{" "}
-						<code>BACKUP_KEY_BEFORE</code> for 28 days. Copies sealed by either
-						then open.
+						A restore counts the rows of each table before the swap. If it fails
+						before then, your database is unchanged.
 					</li>
 					<li>
-						A restore counts each table's rows against the copy's before the
-						swap. If it fails before the swap, the database in use is unchanged.
+						In a project with <Link to={urls.docpersonal()}>GDPR support</Link>,
+						whoever was erased since the copy is erased again, and everybody
+						signs in again.
 					</li>
 					<li>
-						In a project with{" "}
-						<Link to={urls.docpersonal()}>what a person's data needs</Link>,
-						whoever was erased since the copy is erased again before the
-						restored database is used, and everybody signs in again.
+						You can change the key, and the old one still opens older copies for
+						28 days.
 					</li>
 					<li>
-						A request to be erased is left as its person left it: asked since
-						the copy, it still stands; called off since, it stays called off.
-					</li>
-					<li>
-						A copy more than 28 days old is refused until you ask for it a
-						second way, since the project may no longer know who was erased
-						after it.
+						A copy older than 28 days is refused until you ask for it a second
+						way.
 					</li>
 				</>
 			}
 			not={
 				<p>
-					What was written after the copy is not in it. A{" "}
-					<Word id="flow">flow</Word> goes on from where the copy has it, so an
-					email it sent since may be sent twice. The files people uploaded are
-					not copied, only the database. A project deployed more often than a
-					copy takes gets none. Restoring onto a new database server has not
-					been tried. Rehearse a restore before you need one: a copy never
-					restored is not known to work.
+					A copy does not hold what was written after it, or the files that
+					people uploaded. A <Word id="flow">flow</Word> carries on from where
+					the copy has it, so an email may be sent twice. The copies are with
+					the same provider as your project, so they do not help if you lose
+					that account. A project that is deployed more often than a copy takes
+					gets none. We have not tried a restore onto a new database server.
+					Rehearse a restore before you need one.
 				</p>
 			}
 			reference={[

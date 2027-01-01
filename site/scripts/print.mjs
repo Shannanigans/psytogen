@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { printFlows } from "./flows.mjs";
 import { printPassages } from "./passages.mjs";
-import { newProject, PROJECT, run, VERSION, wordsOf } from "./scratch.mjs";
+import { newProject, PROJECT, ran, run, VERSION, wordsOf } from "./scratch.mjs";
 import { printSite } from "./site.mjs";
 import { printStart } from "./start.mjs";
 import { PAGE, walkOf } from "./walk.mjs";
@@ -32,21 +32,25 @@ const RULE = "backend/src/modules/Order/rule.ts";
 const NEW = `new ${PROJECT} --client web --kind spa --base /`;
 const NEW_SSR = `new ${PROJECT} --client web --kind ssr --base /`;
 const GROWN = ["add module Order", "add entity Order", "add flow Order.fulfil"];
+const AGENT = "add agent-type Order.triage";
+const TOTALS = "add read-model Order.totals --from Order --kept after";
+const EVAL = "add eval Order.fulfil";
+const FULFIL = "backend/src/modules/Order/flows/fulfil.ts";
 const REST = [
 	"add service Order.cancel",
 	"add surface Order.cancel --binding trpc --kind mutation --offers cancel",
 	"add table Order.note",
 	"add surface Order.addNote --binding trpc --kind mutation",
-	"add read-model Order.totals --from Order --kept after",
+	TOTALS,
 	'add gateway Order.rates --reaches "a rates API"',
 	"add port Order.payments",
 	"add adapter Order.payments.card",
 	"add template Order.welcome",
-	"add eval Order.fulfil",
+	EVAL,
 	"add migration Order.fulfil --from 0",
 	"add page order --path /order/:id --reads Order --render server",
 	"add agent",
-	"add agent-type Order.triage",
+	AGENT,
 	"add corpus Document --read owner --write signed-in",
 	"add files",
 	"add policies",
@@ -65,6 +69,9 @@ const READ = [
 	"drift",
 	"board",
 ];
+const AROUND = "map --format text --around Auth.user";
+const TOOL = "add surface Order.cancel --binding agent --flow Order.triage";
+const TRIAGE = "backend/src/modules/Order/flows/triage";
 
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), "psytogen-print-")));
 let root = join(scratch, "map", PROJECT);
@@ -371,6 +378,29 @@ function save(path, value) {
 	);
 }
 
+const sample = (name, lines) =>
+	writeFileSync(join(SAMPLES, name), `${lines.join("\n")}\n`);
+
+function usersOf(text) {
+	const lines = text.split(/\nfiles\n/)[0].split("\n");
+	const called = lines
+		.filter((line) => line.startsWith("service:"))
+		.join("\n")
+		.split(/\s/);
+	const kept = [];
+	for (const line of lines) {
+		const [name] = line.split(" ");
+		if (
+			!line.startsWith("repository:") ||
+			/ writes /.test(line) ||
+			called.includes(name)
+		)
+			kept.push(line);
+		else if (kept.at(-1) !== "…") kept.push("…");
+	}
+	return [...kept, "…"];
+}
+
 const nameOf = (line, names) =>
 	names
 		.filter((name) => line === name || line.startsWith(`${name} `))
@@ -388,6 +418,63 @@ async function traced(line) {
 		.map((path) => path.slice(root.length + 1))
 		.filter((path) => tracked.has(path))
 		.sort();
+}
+
+/** An eval accepted, its flow given one more step, and the eval run again. */
+async function printEval() {
+	const line = "eval Order.fulfil";
+	const main = join(cli(), "dist/main.js");
+	const from = git("rev-parse", "HEAD").trim();
+	psytogen(`${line} --accept`);
+	commit("the eval's result");
+	psytogen(line);
+	const before = readFileSync(join(root, FULFIL), "utf8");
+	const after = before.replace(
+		"return { id: input.id, recorded };",
+		'yield* step("notify", Effect.succeed({ result: { told: input.id } }));\n\t\t\t\t$&',
+	);
+	if (after === before) throw new Error(`${FULFIL}: nothing changed`);
+	writeFileSync(join(root, FULFIL), after);
+	const { status, stdout } = ran(root, process.execPath, [
+		main,
+		...wordsOf(line),
+	]);
+	if (status !== 1) throw new Error(`${line}: exit ${status}\n${stdout}`);
+	sample("eval-differs.txt", [
+		`$ git diff ${FULFIL}`,
+		"…",
+		...git("diff", "-U0", "--", FULFIL)
+			.split("\n")
+			.filter((each) => /^\+\s/.test(each)),
+		"…",
+		`$ pnpm psytogen ${line}`,
+		"…",
+		...stdout
+			.split("\n")
+			.filter((each) => /^Order\.fulfil\/\S+ under /.test(each)),
+	]);
+	const [{ evals }, { rows }] = await served([
+		"evals",
+		"evalRuns?name=Order.fulfil",
+	]);
+	save("evals.json", {
+		eval: evals[0].name,
+		cells: evals[0].committed.results.map((cell) => ({
+			point: cell.point,
+			change: cell.change,
+			committed: cell.verdict,
+			runs: rows
+				.filter((row) => row.point === cell.point && row.change === cell.change)
+				.reverse()
+				.slice(1)
+				.map(({ result: { verdict, differing } }) => ({
+					verdict,
+					differing: differing.length,
+				})),
+		})),
+	});
+	git("reset", "-q", "--hard", from);
+	rmSync(join(root, ".psytogen"), { recursive: true, force: true });
 }
 
 function start(directory, line) {
@@ -433,6 +520,11 @@ try {
 	psytogen(PAGE);
 	commit(PAGE);
 
+	sample("around-users.txt", [
+		`$ pnpm psytogen ${AROUND}`,
+		...usersOf(psytogen(AROUND)),
+	]);
+
 	const checked = psytogen("check");
 	const [placed, routed] = await served(["map/bands", "map/bands/square"]);
 	const before = readFileSync(join(root, RULE), "utf8");
@@ -450,6 +542,14 @@ try {
 	const lines = git("diff", "-U0", "--", RULE)
 		.split("\n")
 		.filter((line) => /^[-+].*mayCreate/.test(line));
+	sample("rule-diff.txt", [
+		`$ git diff ${RULE}`,
+		"…",
+		...lines,
+		"…",
+		`$ pnpm psytogen ${DIFF}`,
+		diffed.trimEnd(),
+	]);
 	const marked = new Set(
 		[...diffed.matchAll(/^~ modules\.(\w+)\.services\.(\w+)\./gm)].map(
 			([, module, service]) => `${module} ${service}`,
@@ -506,6 +606,29 @@ try {
 	for (const line of [...GROWN, ...REST]) {
 		grow(line);
 		wrote(line);
+		if (line === TOTALS)
+			sample("read-model.txt", [
+				/export const totalsReadModel[\s\S]*?\n\}\);/.exec(
+					readFileSync(
+						join(root, "backend/src/modules/Order/readModels.ts"),
+						"utf8",
+					),
+				)[0],
+			]);
+		if (line === EVAL) await printEval();
+		if (line !== AGENT) continue;
+		sample("models.txt", [
+			/export const MODELS[\s\S]*?\n\};/.exec(
+				readFileSync(
+					join(root, "backend/src/providers/models/models.ts"),
+					"utf8",
+				),
+			)[0],
+		]);
+		const source = readFileSync(join(root, `${TRIAGE}.ts`), "utf8");
+		sample("agent-type.txt", [
+			source.slice(source.indexOf("export const definition")).trimEnd(),
+		]);
 	}
 
 	const alone = "add ways-of-working";
@@ -541,6 +664,42 @@ try {
 		};
 		git("reset", "-q", "--hard");
 	}
+
+	const gave = psytogen(TOOL);
+	const given = git("diff", "-U0", "--", `${TRIAGE}.tools.ts`)
+		.split("\n")
+		.filter((line) => /^\+\s*agentTool\(/.test(line));
+	const holds = psytogen("check")
+		.split("\n")
+		.filter((line) => line.startsWith("deviations:"));
+	sample("agent-tool.txt", [
+		`$ pnpm psytogen ${TOOL}`,
+		gave.trimEnd(),
+		`$ git diff ${TRIAGE}.tools.ts`,
+		"…",
+		...given,
+		"…",
+		"$ pnpm psytogen check",
+		"…",
+		...holds,
+		"…",
+	]);
+	const AGENTS = "map --format text --around Order.triage";
+	const card = psytogen(AGENTS)
+		.split(/\n(?! )/)[0]
+		.split("\n");
+	const said = [];
+	for (const each of card)
+		if (
+			/^flow:|^ {2}(acts for|memory|stopped|resumed|offers|models|limits):?/.test(
+				each,
+			)
+		)
+			said.push(each);
+		else if (said.at(-1) !== "…") said.push("…");
+	sample("agent-map.txt", [`$ pnpm psytogen ${AGENTS}`, ...said, "…"]);
+	written();
+	git("reset", "-q", "--hard");
 
 	rmSync(join(OUT, "reference"), { recursive: true, force: true });
 	for (const name of names) {

@@ -2,6 +2,7 @@ import { urls } from "@site/backend/paths/web";
 import { EvalsDiagram } from "../docs/diagrams/EvalsDiagram.tsx";
 import { Next } from "../docs/Next.tsx";
 import { docPage } from "../docs/pages.ts";
+import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
 import { Reference } from "../Reference.tsx";
 import { pageMeta } from "../seo/site.ts";
@@ -64,19 +65,10 @@ export default function DocevalsPage() {
 					<section className="sub" aria-labelledby="what-it-is">
 						<h2 id="what-it-is">What it is</h2>
 						<p>
-							An eval tests a <Word id="flow">flow</Word> against its own past.
-							A history is one recorded run of the flow, every fact of its{" "}
-							journal, kept in a file beside the eval, and each history is a
-							case. A point names a <Word id="step">step</Word> or a wait of
-							that run to cut it after. A change names a form of the flow to run
-							forward from the cut, such as one that asks another model.
-						</p>
-						<p>
-							Each case, run from one point under one change, ends in a verdict,
-							pass or fail, which is compared with the result committed beside
-							the eval. So a change in a flow's behaviour shows as a verdict
-							that differs, and taking the new behaviour is a change to that
-							result, reviewed like any other.
+							You can change a <Word id="flow">flow</Word> or its model and see
+							what it does to a run that you have already recorded. An eval runs
+							the recording again with your new code, and it compares the result
+							with the one that you accepted before.
 						</p>
 					</section>
 
@@ -85,74 +77,62 @@ export default function DocevalsPage() {
 						<EvalsDiagram />
 						<ol className="sequence">
 							<li>
-								An eval is declared beside its flow, and its first run records
-								the flow's history into a file kept with it.{" "}
-								<code>psytogen history</code> writes the same form from a real
-								run's journal.
+								You keep a recorded run as a case. It can be a real run, and for
+								one that went wrong you can write down what should have
+								happened.
 							</li>
 							<li>
-								The history is cut at each named point, after a step or a wait.
+								The eval goes back to a point in the run that you have named,
+								and it runs your code from there.
 							</li>
 							<li>
-								From the cut the flow is run forward under each named change,
-								one of them, <code>none</code>, changing nothing. The facts
-								before the cut come from the record; the steps after it run.
+								You can try several changes, such as another model, beside a run
+								that changes nothing.
 							</li>
 							<li>
-								Each wait is answered as it was recorded until the run differs,
-								and by a stand-in for the person after that; a judge, a model
-								that is shown the run, grades it. As generated, the stand-in and
-								the judge are scripted until a model is given, so no provider is
-								called.
+								Each wait is answered as it was in the recording. Once the run
+								goes another way, a stand-in answers for the person, and a judge
+								scores the run. Both are scripted until you give them a model,
+								so they cost nothing at first.
 							</li>
 							<li>
-								The facts after the cut are compared with the recorded ones, and
-								the verdict follows the eval's rule for a pass.
+								A result that differs from the accepted one fails. You mend the
+								code or you accept the new result, which is a file that you
+								commit.
 							</li>
-							<li>
-								Each verdict must be the committed one. One that differs fails
-								the eval, naming the command that would accept it.
-							</li>
-							<li>
-								Accepting writes the new verdicts into the committed result, to
-								review and commit.
-							</li>
-							<li>
-								Evals run only when asked: the unit and integrated tests never
-								collect them.
-							</li>
+							<li>Evals run only when you ask for them.</li>
 						</ol>
 					</section>
 
 					<section className="sub" aria-labelledby="what-you-write">
 						<h2 id="what-you-write">What you write</h2>
 						<p>
-							<code>psytogen add eval</code> writes an eval's file in its flow's{" "}
-							module and declares it there. The file holds the points, the
-							changes, the rule for a pass, the scripted person and the judge.
-							Where the flow waits for a person, you write that person's answers
-							into it. <code>psytogen eval</code> runs one eval, and accepts its
-							result when asked to.
+							<code>psytogen add eval</code> writes the eval of a flow. We added
+							a <Word id="step">step</Word> to a flow and ran its eval, which
+							had passed before.
+						</p>
+						<Sample name="evalDiffers">
+							the edit, then what psytogen eval printed, lines left out at …
+						</Sample>
+						<p>
+							Two of the four runs now differ, because they reach the new step.
+							The other two stop before it.
 						</p>
 					</section>
 
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
-						<p>
-							This site holds no eval. Its two flows, the mailing list's, have
-							no recorded history and no committed result.
-						</p>
+						<p>This website has no eval.</p>
 					</section>
 
 					<section className="sub" aria-labelledby="what-you-can-see">
 						<h2 id="what-you-can-see">What you can see of it</h2>
 						<p>
-							<code>psytogen check</code> counts each declared eval with no
-							committed result. The <Word id="map">map</Word> draws each
-							module's evals from their committed results. The{" "}
-							<Word id="observatory-page">observatory page</Word> opens an eval
-							into its points and changes, every run beside the committed
-							result, and runs or accepts one from there.
+							The <Word id="observatory-page">observatory page</Word> shows
+							every run of an eval beside the accepted result, and you can run
+							or accept one there. The <Word id="map">map</Word> shows which
+							flows have an eval. <code>psytogen check</code> counts each eval
+							that has no accepted result.
 						</p>
 					</section>
 

@@ -1,0 +1,4 @@
+export const MODELS: Readonly<Record<ModelName, Model<Error>>> = {
+	default: on(google, DEFAULT_MODEL),
+	// psytogen:model-adapters
+};

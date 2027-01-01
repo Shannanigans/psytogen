@@ -1,0 +1,25 @@
+$ pnpm psytogen map --format text --around Auth.user
+table:Auth.user
+  owned by: Auth
+  store: db
+  holds: stateful
+  columns: id String, name String, email String, emailVerified Boolean, image String?, createdAt DateTime, updatedAt DateTime, role String?, lastActive DateTime
+  relations: session (1-n), account (1-n)
+  file: backend/prisma/schema.prisma
+surface:Auth.auth.me offers service:Auth.me
+surface:Order.order.fulfilStart offers service:Order.fulfilStart
+service:Order.fulfilStart starts flow:Order.Order.fulfil
+table:Auth.user relates to table:Auth.session
+table:Auth.user relates to table:Auth.account
+repository:Auth.activeToday writes table:Auth.user
+…
+repository:Auth.addUser writes table:Auth.user
+…
+repository:Auth.emailOf reads table:Auth.user
+…
+repository:Auth.setRoleOf reads and writes table:Auth.user
+…
+service:Auth.markActive writes repository:Auth.activeToday
+service:Auth.me reads repository:Auth.emailOf
+flow:Order.Order.fulfil reads table:Auth.user
+…

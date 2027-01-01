@@ -2,6 +2,7 @@ import { urls } from "@site/backend/paths/web";
 import { AgentsDiagram } from "../docs/diagrams/AgentsDiagram.tsx";
 import { Next } from "../docs/Next.tsx";
 import { docPage } from "../docs/pages.ts";
+import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
 import { Reference } from "../Reference.tsx";
 import { pageMeta } from "../seo/site.ts";
@@ -64,22 +65,15 @@ export default function DocagentsPage() {
 					<section className="sub" aria-labelledby="what-it-is">
 						<h2 id="what-it-is">What it is</h2>
 						<p>
-							An agent is a persona a person talks with. Which agents exist, and
-							how each is configured, is data an admin records: its persona, its
-							model, its tools, its delegates, the other agents it may hand a
-							task to, and its callers, the people and roles it answers: anyone
-							else is refused, at a start, at each message and at each
-							delegation, even in a conversation already under way. A delegate
-							is what other systems call a subagent.
+							You can give your users an agent that works with your own
+							services, and you decide what it may do alone and what a person
+							must approve. An admin sets up each agent without a deploy: its
+							instructions, its model, its tools and who may talk to it. How an
+							agent behaves is code, and we call that an agent type.
 						</p>
 						<p>
-							How an agent behaves is code, an agent type: a{" "}
-							<Word id="flow">flow</Word>, a function whose{" "}
-							<Word id="step">steps</Word> are recorded in its journal, that
-							holds one conversation and asks a model at each message. A tool is
-							a function the model may choose to call. What the harness page
-							calls the agent workspace is one rule below: a message sent from a
-							page can use only the tools that page names.
+							An agent can hold a conversation with one person, or it can stay
+							always on and answer everybody it is allowed to.
 						</p>
 					</section>
 
@@ -87,41 +81,36 @@ export default function DocagentsPage() {
 						<h2 id="how-it-works">How it works</h2>
 						<AgentsDiagram />
 						<ol className="sequence">
-							<li>An admin records each agent's configuration as facts.</li>
 							<li>
-								An agent type is one flow, a conversation: it waits for a
-								message from its starter, the person who started it, asks the
-								configured model, and loops until it is ended or meets a limit,
-								such as a day with no message.
+								Each conversation is a <Word id="flow">flow</Word>, so it
+								carries on after a restart. Each answer and each tool call is a
+								recorded <Word id="step">step</Word>.
 							</li>
 							<li>
-								A start names the agent. The conversation reads that agent's
-								configuration once and keeps it for its life.
+								An agent uses only the tools that your code offers and an admin
+								has allowed. A tool runs with the rights of the person who
+								wrote, unless you let the agent act under a role of its own.
 							</li>
 							<li>
-								Each ask lists the tools that the agent type's code offers and
-								the configuration names. Where a message comes from a page, a
-								call of a tool that page does not name is refused before it
-								runs. What a person may reach stays each tool's own rule.
-							</li>
-							<li>A tool the model chooses runs as a recorded step.</li>
-							<li>
-								A tool marked as needing approval is not run when the model
-								chooses it. The agent asks for it and says why, and whoever the
-								tool's own rule admits may answer, such as an admin. The
-								conversation goes on meanwhile.
+								A tool can need approval. The agent asks for it and says why,
+								and the conversation goes on while it waits. The call then runs
+								with the rights of whoever approved it.
 							</li>
 							<li>
-								<code>delegate</code> is such a tool, answered by the person the
-								agent acts for. Approved, it starts a child conversation of the
-								same agent type for a delegate the configuration names, with
-								that delegate's own tools. The child does the one task and
-								reports back to a wait of the parent that takes that child's
-								report alone.
+								An agent can hand a task to another agent, which we call a
+								delegate, once the person approves. The delegate reports back.
 							</li>
 							<li>
-								A conversation starts at most <code>DELEGATIONS</code>{" "}
-								delegates. One more is refused, and the conversation goes on.
+								An agent knows which page a message came from, and it can use
+								only the tools that the page names.
+							</li>
+							<li>
+								A long conversation is summarised and goes on, and an agent can
+								recall what was said on earlier days.
+							</li>
+							<li>
+								Each conversation has a budget. It ends when the budget is
+								spent, and an always-on agent is held.
 							</li>
 						</ol>
 					</section>
@@ -130,40 +119,33 @@ export default function DocagentsPage() {
 						<h2 id="what-you-write">What you write</h2>
 						<p>
 							<code>psytogen add agent</code> writes the module that records
-							agents, with the calls that configure and retire one.{" "}
-							<code>psytogen add agent-type</code> writes an agent type: its
-							tools in a file beside it, the models a configuration may name,
-							and its caps. The loop itself comes with Psytogen's packages. The
-							same code can also run an agent that is always on, which takes
-							messages from everybody it answers and does not end by itself.{" "}
-							<code>psytogen add page</code> writes a chat page that starts a
-							conversation with one agent.
+							your agents, <code>psytogen add agent-type</code> writes how one
+							behaves, and <code>psytogen add page</code> can write its chat
+							page. This is what the <Word id="map">map</Word> says of an agent
+							type in an example project that handles orders, after we gave it a
+							tool that cancels an order.
 						</p>
+						<Sample name="agentMap">
+							printed by psytogen map, lines left out at …
+						</Sample>
 						<p>
-							Apart from agents, a project can serve its own services to outside
-							agents as tools, over the protocol MCP, each written by{" "}
-							<code>psytogen add surface</code>. An agent type's own tools are
-							not served that way.
+							Outside agents can use your services too, over MCP.{" "}
+							<code>psytogen add surface</code> writes each tool.
 						</p>
 					</section>
 
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
-						<p>
-							This site holds no agent. Its two flows, the mailing list's, ask
-							no model and offer no tool.
-						</p>
+						<p>This website has no agent.</p>
 					</section>
 
 					<section className="sub" aria-labelledby="what-you-can-see">
 						<h2 id="what-you-can-see">What you can see of it</h2>
 						<p>
-							The <Word id="map">map</Word> draws a flow that asks a model as an
-							agent type, with its asks, its tools and its models, a tool that
-							needs approval marked with who may give it. The{" "}
-							<Word id="observatory-page">observatory page</Word> draws a
-							delegate's conversation under the one that started it, and a trace
-							holds a span for each tool's run.
+							The <Word id="observatory-page">observatory page</Word> lists your
+							agents, what each may do and what each has spent. It opens a
+							conversation step by step, and it shows a delegate's work under
+							the conversation that started it.
 						</p>
 					</section>
 

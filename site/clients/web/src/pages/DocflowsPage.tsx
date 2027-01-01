@@ -21,17 +21,17 @@ const ORDER = "backend/src/modules/Order/";
 
 const FOR: Readonly<Record<string, string>> = {
 	"deps.ts":
-		"What the flow is handed, such as how long it pauses. A test hands it other values.",
-	"flows.ts": "The module's list of its flows.",
-	"flows/fulfil.ts": "The flow. This is the file you write in.",
-	"flows/fulfil.test.ts": "Its test, on a store held in memory.",
+		"It holds what the flow is handed, such as how long it pauses. A test hands it other values.",
+	"flows.ts": "It lists the module's flows.",
+	"flows/fulfil.ts": "This is the flow, and you write in this file.",
+	"flows/fulfil.test.ts": "It tests the flow on a store held in memory.",
 	"flows/biome.json":
-		"The lint rule that refuses the clock, randomness and the network in a flow.",
-	"services/make.ts": "What the flow's one step runs: it creates the order.",
-	"services/fulfilStart.ts": "Starts the flow.",
-	"services/fulfilFollow.ts": "Streams what the flow does, to a page.",
-	"services/fulfilList.ts": "Lists the flows a person started.",
-	"services/fulfilSignal.ts": "Sends the flow a message.",
+		"Its lint rule refuses the clock, randomness and the network in a flow.",
+	"services/make.ts": "It creates the order, and the flow's one step runs it.",
+	"services/fulfilStart.ts": "It starts the flow.",
+	"services/fulfilFollow.ts": "It streams what the flow does to a page.",
+	"services/fulfilList.ts": "It lists the flows a person started.",
+	"services/fulfilSignal.ts": "It sends the flow a message.",
 };
 
 const FILES = FLOW_FILES.map((file) => file.slice(ORDER.length)).filter(
@@ -57,9 +57,10 @@ export default function DocflowsPage() {
 							</p>
 							<p>
 								Use one for work that takes several steps and must reach its
-								end: charge a card, wait two days for an approval, then ship.
-								One started run is an <Word id="instance">instance</Word>, and
-								the record of what it did is its journal.
+								end. For example, a flow can charge a card, wait two days for an
+								approval and then ship. One started run is an{" "}
+								<Word id="instance">instance</Word>, and the record of what it
+								did is its journal.
 							</p>
 						</>
 					),
@@ -72,7 +73,7 @@ export default function DocflowsPage() {
 							<p>
 								In a project made as <PageLink to={urls.start()} /> shows, add a
 								module, the record it keeps, and a flow. If you added them
-								there, go on to the next part:
+								there, go on to the next part.
 							</p>
 							<Sample name="flowAdd" label="Terminal">
 								three commands and what they printed
@@ -122,7 +123,7 @@ export default function DocflowsPage() {
 								</li>
 								<li>
 									<code>version</code> is the version of this code, and{" "}
-									<code>input</code> what the flow is started with.{" "}
+									<code>input</code> is what the flow is started with.{" "}
 									<code>waits</code> lists the messages it takes and who may
 									send each.
 								</li>
@@ -130,16 +131,15 @@ export default function DocflowsPage() {
 							<p>
 								The body can run from the top again after any wait and any
 								crash. So whatever reaches outside, or could answer differently
-								next time, goes inside a step: a call outside one is made again
-								on each run. A step's result is stored as JSON, so return a date
-								as text.
+								next time, goes inside a step. A call outside a step is made
+								again on each run. A step's result is stored as JSON, so return
+								a date as text.
 							</p>
 							<p>
-								To write your own, change this body: more steps, each with a
-								name of its own, and between them the waits you need.{" "}
+								To write your own, change this body. Add steps with a name for
+								each, and put the waits you need between them.{" "}
 								<PageLink to={urls.docwaits()} /> and{" "}
-								<PageLink to={urls.docthreads()} /> have four more flows, each
-								written this way and run.
+								<PageLink to={urls.docthreads()} /> show four more flows.
 							</p>
 						</>
 					),
@@ -167,9 +167,9 @@ export default function DocflowsPage() {
 							</Sample>
 							<p>
 								Starting only records that the flow should run, and answers at
-								once. It does not give back the flow's result. The worker, a
-								loop inside the project's server, picks the flow up and runs it,
-								here within a few seconds. To start another, give another id.
+								once. It does not give back the flow's result. The worker is a
+								loop inside the project's server. Here it picked the flow up and
+								ran it within a few seconds. To start another, give another id.
 							</p>
 						</>
 					),
@@ -182,7 +182,7 @@ export default function DocflowsPage() {
 							<p>
 								<code>psytogen trace</code> gives the run as timed spans: the
 								flow, its step and its wait. Its usual format is
-								OpenTelemetry's; this is the shorter one.
+								OpenTelemetry's, and this one is shorter.
 							</p>
 							<Sample name="flowTrace" label="Terminal">
 								the trace of order 1's flow
@@ -214,7 +214,7 @@ export default function DocflowsPage() {
 								<code>create</code> is there once. The second worker took its
 								result from the journal and went on. Had the server stopped
 								while <code>create</code> was running, before its result was
-								recorded, the step would have run again:{" "}
+								recorded, the step would have run again. Read{" "}
 								<Link to={`${urls.docthreads()}#once`}>
 									what that means for a call to another system
 								</Link>
@@ -233,8 +233,8 @@ export default function DocflowsPage() {
 								<InReference file="commands/add-flow.md">
 									psytogen add flow
 								</InReference>
-								. A flow can also be started by a recorded fact: the first file
-								below, under <em>Reactions</em>.
+								. A recorded fact can also start a flow, and the first file
+								below explains it under <em>Reactions</em>.
 							</p>
 							<References
 								files={[

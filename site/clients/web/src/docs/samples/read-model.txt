@@ -1,0 +1,8 @@
+export const totalsReadModel = psytogen.defineReadModel({
+	name: "totals",
+	module: "Order",
+	from: ["Order"],
+	kept: ["after"],
+	tables: ["totals"],
+	rebuild: "backend/src/modules/Order/registration.ts",
+});

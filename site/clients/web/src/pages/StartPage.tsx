@@ -8,7 +8,7 @@ import { WALK } from "../walk/steps.ts";
 
 export const meta = pageMeta(
 	"Psytogen: start a project",
-	"From nothing to a running project, then a module, a flow and a page, with what each command prints.",
+	"The commands that write and start a new project, then add a module, a flow and a page, with what each one prints.",
 );
 
 const PARTS = [
@@ -18,8 +18,8 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					In an empty folder, this writes a server, its database, sign-in and a
-					React client.
+					Run this in an empty folder. It writes a server, its database, sign-in
+					and a React client.
 				</p>
 				<Sample name="startNew" label="Terminal">
 					write the project
@@ -40,16 +40,17 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					A module for orders with the <Word id="entity">entity</Word> it keeps,
-					a <Word id="flow">flow</Word> that carries an order out, and a page
-					that shows one.
+					These commands add a module for orders with the{" "}
+					<Word id="entity">entity</Word> it keeps, a{" "}
+					<Word id="flow">flow</Word> that carries out an order, and a page that
+					shows one.
 				</p>
 				<Sample name="startGrow" label="Terminal">
 					in the project's folder
 				</Sample>
 				<p>
-					The running server stops at the new code until its containers start
-					again, which also brings the database up to date.
+					The running server stops when it meets the new code. Start its
+					containers again, and the database is brought up to date as well.
 				</p>
 				<Sample name="startAgain" label="Terminal">
 					start the containers again
@@ -92,8 +93,8 @@ export default function StartPage() {
 			path={urls.start()}
 			lead={
 				<p>
-					You need Node 24, pnpm 11 and Docker. Nothing of Psytogen's is
-					installed beforehand.
+					You need Node 24, pnpm 11 and Docker. You do not need to install
+					Psytogen first.
 				</p>
 			}
 			parts={PARTS}

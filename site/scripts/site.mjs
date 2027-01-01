@@ -39,15 +39,8 @@ function undeclared(root) {
 	writeFileSync(file, after);
 }
 
-/** What the pages show of `psytogen map` and `psytogen check`, run on this site itself. */
+/** What the pages show of `psytogen check`, run on this site itself. */
 export function printSite() {
-	const tables = run(SITE, process.execPath, [MAIN, "map", "--format", "text"])
-		.split(/\n\n/)
-		.filter((table) => /^(Entities|Facts)\n/.test(table));
-	writeFileSync(
-		join(SAMPLES, "site-map.txt"),
-		`${tables.join("\n\n").trimEnd()}\n`,
-	);
 	const scratch = realpathSync(mkdtempSync(join(tmpdir(), "psytogen-site-")));
 	try {
 		undeclared(scratch);

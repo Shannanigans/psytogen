@@ -7,7 +7,7 @@ import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
 	"Psytogen: consolidation benefits",
-	"Six things that follow when every layer of a project knows the others: one commit, questions across layers, erasure and deploys, one journal, one shape, one recipe.",
+	"Every Psytogen project is built one way, so one command can answer a question about the whole system and a deploy stops when open work has no way on.",
 );
 
 const PARTS = [
@@ -17,29 +17,19 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					A <Word id="step">step</Word> of a <Word id="flow">flow</Word> often
-					has three things to write: the fact of what happened, a message to a
-					person or to another flow, and the row a page reads. In Psytogen they
-					land in one database commit, or none of them does. You write no table
-					of messages still to send, and no key to stop a step that runs twice
-					from writing twice.
-				</p>
-				<p>
-					Below, the step named confirm has confirmed an order and told its
-					buyer. The last column is the number Postgres gave each commit. The
-					message in the buyer's inbox, the order's fact, the record that the
-					step completed and the row of orders, the table a page reads, all
-					carry <code>2939264</code>. A table like orders can also be kept a
-					moment behind the facts, outside that commit: you say which when you
-					add it.
+					When a <Word id="step">step</Word> of a <Word id="flow">flow</Word>{" "}
+					finishes, its result, the messages it sends and the rows your pages
+					read can all be saved in one database commit. A crash cannot leave
+					half of them behind. In this run, commit <code>2939264</code>{" "}
+					confirmed the order and told its buyer.
 				</p>
 				<Sample name="oneCommit" columns>
-					two queries of the database, after one run in a shop
+					two queries of the database, after one run in the example project
 				</Sample>
 				<p>
-					A call to a system outside the database is not part of that commit. If
-					the server dies between the two, the step runs again, and so does the
-					call.
+					A call to an outside system is not part of the commit, and it can run
+					again after a crash. One backup of the database holds your data and
+					every open flow as they were at the same moment.
 				</p>
 			</>
 		),
@@ -50,20 +40,14 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Which of an agent's tools can end up sending mail? The answer passes
-					through a tool, the function behind it and the code that calls the
-					mail system. Psytogen calls that function a service, and the code that
-					reaches outside a gateway. A gateway states whether it sends and what
-					it reaches. The rest is read from the code, so one command follows the
-					line from end to end.
+					You can ask which of an agent's tools are able to send mail. One
+					command follows the code from the mail system back to each of them.
 				</p>
 				<Sample name="aroundGateway">
-					what is joined to the gateway for the shop's mail, all but its files
+					what is joined to the gateway for the project's mail, all but its
+					files
 				</Sample>
-				<p>
-					The same command, given a table's name, answers which routes and which
-					tools can write to that table.
-				</p>
+				<p>You can also ask which endpoints and tools write to a table.</p>
 			</>
 		),
 	},
@@ -73,27 +57,18 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					A deploy is one example. New code meets work the old code began, so{" "}
-					<code>psytogen plan</code> compares the two before the new code
-					starts. Here a run of the flow is still open and nobody has said how
-					it continues under version 2, so the deploy stops.
+					<code>psytogen plan</code> stops a deploy when work that the old code
+					began has no way to continue. Here one order is still open, and nobody
+					has said how it continues under version 2.
 				</p>
 				<Sample name="planStops">
 					the plan for a changed flow, one order still open
 				</Sample>
 				<p>
-					Erasing a person is another. Once <code>psytogen add gdpr</code> has
-					written it into a project with sign-in, an erasure takes the person's
-					text out of the facts, the tables marked as holding it, the files they
-					kept and their own conversations with an agent. With{" "}
-					<code>psytogen add backup</code> too, somebody erased after a copy of
-					the database was made is erased again when the project's own command
-					restores that copy. What an agent shared by many people remembers is
-					not taken, and the erasure's answer says so.
-				</p>
-				<p>
-					A third is approval: a tool marked for it does not run until somebody
-					allowed to has granted the call.
+					Erasing a person crosses every layer too. Once you add GDPR support,
+					an erasure removes their text from facts, marked tables, files and
+					their own conversations with agents. It does not change what a shared
+					agent remembers.
 				</p>
 			</>
 		),
@@ -104,14 +79,11 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Every flow records its work in the same form, its journal. So the tool
-					that draws a run as a trace was written once and works for each flow
-					of each project. So do the ones that replay a run in a test, correct
-					the recorded cost of a model's answer, and carry an open run to newer
-					code by a change you write for that flow.
+					Every flow records its work in the same form, so you can trace any
+					run, replay it in a test, correct its cost or move it to newer code.
 				</p>
 				<Sample name="traceStep">
-					one step of the run above, from its trace
+					one step of the first run on this page, from its trace
 				</Sample>
 			</>
 		),
@@ -122,11 +94,9 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Two projects are listed here: a new one that takes orders, and this
-					website, which keeps a mailing list. In both, a module keeps its rule
-					on who may do what, its facts and its services under the same names.
-					An engineer or a coding agent who has worked in one can look in the
-					same places in the other.
+					An engineer or a coding agent who has worked in one project knows
+					where to look in the next. Both of these keep their rules, facts and
+					services under the same names.
 				</p>
 				<Sample name="twoModules" columns>
 					one module from each project
@@ -140,17 +110,18 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					A project keeps the list of commands that wrote it, its recipe.{" "}
-					<code>psytogen drift</code> runs that list again in a separate
-					directory, and names each file the commands wrote that somebody has
-					changed or removed since. A file added by hand is not named, since no
-					command wrote it. To take a new release, you run the recipe with its
-					command line and carry your own work over.
+					A project keeps the list of commands that wrote it.{" "}
+					<code>psytogen drift</code> runs the list again in another directory
+					and names each file that you have changed or removed since.
 				</p>
 				<Sample name="drift" columns>
-					the shop: 343 files the commands wrote, 11 of them changed or removed
-					since
+					the example project: 343 files the commands wrote, 11 of them changed
+					or removed since
 				</Sample>
+				<p>
+					To take a new release, you run the list with its command line and
+					carry your own work over.
+				</p>
 			</>
 		),
 	},
@@ -159,12 +130,8 @@ const PARTS = [
 		title: "Not built yet",
 		body: (
 			<p>
-				The operations service is planned, and nothing of it exists. The
-				direction for its agents is that they defend a running system as well as
-				report on it. An immune system works by telling what belongs to the body
-				from what does not. A project of one known form may allow the same,
-				since what is natural to it can be read from its code. The{" "}
-				<Link to={urls.future()}>future page</Link> says what else is not built.
+				We intend to build a service that watches deployed projects. The{" "}
+				<Link to={urls.future()}>future page</Link> says more.
 			</p>
 		),
 	},
@@ -176,11 +143,12 @@ export default function GivesPage() {
 			path={urls.gives()}
 			lead={
 				<p>
-					Psytogen chooses one database, one server framework and one way to
-					write each part, so every layer of a project knows the others. Six
-					things follow from that. The output shown was printed for these pages,
-					cut only where three dots say so. Most of it comes from a small shop,
-					made by Psytogen's commands and then changed by hand.
+					Every Psytogen project uses one database, one server framework and one
+					way to write each part. Because of that, one command can answer a
+					question about your whole system, and it works in every project you
+					build. You run no separate workflow server, queue or vector database.
+					Most of the output below comes from an example project that handles
+					orders.
 				</p>
 			}
 			parts={PARTS}

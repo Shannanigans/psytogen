@@ -1,0 +1,10 @@
+$ git diff backend/src/modules/Order/flows/fulfil.ts
+…
++				yield* step("notify", Effect.succeed({ result: { told: input.id } }));
+…
+$ pnpm psytogen eval Order.fulfil
+…
+Order.fulfil/recorded:after-start under none: fail · differs from the committed result; accept it with psytogen eval Order.fulfil/recorded:after-start --change none --accept
+Order.fulfil/recorded:after-start under pause-2ms: fail · differs from the committed result; accept it with psytogen eval Order.fulfil/recorded:after-start --change pause-2ms --accept
+Order.fulfil/recorded:until-pause under none: pass
+Order.fulfil/recorded:until-pause under pause-2ms: pass

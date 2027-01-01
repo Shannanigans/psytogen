@@ -1,6 +1,6 @@
 import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { Next } from "../docs/Next.tsx";
+import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
 import { FeatureRows } from "../FeatureRows.tsx";
 import { CODING_AGENT, GROUPS } from "../features.ts";
@@ -9,7 +9,7 @@ import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
 	"Psytogen: the harness, tools for agents",
-	"Psytogen's two harnesses: its command line for the coding agent that builds a project, and the runtime for the agents a project runs.",
+	"Your coding agent gets commands that write each part and check it. The agents your project runs survive crashes, ask for approval and record their cost.",
 );
 
 export default function HarnessPage() {
@@ -27,11 +27,10 @@ export default function HarnessPage() {
 				</div>
 				<h1>{titleOf(urls.harness())}</h1>
 				<p>
-					A harness is what an agent works inside: everything around the model
-					that makes its work dependable. Psytogen has two. One is for the
-					coding agent that builds your project: Psytogen's own command line.
-					The other is for the agents your project runs, and your engineers
-					define it.
+					Psytogen has a harness for each kind of agent you work with. Your
+					coding agent gets commands that write each part of your project and
+					report what does not fit. Your project's own agents can survive a
+					crash, wait for approval and stop at a budget.
 				</p>
 			</section>
 
@@ -80,35 +79,27 @@ export default function HarnessPage() {
 						<div className="label">For the coding agent</div>
 						<h2 id="coding-agent">Psytogen's command line</h2>
 						<p>
-							The agent that writes your project works through one command line,{" "}
-							<code>psytogen</code>. It starts from a working shape instead of a
-							blank file, and it can tell for itself whether what it wrote still
-							fits.
+							Here one command gave the agent in an example project that handles
+							orders a tool that cancels an order. A person must approve each
+							call, and the <Word id="check">check</Word> found nothing wrong.
 						</p>
+						<Sample name="agentTool">
+							the command, the line it wrote and the check, lines left out at …
+						</Sample>
 						<p>
-							Before it changes one part, it can ask for that part of the{" "}
-							<Word id="map">map</Word> in place of reading files: what the part
-							uses, what uses it, and the files and tests that hold it.
+							Your coding agent can also ask the <Word id="map">map</Word> what
+							uses a part before changing it, and <code>psytogen diff</code>{" "}
+							shows it what its change did.
 						</p>
 						<FeatureRows features={CODING_AGENT} />
-						<p className="aside">
-							The <Word id="check">check</Word> it runs is the observatory's:
-							see{" "}
-							<Link to={`${urls.observatory()}#the-check`}>
-								the observatory
-							</Link>
-							.
-						</p>
 					</section>
 
 					<section className="sub" aria-labelledby="execution">
 						<div className="label">For the agents you build</div>
 						<h2 id="execution">Execution</h2>
 						<p>
-							A <Word id="flow">flow</Word> is code that records each{" "}
-							<Word id="step">step</Word> as it runs, so it can stop and carry
-							on. That is what lets an agent's work outlive a crash, a deploy or
-							a long wait.
+							Your agents do their work in <Word id="flow">flows</Word>, and a
+							flow carries on after a restart.
 						</p>
 						<FeatureRows features={GROUPS.execution} linked />
 					</section>
@@ -117,10 +108,17 @@ export default function HarnessPage() {
 						<div className="label">For the agents you build</div>
 						<h2 id="agents">Agents</h2>
 						<p>
-							An agent's behaviour is written as code, an{" "}
-							<Word id="kind">agent type</Word>, and runs as a flow. It has
-							everything a flow has.
+							You write an <Word id="kind">agent type</Word> as code. Here{" "}
+							<code>actsFor: "sender"</code> means that each tool runs with the
+							rights of the person who talks to the agent, or who approved the
+							call.
 						</p>
+						<Sample name="agentType" code>
+							<span className="path">
+								backend/src/modules/Order/flows/triage.ts
+							</span>
+							, as the command wrote it
+						</Sample>
 						<FeatureRows features={GROUPS.agents} linked />
 					</section>
 
@@ -128,8 +126,8 @@ export default function HarnessPage() {
 						<div className="label">For the agents you build</div>
 						<h2 id="models">Models</h2>
 						<p>
-							The model is behind a <Word id="port">port</Word>, so the provider
-							can change without the agent changing.
+							You choose the model that each agent uses, and you can see what it
+							spends.
 						</p>
 						<FeatureRows features={GROUPS.models} linked />
 					</section>
@@ -138,8 +136,8 @@ export default function HarnessPage() {
 						<div className="label">For the agents you build</div>
 						<h2 id="knowing-what-happened">Knowing what happened</h2>
 						<p>
-							Because every step is recorded, what an agent did is read back
-							from the record. Nothing has to be added to the code to see it.
+							You can look up what an agent did, and you can test a change
+							against it.
 						</p>
 						<FeatureRows features={GROUPS.knowingWhatHappened} linked />
 					</section>
@@ -148,8 +146,8 @@ export default function HarnessPage() {
 						<div className="label">For the agents you build</div>
 						<h2 id="data">Data</h2>
 						<p>
-							What an agent changes is kept as a history, and what it knows is
-							retrieved from a <Word id="corpus">corpus</Word> the project owns.
+							Your data and the text of your documents are kept in your own
+							Postgres database.
 						</p>
 						<FeatureRows features={GROUPS.data} linked />
 					</section>

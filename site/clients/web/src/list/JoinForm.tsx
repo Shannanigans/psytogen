@@ -29,7 +29,7 @@ export function JoinForm({ given }: { given?: Answer | undefined }) {
 	usePageKeys(
 		useMemo(
 			(): readonly Bound[] => [
-				{ press: "j", help: "join the mailing list", run: go },
+				{ press: "l", help: "join the mailing list", run: go },
 			],
 			[go],
 		),

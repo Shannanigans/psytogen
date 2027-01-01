@@ -16,27 +16,27 @@ export const DOC_PAGES: readonly DocPage[] = [
 	{
 		path: urls.docevents(),
 		title: "The event store",
-		says: "Every change to an entity is a fact added to one table, and its state is those facts read in order.",
+		says: "Psytogen records each change to an entity as a fact, so you can find out how it came to be what it is.",
 	},
 	{
 		path: urls.docreadmodel(),
 		title: "Read models",
-		says: "An entity's facts folded into a shape made for reading, kept in one of four ways.",
+		says: "Your pages can list and search your data from tables that are built from its facts, and you choose how each one is kept up to date.",
 	},
 	{
 		path: urls.docagents(),
 		title: "Agents and delegates",
-		says: "Which agents exist is data an admin records, how each behaves is code, and an agent hands a task to another only once the person approves.",
+		says: "An admin sets up each agent, its behaviour is code, and a person approves the tools that you choose.",
 	},
 	{
 		path: urls.docevals(),
 		title: "Evals",
-		says: "A recorded run cut at a named point and run forward under a change, its verdict compared with the committed one.",
+		says: "You can run a recorded run again after a change and compare the result with the one that you accepted.",
 	},
 	{
 		path: urls.docmodels(),
 		title: "Models",
-		says: "The model behind one interface, the cost of each answer recorded against a budget, and retrieval over documents on Postgres.",
+		says: "You can change the model without changing the code that asks it, see what each answer cost, and let agents search your documents.",
 	},
 ];
 
@@ -45,32 +45,32 @@ export const FLOW_PAGES: readonly DocPage[] = [
 	{
 		path: urls.docflows(),
 		title: "Writing a flow",
-		says: "A flow from nothing to its trace: the command that adds it, its code read step by step, a run, and a server stopped partway.",
+		says: "You add a flow, read its code step by step, run it and see its trace. Then the server is stopped partway, and the flow carries on.",
 	},
 	{
 		path: urls.doclifecycle(),
 		title: "The states of a flow",
-		says: "Every state a started flow can be in, what moves it from one to the next, and the command for each that needs you.",
+		says: "This page shows every state a started flow can be in, what moves it to the next, and which command to use when it needs you.",
 	},
 	{
 		path: urls.docguarantees(),
 		title: "What is guaranteed",
-		says: "What Temporal's pages promise of durable execution, sentence by sentence, each tested on Psytogen's engine, with the result.",
+		says: "Temporal's pages say what durable execution promises. This page tests those sentences on Psytogen's engine and gives each result.",
 	},
 	{
 		path: urls.docwaits(),
 		title: "Time and messages",
-		says: "How a flow waits for a time or for a person, repeats a job, and what each wait gives back.",
+		says: "A flow can wait for a time or for a person, and it can repeat a job. This page shows how, and what each wait gives back.",
 	},
 	{
 		path: urls.docthreads(),
 		title: "Child flows and long histories",
-		says: "A flow that starts another and waits for its end, work done once, and a long flow or conversation closing into its next segment.",
+		says: "A flow can start another and wait for its end, do work once, and go on for a long time by closing into its next segment.",
 	},
 	{
 		path: urls.docchanging(),
 		title: "Flow migration",
-		says: "What to do when a flow's code changes while started runs of it are open, in the order a deploy asks for it.",
+		says: "This page shows what to do when a flow's code changes while started runs of it are open, in the order a deploy asks for it.",
 	},
 ];
 
@@ -78,27 +78,27 @@ export const LIVE_PAGES: readonly DocPage[] = [
 	{
 		path: urls.docsignin(),
 		title: "Auth",
-		says: "The accounts a generated project has: an address is proved before it signs in, and a forgotten password is replaced by a link.",
+		says: "A new project has sign-up, sign-in and password reset, and a person proves their address before they get in.",
 	},
 	{
 		path: urls.docpersonal(),
 		title: "GDPR support",
-		says: "What a project can do when a person asks for their data, or asks to be erased, once a command has added it.",
+		says: "A command lets your project answer a person who asks for their data or asks to be erased.",
 	},
 	{
 		path: urls.docdeploying(),
 		title: "Deployment",
-		says: "The steps between a commit and a live version: a plan that can stop it, a short pause, and what serves when a step fails.",
+		says: "A plan can stop a deploy before it changes anything, and the old version goes on serving when a step fails.",
 	},
 	{
 		path: urls.docbackups(),
 		title: "Backups",
-		says: "The database copied each day under a key you make: how a copy is put back, what it does not hold, and who stays erased.",
+		says: "Your project copies its database each day under a key that you make, and one command puts a copy back.",
 	},
 	{
 		path: urls.docwatching(),
 		title: "Telemetry",
-		says: "Whether it is well, what it is doing now, and what one run of a flow did: health, metrics, traces and the observatory page.",
+		says: "You can see whether your server is well, what it is doing and what any one run of a flow did.",
 	},
 ];
 

@@ -2,6 +2,7 @@ import { urls } from "@site/backend/paths/web";
 import { ModelsDiagram } from "../docs/diagrams/ModelsDiagram.tsx";
 import { Next } from "../docs/Next.tsx";
 import { docPage } from "../docs/pages.ts";
+import { Sample } from "../docs/Sample.tsx";
 import { Word } from "../docs/Word.tsx";
 import { Reference } from "../Reference.tsx";
 import { pageMeta } from "../seo/site.ts";
@@ -64,20 +65,15 @@ export default function DocmodelsPage() {
 					<section className="sub" aria-labelledby="what-it-is">
 						<h2 id="what-it-is">What it is</h2>
 						<p>
-							A model is the language model an agent asks. Psytogen puts it
-							behind a port: one interface a <Word id="flow">flow</Word> calls,
-							so the flow's code names no provider, with an adapter behind it
-							that speaks to the provider. A flow is a function whose{" "}
-							<Word id="step">steps</Word> are recorded in its journal, and an
-							ask is one of its steps, so the answer is recorded with what it
-							cost.
+							You can change the model without changing the code that asks it,
+							and you can see what each answer cost. We supply adapters for
+							Google and xAI, and you can write your own for another provider.
+							We have never run xAI's on its real models.
 						</p>
 						<p>
-							Retrieval gives a model text found in a project's own documents. A
-							corpus is a module of such documents. An embedding is a vector, a
-							list of numbers standing for a piece of text's meaning, so that
-							pieces near in meaning are near as vectors. Both are kept in the
-							project's own Postgres.
+							Your agents can also search your own documents, which are kept in
+							your Postgres. The providers of your embedder and your model
+							receive the text that they work on.
 						</p>
 					</section>
 
@@ -86,45 +82,33 @@ export default function DocmodelsPage() {
 						<ModelsDiagram />
 						<ol className="sequence">
 							<li>
-								A flow asks a model through the port <code>model</code>,
-								answered by adapters for Google and xAI; a corpus is embedded
-								through a second, <code>embedding</code>, answered by Google's.
-								Tests put a scripted model there.
+								Your code asks for a model by name, and <code>models.ts</code>{" "}
+								says which provider answers. You need a provider's key only if a
+								name uses it.
 							</li>
 							<li>
-								For another provider, <code>psytogen add adapter</code> starts
-								one of your own. Each adapter is held to its port's contract,
-								cases you run by hand against the provider. xAI's has met only a
-								stand-in.
+								Each ask is a recorded <Word id="step">step</Word> of a{" "}
+								<Word id="flow">flow</Word>. After a restart a recorded answer
+								is read again, and you do not pay for it twice.
 							</li>
 							<li>
-								The project's <code>models.ts</code> binds each model name an
-								agent may be given to an adapter. A provider's key is asked for
-								only where something is bound to it.
-							</li>
-							<li>An ask is a step, so a resume reads a recorded answer.</li>
-							<li>
-								The step records its cost: the model, the tokens in and out, and
-								a price in credits, one credit being one US dollar. The
-								adapter's rate gives the price, a function of what the call used
-								and when it was made.
+								The step records the model, the tokens and the price in credits.
+								One credit is one US dollar.
 							</li>
 							<li>
-								Correct a wrong rate, and <code>psytogen reprice</code> prices
-								the recorded calls again, recording each correction beside its
-								call once told to.
+								A long conversation goes on in segments. Each one can spend 0.25
+								credits until you change the number, and no call is made once it
+								is spent. A limit also holds how many conversations a person can
+								start in a day.
 							</li>
 							<li>
-								What the conversation has spent since its last close is summed
-								before each ask. Once that reaches <code>BUDGET</code> no call
-								is made: the conversation ends, or an always-on agent is held.{" "}
-								<code>MOST_A_DAY</code> caps a user's starts in a day.
+								If a price was wrong, you correct it, and{" "}
+								<code>psytogen reprice</code> corrects the calls already
+								recorded.
 							</li>
 							<li>
-								A corpus splits each document and keeps the pieces, with their
-								vectors, in its index, a <Word id="read-model">read model</Word>{" "}
-								on Postgres with pgvector. Retrieval, before an ask or as a
-								tool, is one query joining a vector and a text search.
+								For documents, one query searches by meaning and by words
+								together, and it finds only what the person may read.
 							</li>
 						</ol>
 					</section>
@@ -132,33 +116,30 @@ export default function DocmodelsPage() {
 					<section className="sub" aria-labelledby="what-you-write">
 						<h2 id="what-you-write">What you write</h2>
 						<p>
-							<code>psytogen add agent-type</code> writes an{" "}
-							<Word id="kind">agent type</Word> and the caps on what a
-							conversation spends, and binds its model's name in{" "}
-							<code>models.ts</code>. <code>psytogen add corpus</code> writes a
-							corpus: its documents' facts, their ingestion, the index and its
-							retrieval. In a flow's body you ask with <code>ask</code> or{" "}
-							<code>askUntil</code>, and each ask is recorded as a step.
+							<code>psytogen add agent-type</code> binds a model and writes the
+							limits. <code>psytogen add corpus</code> writes what takes in and
+							searches your documents, and <code>psytogen add adapter</code>{" "}
+							starts an adapter of your own. This is where a new project binds
+							its model.
 						</p>
+						<Sample name="models" code>
+							TypeScript · backend/src/providers/models/models.ts
+						</Sample>
 					</section>
 
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
-						<p>
-							This site calls no model and holds no corpus. Its two flows, the
-							mailing list's, run without an ask, so they record no cost.
-						</p>
+						<p>This website asks no model and has no documents to search.</p>
 					</section>
 
 					<section className="sub" aria-labelledby="what-you-can-see">
 						<h2 id="what-you-can-see">What you can see of it</h2>
 						<p>
-							The <Word id="map">map</Word> draws an agent type's models and
-							their prices. The{" "}
-							<Word id="observatory-page">observatory page</Word> draws each
-							run's cost, with that of the flows its steps started. A trace
-							carries a call's cost on its step's span: the model, its tokens
-							and its credits.
+							The <Word id="map">map</Word> shows the models of each{" "}
+							<Word id="kind">agent type</Word> and their prices. The{" "}
+							<Word id="observatory-page">observatory page</Word> shows what
+							each run cost, with the flows that it started. Your tests use a
+							scripted model, so they cost nothing.
 						</p>
 					</section>
 

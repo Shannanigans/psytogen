@@ -1,5 +1,4 @@
 import { urls } from "@site/backend/paths/web";
-import { Link } from "react-router";
 import { LivePage } from "../docs/LivePage.tsx";
 import { docPage } from "../docs/pages.ts";
 import { Sample } from "../docs/Sample.tsx";
@@ -18,90 +17,64 @@ export default function DocwatchingPage() {
 		<LivePage
 			path={PAGE.path}
 			what={
-				<>
-					<p>
-						There are three things to ask of a project that is running. Is it
-						well? Its server answers at <code>/health</code>. What is it doing?
-						The server can send metrics, which are counts and times, and live
-						traces, each following one request through the work it started. What
-						did one <Word id="flow">flow</Word> do? That is read from the{" "}
-						journal, where each <Word id="step">step</Word> is recorded anyway.
-					</p>
-					<p>
-						All of it is in every project with a server. There is no command to
-						add it.
-					</p>
-				</>
+				<p>
+					You can see whether your server is well, what it is doing now and what
+					any one <Word id="flow">flow</Word> did. Every project with a server
+					has this, and you add nothing.
+				</p>
 			}
 			example={
 				<>
 					<p>
-						A project with no copy of its database said that something was
-						wrong, and still answered 200. Anyone may ask that address, so only
-						the server's log says what:
+						Anybody can ask <code>/health</code>, so it answers with one word,
+						and the server's log says what is wrong. This project had no copy of
+						its database.
 					</p>
 					<Sample name="health">
 						an HTTP request and its answer in JSON, then the line of the
 						server's log
 					</Sample>
-					<p>
-						Once a new copy was made it answered <code>ready</code> again.
-					</p>
 				</>
 			}
 			how={
 				<>
 					<li>
 						<code>/health</code> says <code>starting</code>, <code>ready</code>,{" "}
-						<code>paused</code> while a deploy changes the database, or{" "}
-						<code>degraded</code> when something is wrong. It says no more than
-						that word. The server's log says what is wrong, since when and why,
-						again each hour, and once more when it is over. Only{" "}
-						<code>starting</code> is refused, with 503, so a host does not
-						restart a server because its database is away.
+						<code>paused</code> or <code>degraded</code>.
 					</li>
 					<li>
-						Set <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> to a collector's
-						address and the server sends metrics and traces there every fifteen
-						seconds, by OpenTelemetry's protocol. Unset, it measures nothing.
+						You set <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, and the server
+						sends metrics and traces to your collector every fifteen seconds, by
+						OpenTelemetry's protocol.
 					</li>
 					<li>
-						The metrics count requests, refusals and steps, say how long
-						requests and steps took, how many flows are open or held, and what
-						each model's calls used in tokens and cost.
+						The metrics count requests, refusals and{" "}
+						<Word id="step">steps</Word>, how long they took, how many flows are
+						open or held, and what each model used in tokens and credits.
 					</li>
 					<li>
-						One trace runs from a request to the last flow it started, over
+						One trace runs from a request to the last flow that it started, over
 						restarts and days.
 					</li>
+					<li>Nothing that is sent holds a person's words or their id.</li>
 					<li>
-						Neither holds a person's words or id. Every label comes from a
-						closed list, and an error is sent only as having failed.
+						<code>psytogen trace</code> prints all that one run recorded, with
+						its errors, and it sends that nowhere.
 					</li>
 					<li>
-						<code>psytogen trace</code> reads the whole journal of one run of a
-						flow, errors and ids included, and sends it nowhere.
-					</li>
-					<li>
-						<code>psytogen view</code> opens the{" "}
-						<Word id="observatory-page">observatory page</Word> on your own
-						machine, over the database you point it at: which runs are open,{" "}
-						waiting, held or failed, and each one's steps. A held run can be
-						resumed there, and an unfinished one ended.
+						The <Word id="observatory-page">observatory page</Word> shows your
+						runs on your own machine, and you can resume or end one there.
 					</li>
 				</>
 			}
 			not={
 				<p>
-					Nothing writes to you: have a monitor read the <code>state</code> that{" "}
-					<code>/health</code> answers. Metrics and traces have been received
-					only by a collector on the same machine as the server, so make sure
-					that yours takes them. The observatory page runs on your machine, and
-					a deployed project's database is given no public address: there, use{" "}
-					<code>trace</code>, <code>versions</code>, <code>resume</code> and{" "}
-					<code>end</code> from the server's shell. A service that watches
-					deployed projects is{" "}
-					<Link to={`${urls.future()}#the-operations-service`}>not built</Link>.
+					Nothing writes to you when something breaks, so let a monitor read{" "}
+					<code>/health</code>. We have sent metrics and traces only to a
+					collector on the same machine. A deployed project's database has no
+					public address, so there you use <code>trace</code>,{" "}
+					<code>versions</code>, <code>resume</code> and <code>end</code> from
+					the server's shell.
 				</p>
 			}
 			reference={[

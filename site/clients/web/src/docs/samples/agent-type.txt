@@ -1,0 +1,37 @@
+export const definition = (
+	deps: Deps,
+	limits: AgentTypeLimits = { ...FLOWS[NAME], MAX_ASK_FILE_BYTES },
+) =>
+	agentType(NAME, {
+		tools: TOOLS,
+		models: deps.models,
+		rates: RATES,
+		limits,
+		turns: 4,
+		actsFor: "sender",
+		answers: {
+			end: "starter",
+			reply: "flow",
+			retry: "role:admin",
+		},
+		migrations: {
+			// psytogen:migrations
+		},
+		agent: { stateOf, standingOf, entityId, talk, roleOf, holdersOf },
+		approvers: approversFrom(RULES, ROLES),
+		escalation: ESCALATION,
+		pages: deps.pages,
+		destinations: Destinations,
+		memory: {
+			recall: 3,
+			earlier: 12,
+			trail: 20,
+			notes: false,
+			dayOf,
+			keep,
+			summarise,
+			note,
+			search,
+			// psytogen:memory
+		},
+	});

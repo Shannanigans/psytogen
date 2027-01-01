@@ -34,8 +34,8 @@ export default function DocwaitsPage() {
 					body: (
 						<>
 							<p>
-								This flow runs a <Word id="step">step</Word>, rests for a
-								second, then waits two seconds for an answer. It is{" "}
+								This flow runs a <Word id="step">step</Word>, rests for a second
+								and then waits two seconds for an answer. It is{" "}
 								<code>flows/remind.ts</code>, as{" "}
 								<code>pnpm psytogen add flow Order.remind</code> writes it, with
 								the body and <code>waits</code> changed. <code>waitFor</code> is
@@ -77,8 +77,9 @@ export default function DocwaitsPage() {
 						<>
 							<p>
 								A message sent to a flow is a signal. The flow lists each signal
-								it takes, who may send it and what it carries; one from anybody
-								else, or carrying something else, is refused and not recorded.
+								it takes, who may send it and what it carries. A signal from
+								anybody else, or one that carries something else, is refused and
+								not recorded.
 							</p>
 							<Sample name="flowApprove" code label="TypeScript">
 								waiting two days for an approval
@@ -111,9 +112,9 @@ export default function DocwaitsPage() {
 								<PageLink to={urls.docflows()} /> offers{" "}
 								<code>fulfilStart</code>. Each starts on an order that exists,
 								and only its owner may start one. That is the module's{" "}
-								<Word id="rule">rule</Word>. A terminal is nobody, so for these
-								runs <code>mayStart</code> in the module's <code>rule.ts</code>{" "}
-								was <code>rule(anyone)</code>.
+								<Word id="rule">rule</Word>. Nobody is signed in at a terminal,
+								so for these runs <code>mayStart</code> in the module's{" "}
+								<code>rule.ts</code> was <code>rule(anyone)</code>.
 							</p>
 						</>
 					),
@@ -125,8 +126,8 @@ export default function DocwaitsPage() {
 						<>
 							<p>
 								A repeating job is a flow that loops over a step and a timer.
-								This one is from the files <code>psytogen add backup</code>{" "}
-								writes; it copies the database, rests, and does it again:
+								This one is from the files that <code>psytogen add backup</code>{" "}
+								writes. It copies the database, rests and does it again.
 							</p>
 							<Sample name="flowSchedule" code label="TypeScript">
 								the body of <code>Backup.schedule</code>

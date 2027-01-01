@@ -69,18 +69,15 @@ export default function DoceventsPage() {
 					<section className="sub" aria-labelledby="what-it-is">
 						<h2 id="what-it-is">What it is</h2>
 						<p>
-							Psytogen keeps a project's data as a history. An entity is one
-							thing the system keeps track of, such as an order or an entry on a
-							mailing list. A fact is a record of something that happened to it,
-							such as an item added to the order. An entity's facts, in the
-							order they happened, are its history.
+							You can find out how your data came to be what it is. Psytogen
+							does not overwrite an order when it changes. It adds a fact for
+							each thing that happens to the order, and it works out what the
+							order is now from those facts.
 						</p>
 						<p>
-							Every entity's facts are rows of one table, and a change only ever
-							adds to it. What an entity holds now, its state, is worked out
-							from its facts by reading them in order. This is event sourcing:
-							the history is the truth, the state is derived from it, and
-							nothing that happened is overwritten.
+							We call the order an entity, and this way of working is called
+							event sourcing. When you need a plain table with no history,{" "}
+							<code>psytogen add table</code> writes one.
 						</p>
 					</section>
 
@@ -89,40 +86,28 @@ export default function DoceventsPage() {
 						<EventStoreDiagram />
 						<ol className="sequence">
 							<li>
-								Every entity's facts are rows of one table. A row holds the id
-								the entity is stored under, the fact's place in that entity's
-								order (its <code>seq</code>), its kind, its content, when it was
-								recorded and the version of its shape.
+								Every fact is a row in one Postgres table. The row says which
+								entity it belongs to, what happened, when it happened and in
+								what order.
 							</li>
 							<li>
-								The state is the facts folded in order: from{" "}
-								<code>initial</code>, a function, <code>apply</code>, takes the
-								state so far and the next fact and gives the state after it. The
-								state can be thrown away and folded again at any time.
+								Your function <code>apply</code> takes the facts in order and
+								builds the current state.
 							</li>
 							<li>
-								A change starts as a command. <code>decide</code> takes the
-								state and the command and gives the facts to record, or refuses.
-								It records nothing itself.
+								Your function <code>decide</code> looks at the state, and it
+								either gives new facts or refuses the change.
 							</li>
 							<li>
-								A <Word id="step">step</Word> records those facts: a step is one
-								recorded piece of a <Word id="flow">flow</Word>, the code
-								Psytogen runs durably. Its write names the <code>seq</code> of
-								the last fact it read, and the new facts land after it.
+								If somebody else changed the entity first, the write is refused
+								whole. The <Word id="step">step</Word> of the{" "}
+								<Word id="flow">flow</Word> that made it then runs again with
+								the newer facts.
 							</li>
 							<li>
-								If a fact landed on the entity since that read, the write is
-								refused whole, as stale. The worker, the loop in the server that
-								runs flows, records the conflict and runs the step again, and
-								the step reads the newer history.
-							</li>
-							<li>
-								A fact is never rewritten, except that a person's text can be
-								emptied out of it. When a kind of fact changes shape, its
-								version goes up and one upcaster is added: a function that reads
-								a fact of the version before as one of the next. Each fact is
-								read forward to the current version whenever it is read.
+								When the shape of a fact changes, you write one function that
+								reads the old shape as the new one. The old facts stay as they
+								are, but an erasure can empty a person's text from them.
 							</li>
 						</ol>
 					</section>
@@ -130,27 +115,19 @@ export default function DoceventsPage() {
 					<section className="sub" aria-labelledby="what-you-write">
 						<h2 id="what-you-write">What you write</h2>
 						<p>
-							In a module, one part of the project and the entity it keeps, you
-							write the shape of each kind of fact, the state with its{" "}
-							<code>apply</code>, and <code>decide</code>.{" "}
-							<code>psytogen add module</code> writes the module, and{" "}
-							<code>psytogen add entity</code> their first form. The write
-							itself is a step of a flow, whose first form{" "}
-							<code>psytogen add flow</code> writes: it loads the entity's
-							facts, folds them, asks <code>decide</code>, and records what it
-							answers, naming the last <code>seq</code> it read.
+							You write the kinds of fact, <code>apply</code> and{" "}
+							<code>decide</code>. <code>psytogen add module</code> and{" "}
+							<code>psytogen add entity</code> write the first version of each.
 						</p>
 					</section>
 
 					<section className="sub" aria-labelledby="in-this-site">
 						<h2 id="in-this-site">In this site</h2>
 						<p>
-							When a visitor leaves an address on the home page, the fact{" "}
-							<code>MailingListAsked</code> records that an entry was asked for,
-							under a random id. The address itself is in a table's row and in
-							no fact, so that it can be deleted. Here are the fact's shape and
-							the <code>apply</code> that folds it, read from the site's source
-							when the site was built.
+							This website keeps its mailing list this way. When you leave your
+							address on the home page, one fact records the request under a
+							random id. The address is in a separate table, so that we can
+							delete it.
 						</p>
 						<figure className="sample">
 							<figcaption className="label">
@@ -169,13 +146,11 @@ export default function DoceventsPage() {
 					<section className="sub" aria-labelledby="what-you-can-see">
 						<h2 id="what-you-can-see">What you can see of it</h2>
 						<p>
-							<code>psytogen versions</code> counts, for each kind, how many
-							facts the database holds at each version.{" "}
-							<code>psytogen check</code> reports a kind whose version has no
-							upcaster leading to it, and any write to the facts table that is
-							not an addition. The{" "}
-							<Word id="observatory-page">observatory page</Word> opens a flow's
-							run into the facts it recorded.
+							<code>psytogen versions</code> counts the facts of each kind at
+							each version. <code>psytogen check</code> tells you when an old
+							shape can no longer be read, and when code changes a recorded
+							fact. The <Word id="observatory-page">observatory page</Word>{" "}
+							shows each fact that a flow recorded.
 						</p>
 					</section>
 

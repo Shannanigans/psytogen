@@ -1,5 +1,9 @@
 import addAdapter from "./samples/add-adapter.txt?raw";
+import agentMap from "./samples/agent-map.txt?raw";
+import agentTool from "./samples/agent-tool.txt?raw";
+import agentType from "./samples/agent-type.txt?raw";
 import aroundGateway from "./samples/around-gateway.txt?raw";
+import aroundUsers from "./samples/around-users.txt?raw";
 import backupList from "./samples/backup-list.txt?raw";
 import backupRestore from "./samples/backup-restore.txt?raw";
 import branchCheck from "./samples/branch-check.txt?raw";
@@ -9,6 +13,7 @@ import changeDiff from "./samples/change-diff.txt?raw";
 import checkFails from "./samples/check-fails.txt?raw";
 import confirmMail from "./samples/confirm-mail.txt?raw";
 import drift from "./samples/drift.txt?raw";
+import evalDiffers from "./samples/eval-differs.txt?raw";
 import exported from "./samples/exported.txt?raw";
 import flowAdd from "./samples/flow-add.txt?raw";
 import flowApprove from "./samples/flow-approve.txt?raw";
@@ -29,12 +34,14 @@ import flowTrace from "./samples/flow-trace.txt?raw";
 import flowTwice from "./samples/flow-twice.txt?raw";
 import health from "./samples/health.txt?raw";
 import inThePause from "./samples/in-the-pause.txt?raw";
+import models from "./samples/models.txt?raw";
 import oneCommit from "./samples/one-commit.txt?raw";
 import planStops from "./samples/plan-stops.txt?raw";
 import planUnsaid from "./samples/plan-unsaid.txt?raw";
 import preDeploy from "./samples/pre-deploy.txt?raw";
+import readModel from "./samples/read-model.txt?raw";
 import retention from "./samples/retention.txt?raw";
-import siteMap from "./samples/site-map.txt?raw";
+import ruleDiff from "./samples/rule-diff.txt?raw";
 import startAgain from "./samples/start-again.txt?raw";
 import startCheck from "./samples/start-check.txt?raw";
 import startGrow from "./samples/start-grow.txt?raw";
@@ -47,7 +54,11 @@ import vanAdapter from "./samples/van-adapter.txt?raw";
 
 export const SAMPLES = {
 	addAdapter,
+	agentMap,
+	agentTool,
+	agentType,
 	aroundGateway,
+	aroundUsers,
 	backupList,
 	backupRestore,
 	branchCheck,
@@ -57,6 +68,7 @@ export const SAMPLES = {
 	checkFails,
 	confirmMail,
 	drift,
+	evalDiffers,
 	exported,
 	flowAdd,
 	flowApprove,
@@ -77,12 +89,14 @@ export const SAMPLES = {
 	flowTwice,
 	health,
 	inThePause,
+	models,
 	oneCommit,
 	planStops,
 	planUnsaid,
 	preDeploy,
+	readModel,
 	retention,
-	siteMap,
+	ruleDiff,
 	startAgain,
 	startCheck,
 	startGrow,

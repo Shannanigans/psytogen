@@ -6,7 +6,7 @@ import { pageMeta } from "../seo/site.ts";
 
 export const meta = pageMeta(
 	"Psytogen: reading what an agent wrote",
-	"One branch written by an agent, read from the first command to the last: the check, the diff, the map around one part, and what each cannot see.",
+	"Three commands tell you whether a branch written by an agent holds together, what it changes and which files you should read.",
 );
 
 const PARTS = [
@@ -16,16 +16,14 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					The branch lets a shop's agent refund an order without asking an
-					admin. The first command is <code>psytogen check</code>. It compares
-					the code with what the project says of itself, and finds nothing
-					wrong.
+					The branch lets the project's agent refund an order without asking an
+					admin. <code>psytogen check</code> finds that every part is declared
+					and can be read.
 				</p>
 				<Sample name="branchCheck">the check, on the branch</Sample>
 				<p>
-					That means every part is where it should be and can be read. It does
-					not mean the change is wise. The <Word id="check">check</Word> has no
-					opinion on who should be allowed to refund an order.
+					The <Word id="check">check</Word> does not judge whether the change is
+					wise.
 				</p>
 			</>
 		),
@@ -36,19 +34,15 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					<code>psytogen diff</code> compares the <Word id="map">map</Word> of
-					the project on two branches. Each line but the last two is one thing
-					that is now different, a plus sign for what is new and a wave for what
-					changed. The last two are counts.
+					<code>psytogen diff</code> shows what changes in the{" "}
+					<Word id="map">map</Word>.
 				</p>
 				<Sample name="changeDiff">the branch against main</Sample>
 				<p>
-					Three of these follow from what was asked: the agent no longer needs
-					approval to refund, anybody signed in may refund, and refunds are
-					written to their table. The lines that name <code>Order.tell</code> do
-					not. It is the service that writes to a buyer, and no line of it was
-					edited. It asks the same rule as the refund does, so opening one
-					opened the other.
+					Anybody signed in may now make a refund, and the agent needs no
+					approval. The <Word id="diff">diff</Word> also shows a change that
+					nobody asked for. <code>Order.tell</code> writes to buyers, and it is
+					now open to everybody signed in, because it uses the same rule.
 				</p>
 			</>
 		),
@@ -59,20 +53,13 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					<code>psytogen map</code>, asked for the parts around one service,
-					ends with the files that hold them and the tests beside those files.
-					Read closely where the difference named a rule, an approval or a
-					write. Here that is <code>refund.ts</code>, which is in the list, and
-					two files that are not: the agent's list of tools and the rule, which
-					the lines on approval and on who is admitted point to.
+					<code>psytogen map</code> lists the files and tests around the refund.
+					You also read the rule and the agent's list of tools, because the diff
+					points to them.
 				</p>
 				<Sample name="branchFiles" columns>
 					the end of what the map says around the refund
 				</Sample>
-				<p>
-					<code>psytogen view</code> serves the same map as a page on your own
-					machine, for looking around rather than asking for one part.
-				</p>
 			</>
 		),
 	},
@@ -82,16 +69,10 @@ const PARTS = [
 		body: (
 			<>
 				<p>
-					Having read this, the engineer keeps the table of refunds and decides
-					that an admin should go on approving. The open rule and the missing
-					approval go back to the agent. It restores both, and the same command
-					shows what is left.
+					The engineer keeps the new table of refunds and sends the rest back.
+					After the agent corrects it, the diff shows only the table.
 				</p>
 				<Sample name="branchSentBack">the branch, corrected</Sample>
-				<p>
-					Only the new table is left. An admin still decides each refund, and
-					the service that writes to buyers is as it was.
-				</p>
 			</>
 		),
 	},
@@ -100,21 +81,19 @@ const PARTS = [
 		title: "What each cannot see",
 		body: (
 			<ul className="plain">
+				<li>The check cannot tell whether the code does what you wanted.</li>
 				<li>
-					The check cannot tell whether the code does what you wanted. The
-					project's tests and your own reading do that.
+					The diff compares structure. We reversed a condition inside a
+					function, and it showed nothing.
 				</li>
 				<li>
-					The difference compares structure. We turned a condition round in the
-					function that decides whether an order may be refunded, and it printed
-					no difference.
+					The map names a file outside Psytogen's form, but it does not draw
+					what the file does.
 				</li>
 				<li>
-					The map draws code written in Psytogen's form. A file your project
-					keeps outside that form is named, and what it does outside the form is
-					not drawn.
+					None of them can say what a model will answer. You test that with an
+					eval.
 				</li>
-				<li>None of them can say what a model will answer.</li>
 			</ul>
 		),
 	},
@@ -126,11 +105,10 @@ export default function ReadingPage() {
 			path={urls.reading()}
 			lead={
 				<p>
-					An agent can write a branch faster than anybody can read it line by
-					line. This page follows one small branch the way an engineer would,
-					with three commands, and decides what to keep. The project is a shop
-					made for these pages, by Psytogen's commands and then by hand, and
-					each output is what the command printed.
+					An agent can write a branch faster than you can read it. Three
+					commands tell you whether it holds together, what it changes and which
+					files you should read. Here we use them on a small branch of an
+					example project that handles orders.
 				</p>
 			}
 			parts={PARTS}

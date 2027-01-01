@@ -24,7 +24,7 @@ export default function DocchangingPage() {
 					arrives while older <Word id="instance">instances</Word> are
 					unfinished. Each flow states a <Word id="version">version</Word>, and
 					an instance is only run by code of the version it began under. Under
-					any other it waits, and loses nothing.
+					any other version it waits, and it loses nothing.
 				</p>
 			}
 			parts={[
@@ -58,7 +58,7 @@ export default function DocchangingPage() {
 							<p>
 								The <Word id="plan">plan</Word> reads the database you deploy to
 								and changes nothing. In a project with <code>add deploy</code>,
-								every deploy begins with it, and stops if it says so.
+								every deploy begins with the plan and stops if the plan says so.
 							</p>
 							<Sample name="flowPlanStops" label="Terminal">
 								the plan, which would stop the deploy
@@ -77,8 +77,8 @@ export default function DocchangingPage() {
 							<p>
 								As written, it carries every recorded result, so a finished step
 								is not run again. If the flow's input changed, you write the
-								function that makes the new from the old. Then look before you
-								cross:
+								function that makes the new input from the old one. Then look at
+								what would happen before you cross.
 							</p>
 							<Sample name="flowMigrateDry" label="Terminal">
 								what would happen: nothing is written
@@ -92,8 +92,9 @@ export default function DocchangingPage() {
 					body: (
 						<>
 							<p>
-								The steps <code>add deploy</code> writes end with this. By hand
-								it is the same command, told to write:
+								The steps that <code>add deploy</code> writes end with this
+								crossing. By hand, you run the same command and tell it to
+								write.
 							</p>
 							<Sample name="flowMigrate" label="Terminal">
 								the crossing
@@ -103,14 +104,15 @@ export default function DocchangingPage() {
 							</Sample>
 							<p>
 								The instance goes on as <code>#2</code>. <code>price</code> was
-								carried and is not run again; its wait kept its deadline. Once
-								approved, it ran the new step:
+								carried and is not run again, and its wait kept its deadline.
+								Once approved, it ran the new step:
 							</p>
 							<Journal run="migrated" caption="the instance at version 2" />
 							<p>
 								There are two other ways. Keep a server of the old version
 								beside the new until <code>psytogen versions</code> counts none
-								open. Or end the instances with <code>psytogen end</code>.
+								open. You can also end the instances with{" "}
+								<code>psytogen end</code>.
 							</p>
 						</>
 					),
@@ -131,19 +133,20 @@ export default function DocchangingPage() {
 							</Sample>
 							<ul className="sequence">
 								<li>
-									<b>Compared:</b> the input, the waits and who answers each,
-									and the body in order: the names of its steps, the text of its
-									timers and waits, and the conditions around them.
+									<b>Compared.</b> The plan compares the input, the waits and
+									who answers each. It also compares the body in order, by the
+									names of its steps, the text of its timers and waits, and the
+									conditions around them.
 								</li>
 								<li>
-									<b>Not compared:</b> what a step does inside, and a value
-									worked out between two steps. Raise the version yourself for
-									these.
+									<b>Not compared.</b> The plan does not see what a step does
+									inside, or a value worked out between two steps. Raise the
+									version yourself for these.
 								</li>
 								<li>
-									<b>Never compared:</b> the flows Psytogen writes the body of,
-									which are conversations with an agent and deliveries to
-									another system.
+									<b>Never compared.</b> Psytogen itself writes the body of a
+									conversation with an agent and of a delivery to another
+									system, and the plan leaves both out.
 								</li>
 								<li>
 									With no outline kept, as at the first deploy, the plan names

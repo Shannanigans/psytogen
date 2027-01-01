@@ -18,17 +18,17 @@ export const meta = pageMeta(
 );
 
 export const MEANS: Readonly<Record<string, string>> = {
-	open: "Between two steps. Every flow begins here, before the worker first runs it.",
+	open: "The flow is between two steps. Every flow begins here, before the worker first runs it.",
 	running: "A step has started and its result is not recorded yet.",
 	retrying: "A step's try failed, and the step has another try left.",
-	waiting: "Stopped at a wait, until a time or a message comes.",
+	waiting: "The flow has stopped at a wait until a time or a message comes.",
 	failing:
 		"A run failed. The worker runs it again after 1, 2, 4, then 8 seconds.",
-	held: "Stopped until somebody acts.",
+	held: "The flow has stopped until somebody acts.",
 	completed: "The body returned, and its result is recorded.",
 	failed: "The body failed for good, as when a step marked final is refused.",
 	ended: "Somebody ended it from outside.",
-	closed: "It goes on in a next segment, with a journal of its own.",
+	closed: "The flow goes on in a next segment, which has a journal of its own.",
 };
 
 /** A state's moves, those of one cause together. */
@@ -108,20 +108,21 @@ export default function DoclifecyclePage() {
 							<div className="feature">
 								<dt>Waiting</dt>
 								<dd>
-									Usually nothing: the time or the message will move it. If its
-									code has moved to a newer version, {command("migrate")}{" "}
-									carries it there. {command("end")} stops it for good.
+									You usually do nothing, because the time or the message will
+									move it. If its code has moved to a newer version,{" "}
+									{command("migrate")} carries it there. {command("end")} stops
+									it for good.
 								</dd>
 							</div>
 							<div className="feature">
 								<dt>Held</dt>
 								<dd>
 									A flow is <Word id="held">held</Word> when five runs in a row
-									failed, or the code cannot go on: a step out of tries, say, or
-									a budget spent. Fix the cause, then {command("resume")} runs
-									it from where it stood. {command("migrate")} carries it to
-									corrected code of a new version, and {command("end")} gives it
-									up.
+									failed, or when the code cannot go on because a step has no
+									tries left or a budget is spent. Fix the cause, and then{" "}
+									{command("resume")} runs it from where it stood.{" "}
+									{command("migrate")} carries it to corrected code of a new
+									version, and {command("end")} gives it up.
 								</dd>
 							</div>
 							<div className="feature">
@@ -129,7 +130,7 @@ export default function DoclifecyclePage() {
 								<dd>
 									It will not run again by itself. If the failure was a mistake
 									in the code, {command("migrate")} begins it again from the
-									step you name, keeping the earlier results.
+									step you name, and it keeps the earlier results.
 								</dd>
 							</div>
 							<div className="feature">
@@ -137,12 +138,12 @@ export default function DoclifecyclePage() {
 								<dd>
 									{command("end")} did this, with the reason you gave. It cannot
 									be resumed and its id is not used again. Start the work under
-									another id. The exception is a flow the worker keeps going by
-									itself, as in{" "}
+									another id. The exception is a flow that the worker keeps
+									going by itself, as in{" "}
 									<Link to={`${urls.docwaits()}#repeat`}>
 										a job that repeats
 									</Link>
-									: {command("migrate")} begins it again.
+									. {command("migrate")} begins such a flow again.
 								</dd>
 							</div>
 							<div className="feature">

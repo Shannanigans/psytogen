@@ -7,24 +7,29 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { LIVE_SECTIONS } from "../docs/LivePage.tsx";
 import { FLOW_PAGES, LIVE_PAGES } from "../docs/pages.ts";
+import DocagentsPage from "./DocagentsPage.tsx";
 import DocbackupsPage from "./DocbackupsPage.tsx";
 import DocchangingPage from "./DocchangingPage.tsx";
 import DocdeployingPage from "./DocdeployingPage.tsx";
+import DocevalsPage from "./DocevalsPage.tsx";
 import DocflowsPage from "./DocflowsPage.tsx";
 import DocguaranteesPage from "./DocguaranteesPage.tsx";
 import DoclifecyclePage from "./DoclifecyclePage.tsx";
+import DocmodelsPage from "./DocmodelsPage.tsx";
 import DocpersonalPage from "./DocpersonalPage.tsx";
+import DocreadmodelPage from "./DocreadmodelPage.tsx";
 import DocsigninPage from "./DocsigninPage.tsx";
 import DocthreadsPage from "./DocthreadsPage.tsx";
 import DocwaitsPage from "./DocwaitsPage.tsx";
 import DocwatchingPage from "./DocwatchingPage.tsx";
 import GivesPage from "./GivesPage.tsx";
+import HarnessPage from "./HarnessPage.tsx";
 import ObservatoryPage from "./ObservatoryPage.tsx";
 import ReadingPage from "./ReadingPage.tsx";
 import StartPage from "./StartPage.tsx";
 import YoursPage from "./YoursPage.tsx";
 
-const MOST_WORDS = 550;
+const MOST_WORDS = 350;
 const MOST_FLOW_WORDS = 600;
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SAMPLES = join(HERE, "..", "docs", "samples");
@@ -82,11 +87,22 @@ const wordsOf = (html: string) =>
 		.trim()
 		.split(/\s+/).length;
 
-const GUIDES = [ObservatoryPage, GivesPage, ReadingPage, YoursPage, StartPage];
+const OTHERS = [
+	DocreadmodelPage,
+	DocagentsPage,
+	DocevalsPage,
+	DocmodelsPage,
+	HarnessPage,
+	ObservatoryPage,
+	GivesPage,
+	ReadingPage,
+	YoursPage,
+	StartPage,
+];
 
 const shown = [
 	...[...PAGES, ...FLOW_SECTION].map(({ html }) => html),
-	...GUIDES.map(htmlOf),
+	...OTHERS.map(htmlOf),
 ].flatMap((html) =>
 	[
 		...html.matchAll(

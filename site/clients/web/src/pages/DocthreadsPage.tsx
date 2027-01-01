@@ -31,7 +31,7 @@ export default function DocthreadsPage() {
 								the same write that records the step, so it is started once.{" "}
 								<code>started</code> is imported from{" "}
 								<code>@psytogen/flow</code>, and <code>pack</code> is the
-								child's definition, from its own file:
+								child's definition, which has a file of its own.
 							</p>
 							<Sample name="flowDeliver" code label="TypeScript">
 								the parent
@@ -79,8 +79,9 @@ export default function DocthreadsPage() {
 									<InReference file="commands/add-gateway.md">
 										psytogen add gateway --delivers
 									</InReference>{" "}
-									writes: a <Word id="gateway">gateway</Word> given each message
-									under one key, the same on every try.
+									writes. It is a <Word id="gateway">gateway</Word> that gets
+									each message under one key, and the key is the same on every
+									try.
 								</li>
 								<li>
 									<b>Signals.</b> Send a signal with a key, and sending it again
@@ -95,8 +96,8 @@ export default function DocthreadsPage() {
 								caption="what the flow received: one signal"
 							/>
 							<p>
-								Starting is safe to repeat too: a flow's id is used once, and a
-								second start under it begins nothing.
+								Starting is safe to repeat too, because a flow's id is used once
+								and a second start under it begins nothing.
 							</p>
 						</>
 					),
@@ -110,8 +111,8 @@ export default function DocthreadsPage() {
 								A flow reads its whole journal on each run, so one that never
 								ends closes now and then. Its last step calls{" "}
 								<code>continueAs</code> with what the next part needs. One write
-								closes this segment and starts the next, with a journal of its
-								own. All the segments together are a thread.
+								closes this segment and starts the next, which has a journal of
+								its own. All the segments together are a thread.
 							</p>
 							<ul className="sequence">
 								<li>

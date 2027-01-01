@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +9,7 @@ import { createRoutesStub } from "react-router";
 import { describe, expect, test } from "vitest";
 import { SAMPLES } from "../docs/samples.ts";
 import { CHANGE, DIFF, START } from "../hero/map.ts";
+import { marked } from "../marked.ts";
 import { STEPS } from "../walk/steps.ts";
 
 import FuturePage from "./FuturePage.tsx";
@@ -19,7 +21,7 @@ import StartPage from "./StartPage.tsx";
 const LIMIT = 150;
 
 const PRINTED = new Set(
-	Object.values(SAMPLES).map((sample) => sample.trimEnd()),
+	Object.values(SAMPLES).map((sample) => marked(sample.trimEnd())),
 );
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
@@ -48,7 +50,7 @@ const PAGES: readonly {
 		path: urls.observatory(),
 		Component: ObservatoryPage,
 		file: "ObservatoryPage.tsx",
-		ids: ["the-map", "the-check", "the-diff", "the-observatory-page"],
+		ids: ["the-map", "the-check", "the-diff", "the-observatory-page", "evals"],
 	},
 	{
 		path: urls.future(),
@@ -114,14 +116,28 @@ const COUNTED = RENDERED.flatMap(({ path, main }) => {
 });
 
 describe(`each subsection's prose is at most ${LIMIT} words`, () => {
-	test("thirteen subsections are counted", () => {
-		expect(COUNTED).toHaveLength(13);
+	test("fourteen subsections are counted", () => {
+		expect(COUNTED).toHaveLength(14);
 	});
 	for (const { path, id, words: count } of COUNTED) {
 		test(`${path} ${id}: ${count} words`, () => {
 			expect(count).toBeLessThanOrEqual(LIMIT);
 		});
 	}
+});
+
+test("/observatory names every screen that the installed observatory has, in its order", () => {
+	const printed = spawnSync(
+		process.execPath,
+		[join(SRC, "../../../scripts/screens.mjs")],
+		{ encoding: "utf8" },
+	);
+	expect(printed.stderr).toBe("");
+	const page = RENDERED.find(({ path }) => path === urls.observatory());
+	const named = [...(page?.main ?? "").matchAll(/<dt>([^<]*)<\/dt>/g)];
+	expect(named.map(([, name]) => name)).toEqual(
+		printed.stdout.trimEnd().split("\n"),
+	);
 });
 
 describe("the headings", () => {

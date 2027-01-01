@@ -1,0 +1,65 @@
+{
+	"eval": "Order.fulfil",
+	"cells": [
+		{
+			"point": "after-start",
+			"change": "none",
+			"committed": "pass",
+			"runs": [
+				{
+					"verdict": "pass",
+					"differing": 0
+				},
+				{
+					"verdict": "fail",
+					"differing": 3
+				}
+			]
+		},
+		{
+			"point": "after-start",
+			"change": "pause-2ms",
+			"committed": "pass",
+			"runs": [
+				{
+					"verdict": "pass",
+					"differing": 0
+				},
+				{
+					"verdict": "fail",
+					"differing": 3
+				}
+			]
+		},
+		{
+			"point": "until-pause",
+			"change": "none",
+			"committed": "pass",
+			"runs": [
+				{
+					"verdict": "pass",
+					"differing": 0
+				},
+				{
+					"verdict": "pass",
+					"differing": 0
+				}
+			]
+		},
+		{
+			"point": "until-pause",
+			"change": "pause-2ms",
+			"committed": "pass",
+			"runs": [
+				{
+					"verdict": "pass",
+					"differing": 0
+				},
+				{
+					"verdict": "pass",
+					"differing": 0
+				}
+			]
+		}
+	]
+}

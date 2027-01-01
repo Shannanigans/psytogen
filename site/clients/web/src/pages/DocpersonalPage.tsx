@@ -17,36 +17,30 @@ export default function DocpersonalPage() {
 			what={
 				<>
 					<p>
-						<code>psytogen add gdpr</code> adds to a project with sign-in what
-						it needs to answer the people whose data it keeps, as the EU's data
-						protection regulation, the GDPR, asks: a record of who accepted
-						which terms, a person's data handed over, and a person erased. A
-						project that does not run the command has none of it.
+						When a person asks for their data, or asks to be erased, your
+						project can answer them. You add this with{" "}
+						<code>psytogen add gdpr</code> to a project that has sign-in, and a
+						project without it has none of this.
 					</p>
 					<p>
-						It is code that does these things. Whether your project meets the
-						law is still yours to judge.
+						The code does the work, but you still judge whether your project
+						meets the law.
 					</p>
 				</>
 			}
 			example={
 				<>
 					<p>
-						Each client gains a page, <code>my-data</code>, where a signed-in
-						person saves what the project holds of them, changes a consent, or
-						asks to be erased. This is what one person is handed, in a new
-						project where they have accepted the terms and signed in:
+						Each client gets a page, <code>my-data</code>, where a person can
+						save their data, change a consent or ask to be erased. This is what
+						one new person receives.
 					</p>
 					<Sample name="exported">
 						JSON · a person's own data, as the server answers it
 					</Sample>
 					<p>
-						If they ask to be erased, the page says when that will happen, two
-						weeks later as written, and they can call it off until then.
-					</p>
-					<p>
-						Data can also be let go by itself. This keeps uploaded files for a
-						year after their owner was last active:
+						You can also let data go by itself. This line keeps files for a year
+						after their owner was last active.
 					</p>
 					<Sample name="retention">
 						TypeScript · backend/src/modules/Erasure/retentions.ts, as an
@@ -57,53 +51,39 @@ export default function DocpersonalPage() {
 			how={
 				<>
 					<li>
-						You mark a person's text where a fact declares it. The export and
-						the erasure both follow the marks, and one list names every place
-						that holds something of a person.
+						You mark which text belongs to a person, and the export and the
+						erasure both follow the marks.
 					</li>
 					<li>
-						A signed-in person who has not accepted the terms in force is
-						refused what needs a sign-in, except to read them, answer them, take
-						their data, ask to be erased or sign out.
+						A person must accept your terms before they use what needs a
+						sign-in, and the project records which version they accepted.
 					</li>
 					<li>
-						A request to be erased is carried out after fourteen days, a value
-						you can change. A <Word id="flow">flow</Word> of the project looks
-						each hour for requests whose time has come.
+						An erasure waits fourteen days, a number that you can change, and
+						the person can call it off until then.
 					</li>
 					<li>
-						An erasure signs the person out for good, ends their flows, empties
-						their text out of the recorded facts, deletes their rows and files,
-						and removes their account last.
+						The erasure signs the person out, ends their{" "}
+						<Word id="flow">flows</Word>, empties their text, deletes their rows
+						and files, and removes the account last. It tries again each hour
+						until nothing is left.
 					</li>
+					<li>An admin can hand over a person's data, or erase it, at once.</li>
 					<li>
-						The facts stay in place without the text, so the history keeps its
-						order. What could not be taken yet is tried again each hour, and the
-						account stays, unusable, until nothing is left.
-					</li>
-					<li>
-						An admin can hand over a person's data, or erase them, at once.
-					</li>
-					<li>
-						You may also state how long data is kept once its person has gone
-						quiet, as the example does.
-					</li>
-					<li>
-						<code>psytogen check</code> names a table whose column is marked as
-						a person's and which no erasure reaches.
+						<code>psytogen check</code> names a table that holds a person's data
+						and that no erasure reaches.
 					</li>
 				</>
 			}
 			not={
 				<p>
-					An erasure takes only text that is marked, and leaves a person's words
-					where they stand in somebody else's, such as an answer that quotes
-					them. Nor does it reach what has left the database: logs, exported
-					traces, recorded <Word id="eval">evals</Word>, and what an outside
-					service such as the email provider keeps. An always-on agent that many
-					people share keeps its own memory of what it was told. Acceptances are
-					kept, as proof. Backups hold the person until they expire, and a
-					restore erases them again: see <PageLink to={urls.docbackups()} />.
+					An erasure takes only the text that you marked. It does not reach a
+					person's words quoted by somebody else, your logs and traces, your
+					recorded <Word id="eval">evals</Word> or what an outside service
+					keeps. An always-on agent that many people share keeps its memory. The
+					project keeps each acceptance as proof. A backup holds the person
+					until it expires, and a restore erases them again: see{" "}
+					<PageLink to={urls.docbackups()} />.
 				</p>
 			}
 			reference={[

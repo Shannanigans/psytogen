@@ -1,0 +1,10 @@
+$ git diff backend/src/modules/Order/rule.ts
+…
+-export const mayCreate = rule(anyone);
++export const mayCreate = rule(signedIn);
+…
+$ pnpm psytogen diff HEAD :worktree --format text
+~ modules.Order.services.fulfilStart.admits: "anyone" -> "signed-in"
+~ modules.Order.services.make.admits: "anyone" -> "signed-in"
+differences: 2 · added 0 · removed 0 · changed 2
+sightings: added 0 · removed 0 · deviations 0 → 0

@@ -35,9 +35,9 @@ export default function DocguaranteesPage() {
 					promises. Psytogen's tests take {GUARANTEES.length} of those
 					sentences, each about a <Word id="flow">flow</Word> or its{" "}
 					<Word id="step">steps</Word>, and try one case of each on Psytogen's
-					own engine, with a store held in memory and not on Postgres:{" "}
-					{counted("PASS")} hold, {counted("PART")} holds in part and{" "}
-					{counted("FAIL")} do not. The second column is all that was tried;
+					own engine. {counted("PASS")} hold, {counted("PART")} holds in part
+					and {counted("FAIL")} do not. The tests keep their data in memory and
+					not in Postgres. The second column is all that was tried, and
 					Temporal's sentence often says more.
 				</p>
 			}
@@ -104,7 +104,7 @@ export default function DocguaranteesPage() {
 								sentence quoted and nothing else of Temporal, and they measure
 								neither speed nor scale. A step that was cut off before its
 								result was recorded runs again, so a call to another system can
-								be made twice:{" "}
+								be made twice. Read{" "}
 								<Link to={`${urls.docthreads()}#once`}>
 									how to make that safe
 								</Link>
