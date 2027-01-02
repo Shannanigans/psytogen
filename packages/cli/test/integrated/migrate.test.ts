@@ -292,12 +292,20 @@ test(
 					store.sql`DELETE FROM instances WHERE id = ${id("new")}::text`,
 			);
 			for (const [words, code, said] of [
-				[["refold"], 1, /would be written.*\n.*corrected: 0; nothing written/],
-				[["refold", "--apply"], 0, / · written.*\n.*corrected: 1\n$/],
+				[
+					["refold"],
+					1,
+					/would be written.*\n.*corrected: 0; nothing written.*\n.*corrected: 0\n$/,
+				],
+				[
+					["refold", "--apply"],
+					0,
+					/ · written.*\n.*corrected: 1\n.*corrected: 0\n$/,
+				],
 				[
 					["refold"],
 					0,
-					/^instances read: \d+ · rows wrong: 0 · corrected: 0\n$/,
+					/^instances read: \d+ · rows wrong: 0 · corrected: 0\ncost rows read: 0 · wrong: 0 · corrected: 0\n$/,
 				],
 			] as const) {
 				const ran = await psytogen(...words, "--database", url);

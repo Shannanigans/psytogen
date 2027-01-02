@@ -22,6 +22,7 @@ reprice:
   --credits <n>         with --seq: the call's cost, given by hand
   --apply               record the corrections; without it nothing is written
   --reason <text>       with --apply: why, recorded with each
+  --by user:<id>        with --apply: who corrects it, recorded with each
   --database <url>      as trace; the corrections are written there
   --format <format>     text | json; default text
   it runs the project's psytogen.ts, as check does, and its adapters' rates;
@@ -61,7 +62,12 @@ price for it. The line names the first and what corrects it by hand.
 `--seq <n> --credits <n>` gives one call's cost as a figure, from an invoice for
 instance. A call corrected so is left as it is by every later run; `--seq <n>`
 alone, with `--apply`, prices that one call by its rate again. `trace` shows
-each call's `seq`.
+each call's `seq`. A call made outside a flow is named by its stream,
+`call:<uuid>`, as the line that lists it gives it.
+
+`--by user:<id>` names the person who corrects it, recorded on each correction
+as `by`; as [resume](resume.md)'s, it is who you say it is, checked against no
+account. Left out, a correction names nobody.
 
 A correction is a fact beside the call's, never a change to it, and every
 reader of a cost reads the corrected one: what it does to a budget, a held

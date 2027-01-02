@@ -65,6 +65,11 @@ import {
 	wakingOf,
 } from "./instances.js";
 import {
+	type CostsRefolded,
+	projectCosts,
+	refoldCosts,
+} from "./model-costs.js";
+import {
 	joined,
 	type KindMarks,
 	keepPeople,
@@ -309,6 +314,7 @@ const DATA_TYPE: { readonly [type in ColumnType]: string } = {
 	jsonb: "jsonb",
 	timestamptz: "timestamp with time zone",
 	boolean: "boolean",
+	numeric: "numeric",
 };
 
 const keyText = (columns: ReadonlyArray<string>): string =>
@@ -471,6 +477,9 @@ export interface PostgresStore extends Store {
 		readonly apply: boolean;
 		readonly page?: number | undefined;
 	}) => Effect.Effect<Refolded, StoreError>;
+	readonly refoldCosts: (options: {
+		readonly apply: boolean;
+	}) => Effect.Effect<CostsRefolded, StoreError>;
 	readonly wakes?:
 		| Effect.Effect<Stream.Stream<Wake>, never, Scope.Scope>
 		| undefined;
@@ -1561,6 +1570,12 @@ export const postgresStore = (
 				),
 			);
 
+		/** Last in the transaction: an append that holds a bucket's row then waits for no other lock, so none deadlocks on it. */
+		const keepCosts = (written: ReadonlyArray<Fact>) =>
+			projectCosts(sql, load, written).pipe(
+				Effect.catchTag("SqlError", (cause) => Effect.fail(failure(cause))),
+			);
+
 		const once = (
 			writes: ReadonlyArray<Write>,
 			began: Set<string>,
@@ -1627,6 +1642,7 @@ export const postgresStore = (
 									);
 								}
 							}
+							yield* keepCosts(written);
 							return written;
 						}),
 					),
@@ -1881,6 +1897,7 @@ export const postgresStore = (
 								yield* projectOpenRequests(copied.map(toFact));
 								yield* keepAndWake(copied.map(toFact), whose);
 								yield* beginKinds(copied.map(toFact));
+								yield* keepCosts(copied.map(toFact));
 								return { id: target, entities: domain.map(([, to]) => to) };
 							}),
 						);
@@ -2007,6 +2024,8 @@ export const postgresStore = (
 			waitingCount: (query: WaitingCountQuery) => waitingCountOn(sql, query),
 			rebuildOpenRequests,
 			refoldRows,
+			refoldCosts: ({ apply }) =>
+				refoldCosts(sql, apply).pipe(Effect.mapError(failure)),
 			wakes: heard,
 		});
 	});

@@ -1,6 +1,7 @@
 import type { Manifest } from "@psytogen/mapper";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { Child, ChildAsked, Ran } from "./child.js";
+import { refoldData } from "./refold.js";
 import type { Act } from "./view-acts.js";
 import { type Acting, type Commands, commandsOf } from "./view-commands.js";
 import { serveView, type ViewServer } from "./view-server.js";
@@ -200,6 +201,26 @@ test("an agent type's held instances are resumed in the caller's name, and only 
 	resuming.end(ran({ resumed: [{}, {}], refused: [{}] }, { code: 1 }));
 	await until("ended");
 	expect(await acting()).toMatchObject({ done: 2, refused: 1 });
+});
+
+test("a refold that finds cost rows alone wrong has them to write, and a correction of costs is made in the caller's name", async () => {
+	const costs = { read: 4, wrong: 2 };
+	const folded = (applied: boolean) =>
+		ran(refoldData({ read: 3, wrong: [], costs }, applied));
+	await answer("act/refold", { shown: "2" });
+	(await child(1)).end(folded(false));
+	(await child(2)).end(folded(true));
+	await until("ended");
+	expect(await acting()).toMatchObject({ done: 2, refused: 0 });
+	const priced = { applied: false, moved: 1, corrected: 0, priceless: 0 };
+	await answer("act/reprice", { shown: "1", reason: "a new price" });
+	(await child(3)).end(ran(priced));
+	expect((await child(4)).argv.slice(1)).toEqual([
+		...["reprice", "--apply", "--reason=a new price"],
+		...["--by=user:ada", "--format=json"],
+	]);
+	children[3]?.end(ran({ ...priced, applied: true, corrected: 1 }));
+	await until("ended");
 });
 
 test("the page's server closing while an act still counts ends it stopped, and no command that writes is begun", async () => {

@@ -87,9 +87,10 @@ its own route.
 the same: read one, never their sum. A flow's cost and calls are added as each
 step lands in its journal, by the worker that ran it. A call a service makes for
 a surface, a corpus's search among them, is added as the service says what it
-spent (`spend`), its flow `no flow`; one that says nothing is not counted, nor
-is one a command makes. Which step of a flow it was is no label:
-`psytogen trace` says so.
+spent (`spend`), its flow `no flow`; one that says nothing is not counted here,
+nor is one a command makes, though each is recorded in the store ([asks, tools
+and cost](asks-tools-and-cost.md#a-call-nobody-reported)). Which step of a flow
+it was is no label: `psytogen trace` says so.
 
 ## What a label may say
 

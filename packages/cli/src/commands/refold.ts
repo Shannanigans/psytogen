@@ -13,7 +13,7 @@ export type RefoldParsed = {
 
 export const refoldCommand = {
 	name: "refold",
-	summary: "work out again, from the journals, each instance's row found wrong",
+	summary: "work out again, from the journals, each row found wrong",
 	options: ["apply", "database", "format"],
 	parse(values, args): RefoldParsed {
 		if (args.length > 0) {

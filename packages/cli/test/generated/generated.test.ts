@@ -1771,7 +1771,7 @@ for (const kind of ["spa", "ssr"] as const) {
 						"Tool",
 						"Platform",
 					],
-					cards: kind === "ssr" ? 492 : 471,
+					cards: kind === "ssr" ? 493 : 472,
 					connectors: kind === "ssr" ? 1338 : 1271,
 					unplaced: [],
 					unjoined: [],
@@ -1958,7 +1958,7 @@ for (const kind of ["spa", "ssr"] as const) {
 					{
 						arrangement: "bands",
 						bounds: { x: 0, y: 0, w: 5244, h: kind === "ssr" ? 2177 : 2047 },
-						placed: kind === "ssr" ? 492 : 471,
+						placed: kind === "ssr" ? 493 : 472,
 						routed: kind === "ssr" ? 1338 : 1271,
 						found: [],
 					},
@@ -1968,7 +1968,7 @@ for (const kind of ["spa", "ssr"] as const) {
 							kind === "ssr"
 								? { x: -2319.9, y: -2319.9, w: 4639.7, h: 4639.7 }
 								: { x: -2305.9, y: -2305.9, w: 4611.7, h: 4611.7 },
-						placed: kind === "ssr" ? 492 : 471,
+						placed: kind === "ssr" ? 493 : 472,
 						routed: kind === "ssr" ? 1338 : 1271,
 						found: [],
 					},

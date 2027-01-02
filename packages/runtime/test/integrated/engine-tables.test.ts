@@ -85,6 +85,7 @@ describe("the worker's mount takes every table the engine requires, a second giv
 				"open_requests: the table expected, none found",
 				"person_streams: the table expected, none found",
 				"person_marks: the table expected, none found",
+				"model_costs: the table expected, none found",
 				"seam: the table expected, none found",
 			]);
 			await run(url, [
@@ -93,6 +94,7 @@ describe("the worker's mount takes every table the engine requires, a second giv
 				...ddl(requiredTables.openRequests),
 				...ddl(requiredTables.personStreams),
 				...ddl(requiredTables.personMarks),
+				...ddl(requiredTables.modelCosts),
 			]);
 			const facts = await mounted(url);
 			expect(facts).toBeInstanceOf(SchemaMismatch);

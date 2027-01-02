@@ -1,6 +1,8 @@
 import {
 	currentSegment,
 	gateway,
+	MODEL_CALLED,
+	type PartyId,
 	refuse,
 	reprice,
 	repriceCall,
@@ -33,9 +35,11 @@ export const callsRepriced = gateway(
 			model,
 			adapter,
 			reason,
+			by: person,
 		}: RepriceAsked,
 	) => {
 		const held = adapterRates(project);
+		const by = person as PartyId | undefined;
 		const rateOf = (bound: Parameters<typeof held>[0]) =>
 			Effect.tryPromise({ try: () => held(bound), catch: String }).pipe(
 				Effect.catch((why) =>
@@ -56,9 +60,12 @@ export const callsRepriced = gateway(
 		return Effect.scoped(
 			Effect.gen(function* () {
 				const store = yield* openJournal(databaseUrl);
+				const isFlow =
+					flowId !== undefined && (yield* store.instance(flowId)) !== undefined;
 				if (
 					flowId !== undefined &&
-					(yield* store.instance(flowId)) === undefined
+					!isFlow &&
+					!(yield* store.load(flowId)).some(({ kind }) => kind === MODEL_CALLED)
 				) {
 					return yield* refuse(
 						NO_FLOW.reason(flowId),
@@ -73,6 +80,7 @@ export const callsRepriced = gateway(
 						{ id: flowId, seq },
 						credits === undefined ? { rateOf } : { credits },
 						reason,
+						by,
 					);
 					if (call === undefined) {
 						return yield* refuse(
@@ -99,12 +107,15 @@ export const callsRepriced = gateway(
 						ids:
 							flowId === undefined
 								? undefined
-								: segmentsOf(yield* currentSegment(store, flowId)),
+								: isFlow
+									? segmentsOf(yield* currentSegment(store, flowId))
+									: [flowId],
 						since: instant(since),
 						until: instant(until),
 						model,
 						adapter,
 						apply: reason,
+						by,
 						wrote: (corrections) => {
 							tellProgress({ done: corrections - written, refused: 0 });
 							written = corrections;

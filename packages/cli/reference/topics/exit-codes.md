@@ -9,8 +9,9 @@ Exit codes:
      version readable; end: the flow ended; resume: every retry recorded,
      or an agent type with none held; migrate: every instance migrated, or
      shown with no problem, or none of another version; backfill: every
-     marked kind read, or none marked; refold: no row wrong, or each
-     corrected; reprice: nothing to correct, or all corrected; plan: the
+     marked kind read, or none marked; refold: no row wrong, a cost row
+     among them, or each corrected;
+     reprice: nothing to correct, or all corrected; plan: the
      deploy may go ahead; eval: every case agrees with the committed result,
      or was accepted; view: stopped (Ctrl-C); board: written, or every byte
      already so; --help; --version
@@ -138,7 +139,8 @@ Exit codes:
      load, a fact its module cannot read, a database that cannot be read, the
      pages before it kept; refold: an argument, no database, a database that
      cannot be read, the rows corrected before it kept; reprice: --apply
-     without --reason or --reason without it, a --seq with no flow id or that
+     without --reason or --reason without it, a --by without --apply or that
+     is no person's party id, a --seq with no flow id or that
      records no cost, a --credits with no --seq, a time with no zone, no
      database, a project that does not map, an adapter that cannot be read, a
      flow the journal does not hold, a database that cannot be read, the

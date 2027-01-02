@@ -1,11 +1,11 @@
-import {
-	CORRECTED,
-	type JournalFact,
-	LOST,
-	spendResumed,
-} from "./lifecycle.js";
+import { isDeepStrictEqual } from "node:util";
+import type { Billed } from "./door.js";
+import type { StepCost } from "./flow.js";
+import type { PartyId } from "./id.js";
+import { CORRECTED, type JournalFact, spendResumed } from "./lifecycle.js";
 import type { Bound } from "./model.js";
 import { tidyCredits } from "./rate.js";
+import { COST_KINDS, MODEL_CALLED } from "./schema.js";
 import { type Snapshot, type StepSpent, snapshotIn } from "./snapshot.js";
 import type { Fact, NewFact } from "./store.js";
 
@@ -19,17 +19,22 @@ type Spending = {
 
 export type Carry = Pick<Snapshot, "spent" | "spentBy" | "unpriced">;
 
-export const COSTED: ReadonlySet<string> = new Set([
-	"step_completed",
-	"answer_misfit",
-	LOST,
-]);
+export { MODEL_CALLED };
+
+export const COSTED: ReadonlySet<string> = new Set(COST_KINDS);
+
+export const calledIn = (payload: {
+	readonly [key: string]: unknown;
+}): string => String(payload.step ?? payload.service);
 
 export const creditsIn = (cost: unknown): number | undefined => {
 	const credits = (cost as { readonly credits?: unknown } | null | undefined)
 		?.credits;
 	return typeof credits === "number" ? credits : undefined;
 };
+
+export const tokens = (count: unknown): number =>
+	typeof count === "number" && Number.isFinite(count) ? count : 0;
 
 export const unpricedIn = (cost: unknown): Bound | undefined =>
 	creditsIn(cost) === undefined
@@ -54,7 +59,7 @@ export const costed = <F extends Spending>(
 		}
 	}
 	return facts.flatMap((fact): ReadonlyArray<Call<F>> => {
-		const { cost, step } = fact.payload;
+		const { cost } = fact.payload;
 		if (!COSTED.has(fact.kind) || typeof cost !== "object" || cost === null) {
 			return [];
 		}
@@ -62,7 +67,7 @@ export const costed = <F extends Spending>(
 		return [
 			{
 				fact,
-				step: String(step),
+				step: calledIn(fact.payload),
 				...(corrected === undefined
 					? { cost: cost as Cost }
 					: {
@@ -221,6 +226,7 @@ export interface Correction {
 	readonly step: string;
 	readonly credits: number;
 	readonly reason: string;
+	readonly by?: PartyId;
 	readonly byHand?: true;
 	readonly from?: string;
 	readonly handed?: Carry;
@@ -230,3 +236,48 @@ export const costCorrected = (correction: Correction): NewFact => ({
 	type: CORRECTED,
 	...correction,
 });
+
+const sameUsage = (a: StepCost, b: StepCost): boolean =>
+	a.answered === b.answered &&
+	Object.is(a.input, b.input) &&
+	Object.is(a.output, b.output) &&
+	a.cached === b.cached;
+
+const withinSum = (
+	open: ReadonlyArray<Billed>,
+	cost: StepCost,
+): ReadonlyArray<Billed> => {
+	let { input, output } = cost;
+	const left = open.filter((call) => {
+		const { cost: each, noted } = call;
+		const within =
+			noted === true &&
+			each.answered === cost.answered &&
+			each.input <= input &&
+			each.output <= output;
+		if (within) {
+			input -= each.input;
+			output -= each.output;
+		}
+		return !within;
+	});
+	if (left.length < open.length) return left;
+	const last = open.findLastIndex(
+		(call) => call.noted === true && call.cost.answered === cost.answered,
+	);
+	return last === -1 ? open : open.toSpliced(last, 1);
+};
+
+/** A cost that is no one call's is taken for a sum, of as many of its model's calls as its tokens cover. */
+export const unreported = (
+	open: ReadonlyArray<Billed>,
+	cost: StepCost,
+): ReadonlyArray<Billed> => {
+	const at = [
+		open.findLastIndex((call) => isDeepStrictEqual(call.cost, cost)),
+		open.findLastIndex(
+			(call) => call.noted === true && sameUsage(call.cost, cost),
+		),
+	].find((index) => index !== -1);
+	return at === undefined ? withinSum(open, cost) : open.toSpliced(at, 1);
+};

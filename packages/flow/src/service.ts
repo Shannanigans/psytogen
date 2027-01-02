@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { PgClient } from "@effect/sql-pg";
-import { Context, Data, Effect, Option, Schema } from "effect";
+import { Cause, Context, Data, Effect, Option, Schema } from "effect";
 import { dual } from "effect/Function";
 import type { Statement } from "effect/sql";
-import type { ActsFor, Caller, Calling, Calls, From } from "./door.js";
+import { recordCalls } from "./calls.js";
+import { unreported } from "./cost.js";
+import { describeFailure } from "./describe.js";
+import type { ActsFor, Bills, Caller, Calling, Calls, From } from "./door.js";
 import {
 	Bill,
 	CallerRead,
@@ -465,7 +468,10 @@ const provided = <S extends ServiceInput, O, R extends ServiceNeeds>(
 					}
 					spent.cost = cost;
 					if (bill !== undefined) {
-						bill.open = [...bill.open, { type: "answer_lost", cost }];
+						bill.open = [
+							...unreported(bill.open, cost),
+							{ type: "answer_lost", cost },
+						];
 					}
 				},
 			}),
@@ -672,6 +678,40 @@ const fromReceipt = <O>(
 		};
 	});
 
+const spentWords = ({ model, input, output }: StepCost): string =>
+	`${model}, ${input} input and ${output} output tokens`;
+
+const billedTo = <A, E, R>(
+	store: Store,
+	service: string,
+	read: Effect.Effect<Calling>,
+	run: Effect.Effect<A, E, R>,
+): Effect.Effect<A, E, R> =>
+	Effect.flatMap(Bill, (around) => {
+		if (around !== undefined && around.closed !== true) return run;
+		const bill: Bills = { open: [], lost: [] };
+		return run.pipe(
+			Effect.provideService(Bill, bill),
+			Effect.onExit(() => {
+				bill.closed = true;
+				const costs = [...bill.lost, ...bill.open].map(({ cost }) => cost);
+				return costs.length === 0
+					? Effect.void
+					: read.pipe(
+							Effect.catchCause(() => Effect.succeed(undefined)),
+							Effect.flatMap((caller) =>
+								recordCalls(store, { service, caller }, costs),
+							),
+							Effect.catchCause((cause) =>
+								Effect.logError(
+									`service ${service}: what it spent is not recorded (${costs.map(spentWords).join("; ")}): ${describeFailure(Cause.squash(cause))}`,
+								),
+							),
+						);
+			}),
+		);
+	});
+
 const commitStaged = (
 	of: string,
 	store: Store,
@@ -738,14 +778,11 @@ export function runService<S extends ServiceInput, O, R extends ServiceNeeds>(
 		const asked: { caller?: Calling } = {};
 		const caller = noted(read, asked);
 		const sending: { reached?: true } = {};
-		const output = yield* provided(
-			svc,
-			input,
-			caller,
+		const output = yield* billedTo(
 			store,
-			staged,
-			{},
-			sending,
+			svc.name,
+			read,
+			provided(svc, input, caller, store, staged, {}, sending),
 		);
 		if (staged.length === 0) return output;
 		const told = <A, E>(commit: Effect.Effect<A, E | StaleWrite>) =>

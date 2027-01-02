@@ -94,8 +94,11 @@ const DRY: Readonly<Record<Exclude<Bulk, "resumeHeld">, Counted>> = {
 		takes: [],
 		argv: () => ["refold"],
 		counts: (data) => {
-			const { wrong, correctable } = data as RefoldData;
-			return { count: correctable, refused: wrong - correctable };
+			const { wrong, correctable, costs } = data as RefoldData;
+			return {
+				count: correctable + costs.wrong,
+				refused: wrong - correctable,
+			};
 		},
 	},
 };
@@ -477,7 +480,11 @@ export function commandsOf(start: CommandsStart): Commands {
 						}),
 						reprice: bulk("reprice", {
 							words: () => "reprice",
-							argv: ({ reason }) => ["--apply", `--reason=${reason}`],
+							argv: ({ reason }, caller) => [
+								"--apply",
+								`--reason=${reason}`,
+								...byOf(caller),
+							],
 							refused: ({ reason = "" }) =>
 								reasonRefused("reprice", reason, "corrected"),
 							tells: true,

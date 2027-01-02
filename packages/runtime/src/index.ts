@@ -53,6 +53,7 @@ export {
 	SUMMARY,
 } from "./agent-type.js";
 export { approversFrom, UNASKABLE } from "./answers.js";
+export { recorded, useCallStore } from "./calls.js";
 export type { AddressCaps, Caps } from "./caps.js";
 export {
 	capped,

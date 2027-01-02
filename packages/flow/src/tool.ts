@@ -1,7 +1,14 @@
 import { createHash } from "node:crypto";
 import type { Duration } from "effect";
 import { Context, Data, Effect, Schema } from "effect";
-import { type Cost, creditsIn, flowSpent, stepSpent, summed } from "./cost.js";
+import {
+	type Cost,
+	creditsIn,
+	flowSpent,
+	stepSpent,
+	summed,
+	tokens,
+} from "./cost.js";
 import type { Billed, Engine, From } from "./door.js";
 import {
 	Bill,
@@ -818,33 +825,54 @@ export interface Spend {
 	readonly output: number;
 }
 
-const tokens = (count: unknown): number =>
-	typeof count === "number" && Number.isFinite(count) ? count : 0;
-
-const spendOf = (costs: ReadonlyArray<Cost>): Spend => ({
-	calls: costs.length,
-	unpriced: costs.filter((cost) => creditsIn(cost) === undefined).length,
-	credits: summed(costs.map(creditsIn)),
-	input: costs.reduce((sum, cost) => sum + tokens(cost.input), 0),
-	output: costs.reduce((sum, cost) => sum + tokens(cost.output), 0),
-});
-
-export const costOfSteps = (
-	steps: ReadonlyArray<{ readonly cost: unknown }>,
-): Spend & {
+export interface StepsCost extends Spend {
 	readonly models: ReadonlyArray<Spend & { readonly model: string }>;
-} => {
-	const costs = steps.flatMap(({ cost }) =>
-		typeof cost === "object" && cost !== null ? [cost as Cost] : [],
-	);
-	const models = Map.groupBy(costs, (cost) => String(cost.model));
+}
+
+export const spendOf = (spends: ReadonlyArray<Spend>): Spend => {
+	const added = (of: Exclude<keyof Spend, "credits">): number =>
+		spends.reduce((sum, each) => sum + each[of], 0);
 	return {
-		...spendOf(costs),
+		calls: added("calls"),
+		unpriced: added("unpriced"),
+		credits: summed(spends.map(({ credits }) => credits)),
+		input: added("input"),
+		output: added("output"),
+	};
+};
+
+export const costOfModels = (
+	spends: ReadonlyArray<Spend & { readonly model: string }>,
+): StepsCost => {
+	const models = Map.groupBy(spends, ({ model }) => model);
+	return {
+		...spendOf(spends),
 		models: [...models.keys()]
 			.sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
 			.map((model) => ({ model, ...spendOf(models.get(model) ?? []) })),
 	};
 };
+
+export const costOfSteps = (
+	steps: ReadonlyArray<{ readonly cost: unknown }>,
+): StepsCost =>
+	costOfModels(
+		steps.flatMap(({ cost: given }) => {
+			if (typeof given !== "object" || given === null) return [];
+			const cost = given as Cost;
+			const credits = creditsIn(cost);
+			return [
+				{
+					model: String(cost.model),
+					calls: 1,
+					unpriced: credits === undefined ? 1 : 0,
+					credits: credits ?? 0,
+					input: tokens(cost.input),
+					output: tokens(cost.output),
+				},
+			];
+		}),
+	);
 
 const lastInstructions = (
 	facts: ReadonlyArray<JournalFact>,

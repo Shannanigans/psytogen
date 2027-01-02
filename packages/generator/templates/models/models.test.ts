@@ -1,5 +1,10 @@
 import { inspect } from "node:util";
-import type { History, ModelRequest } from "@psytogen/flow";
+import {
+	Bill,
+	type Bills,
+	type History,
+	type ModelRequest,
+} from "@psytogen/flow";
 import { Effect } from "effect";
 import { afterEach, expect, test, vi } from "vitest";
 import { keysUnset } from "../env/env.ts";
@@ -72,6 +77,43 @@ test.each(CASES)("NODE_ENV %j, key %j: %s", async (mode, key, answers) => {
 			usage: { model: "development", input: 0, output: 0 },
 		});
 	}
+});
+
+test("a call through the port is billed at its rate to whatever runs it, one that streams too, with no word of it from the code that called", async () => {
+	const answered = {
+		text: "hi",
+		usage: { model: "gemini-2.5-flash", input: 1_000_000, output: 0 },
+	};
+	const model = on(
+		{
+			...google,
+			make: () => ({
+				...google.make(),
+				model: (id) =>
+					Effect.succeed({ id, call: () => Effect.succeed(answered) }),
+			}),
+		},
+		"gemini-2.5-flash",
+	);
+	const bill: Bills = { open: [], lost: [] };
+	await Effect.runPromise(
+		model
+			.call(REQUEST)
+			.pipe(
+				Effect.andThen(
+					model.stream?.(REQUEST, () => Effect.void) ?? Effect.void,
+				),
+				Effect.provideService(Bill, bill),
+			),
+	);
+	expect(bill.open.map(({ cost }) => cost)).toEqual(
+		[1, 2].map(() =>
+			expect.objectContaining({
+				model: "gemini-2.5-flash",
+				credits: expect.any(Number),
+			}),
+		),
+	);
 });
 
 test("under NODE_ENV=development with no key, who answers is said once on stderr, however often the models are asked", async () => {

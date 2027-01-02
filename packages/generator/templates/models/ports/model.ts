@@ -9,7 +9,7 @@ import {
 	rates,
 } from "@psytogen/flow";
 import { DEVELOPMENT_MODEL, developmentModel } from "@psytogen/model";
-import { nameInMetrics } from "@psytogen/runtime";
+import { nameInMetrics, recorded } from "@psytogen/runtime";
 import { Effect } from "effect";
 import { answering, use } from "../keys.ts";
 import { rateOf } from "../rates.ts";
@@ -56,15 +56,22 @@ export const on = (adapter: Adapter<Models>, id: string): Model<Error> => {
 				: { adapter: `${adapter.port.name}.${adapter.name}`, model: id };
 		},
 		rate: rateOf(adapter, id),
-		call: (request) => Effect.flatMap(model, (each) => each.call(request)),
+		call: (request) =>
+			recorded(
+				Effect.flatMap(model, (each) => each.call(request)),
+				bound,
+			),
 		stream: (request, emit) =>
-			Effect.flatMap(model, (each) =>
-				each.stream === undefined
-					? Effect.tap(each.call(request), (answer) => {
-							const said = saidIn(answer);
-							return said === "" ? Effect.void : emit(said);
-						})
-					: each.stream(request, emit),
+			recorded(
+				Effect.flatMap(model, (each) =>
+					each.stream === undefined
+						? Effect.tap(each.call(request), (answer) => {
+								const said = saidIn(answer);
+								return said === "" ? Effect.void : emit(said);
+							})
+						: each.stream(request, emit),
+				),
+				bound,
 			),
 	};
 	return bound;

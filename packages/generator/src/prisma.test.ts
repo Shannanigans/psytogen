@@ -90,7 +90,7 @@ describe("the Prisma renderer", () => {
 		);
 	});
 
-	test("the later migrations are ten: 00000000000002_version, adding the column form 2 added, form 3's, the column and the four indexes it added, form 4's, the sender's index, form 6's, the open rows' index, form 8's, the children's index, form 10's, the held rows' index, form 11's, the open requests' table whole, form 12's, an instance's version filled from its journal, form 13's, the ends from outside brought to `ended`, then the two indexes of the ended rows and the drop of forms 7's and 9's, which no migration makes, and form 14's, when a fact was erased, whose data each stream holds and the marks its kinds were read by, those Prisma cannot state with them, exactly", () => {
+	test("the later migrations are eleven: 00000000000002_version, adding the column form 2 added, form 3's, the column and the four indexes it added, form 4's, the sender's index, form 6's, the open rows' index, form 8's, the children's index, form 10's, the held rows' index, form 11's, the open requests' table whole, form 12's, an instance's version filled from its journal, form 13's, the ends from outside brought to `ended`, then the two indexes of the ended rows and the drop of forms 7's and 9's, which no migration makes, and form 14's, when a fact was erased, whose data each stream holds and the marks its kinds were read by, those Prisma cannot state with them, and form 15's, the costs of model calls by the hour filled from the journals, exactly", () => {
 		const version = requiredTables.facts.columns.find(
 			(column) => column.name === "version",
 		);
@@ -135,6 +135,10 @@ describe("the Prisma renderer", () => {
 			[
 				"backend/prisma/migrations/00000000000014_erased_at_person_streams_person_marks/migration.sql",
 				"-- The columns and tables @psytogen/flow's shape added in its form 14, as its own setup adds them (`ddl`).\nALTER TABLE facts ADD COLUMN IF NOT EXISTS erased_at timestamptz;\n\nCREATE TABLE IF NOT EXISTS person_streams (\n\tentity_id text NOT NULL,\n\tperson text NOT NULL,\n\tholds boolean NOT NULL,\n\tPRIMARY KEY (entity_id, person)\n);\n\nCREATE INDEX IF NOT EXISTS person_streams_person ON person_streams (person, entity_id);\n\nCREATE TABLE IF NOT EXISTS person_marks (\n\tkind text PRIMARY KEY,\n\tmarks text NOT NULL\n);\n",
+			],
+			[
+				"backend/prisma/migrations/00000000000015_model_costs/migration.sql",
+				`-- The tables @psytogen/flow's shape added in its form 15, as its own setup adds them (\`ddl\`), filled from the facts there: once every process on the package before it has stopped, \`psytogen refold --apply\` counts what one recorded after this ran.\nCREATE TABLE IF NOT EXISTS model_costs (\n\thour timestamptz NOT NULL,\n\tcaller text NOT NULL,\n\tname text NOT NULL,\n\tmodel text NOT NULL,\n\trewound boolean NOT NULL,\n\tcalls bigint NOT NULL,\n\tunpriced bigint NOT NULL,\n\tcredits numeric NOT NULL,\n\tinput numeric NOT NULL,\n\toutput numeric NOT NULL,\n\tPRIMARY KEY (hour, caller, name, model, rewound)\n);\n\n${requiredTables.modelCosts.fill};\n`,
 			],
 		]);
 		expect(

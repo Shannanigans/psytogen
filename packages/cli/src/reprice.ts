@@ -13,6 +13,7 @@ export type RepriceAsked = {
 	readonly seq?: number | undefined;
 	readonly credits?: number | undefined;
 	readonly reason?: string | undefined;
+	readonly by?: string | undefined;
 };
 
 type Left = { readonly count: number; readonly first: Reprice };

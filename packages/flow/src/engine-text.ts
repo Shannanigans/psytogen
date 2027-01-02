@@ -312,6 +312,7 @@ export const ENGINE_TEXT: Readonly<
 		},
 	],
 	message_received: [payload],
+	model_called: "a service's name, a party's id and a cost",
 	wait_ended: [payload],
 	step_completed: [
 		{

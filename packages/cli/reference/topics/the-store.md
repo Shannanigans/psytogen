@@ -18,7 +18,7 @@ and a row read an inbox a name at a time; form 3's column `tx` and its index
 which a sender's messages to an agent in the last day are counted, one range
 by the transaction's clock, `now()`, the messages alone so that the planner
 takes it over `facts_message_name`; the `instances`, `open_requests`,
-`person_streams` and `person_marks` tables, below) and
+`person_streams`, `person_marks` and `model_costs` tables, below) and
 `derivedTable(name)` (a read model's `id`, its primary key, and `seq`), in
 `packages/flow/src/schema.ts`, exported from `@psytogen/flow` and, importing
 `@psytogen/flow/states` alone, from `@psytogen/flow/schema`, with `MOST_SEQ`,
@@ -48,7 +48,9 @@ transaction, not `CONCURRENTLY`, so the first `setup` on a large store holds
 writes to that table while it builds, once (`instances_parent`: about half a
 second on a million rows), and form 14's two tables, `person_streams` and
 `person_marks`, with the `facts` column `erased_at`, below, which is
-nullable and has no default, so no fact is rewritten);
+nullable and has no default, so no fact is rewritten, and form 15's
+`model_costs`, below, whose `RequiredTable.fill`, SQL, `ddl` runs after it makes
+the table, while the table is empty);
 `formOf(table, form)` the table as a form stood, a replaced index in no form);
 an index's columns are each a column's name, with `COLLATE
 "<name>"` when its collation is not the column's own, or an expression, and
@@ -376,6 +378,26 @@ facts alone, every row deleted and each request's written, a thousand
 requests read at a time by their ids in one transaction, holding the appends
 that project into it until it ends, and answers the rows written.
 
+What model calls cost is `model_costs`, form 15's table, on Postgres alone: a
+row an hour (`hour`, its start in UTC), `caller` (`flow` or `service`), `name`
+(the flow's or the service's, empty where there is none), `model` and `rewound`,
+its primary key, holding `calls`, `unpriced`, `credits`, `input` and `output`,
+sums that are exact (`numeric`). `append` and `fork` move it in the transaction
+of the facts, by what `costed` says of the journal before and after: a call adds
+to its hour, a correction takes the old price from the call's hour and adds the
+new one, and a `rewound` moves the calls it hides to the row of their hour whose
+`rewound` is true, each at the price last corrected before it was hidden, since
+they were paid for. It is the transaction's last statement, its rows taken in
+the order of their key, so that two appends wait for each other on a row and
+never in a circle; appends of one flow, model and hour commit one after another.
+A row come to no calls stays and is not read. `PostgresStore.refoldCosts({ apply
+})` compares the table with every journal and with `apply` writes it whole
+again, one statement over the facts, holding back the appends that record a call
+until it ends: [refold](../commands/refold.md)'s, which a deploy runs once the
+older servers are stopped, since they record calls and do not keep this table.
+`periodCost` reads it ([asks, tools and
+cost](asks-tools-and-cost.md#what-a-period-cost)).
+
 Whose personal data a stream holds is `person_streams`, form 14's table, on
 Postgres alone: `entity_id`, `person`, the id a `person(…)` field of its facts
 names, a person's bare, `ada` where the fact holds `ada` or `user:ada`, any
@@ -633,7 +655,7 @@ and none of the text:
   over;
 - what another person wrote to them: a message in their own inbox or the reason
   given of their request, which is handed to who wrote it, and the reason given
-  for ending their flow;
+  for ending their flow or for correcting what a call of it cost;
 - in an always-on agent's journal, the words of an error, a refusal or its end
   that stand in their turn and do not say whose they are: they may quote what
   others told it.
@@ -674,7 +696,8 @@ What of a person no erasure reaches, that one included:
 - their words in another person's stream, a document of theirs quoted in an
   answer among them, which go when that person's stream is erased;
 - a field of the project's own no mark is on, an agent's persona, and the ids
-  of parties, entities and flows;
+  of parties, entities and flows, who called a model outside a flow
+  (`model_called`) and who corrected a cost among them;
 - what was copied out of the database, recorded evals and `history` files,
   exported traces, logs and backups, and the database's own dead rows until
   they are vacuumed;

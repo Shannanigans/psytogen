@@ -262,6 +262,7 @@ test("the tables it verifies: every table the engine requires, a second given by
 		"open_requests",
 		"person_streams",
 		"person_marks",
+		"model_costs",
 		"seam",
 		"order_totals",
 	]);

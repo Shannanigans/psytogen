@@ -217,7 +217,8 @@ project holds comes by the method above.
 - Stop every server and worker of the older release before those of the new one
   start, unless the release says they may run together. Then `pnpm psytogen
   refold --apply` works out again each instance's row the older one kept
-  otherwise ([refold](../commands/refold.md)).
+  otherwise, and the cost rows, which an older one does not keep
+  ([refold](../commands/refold.md)).
 - A kind of fact or a flow whose personal data is marked otherwise than before
   is due a `pnpm psytogen backfill`, once no server of the older code runs
   ([backfill](../commands/backfill.md)); a server names each as it starts.

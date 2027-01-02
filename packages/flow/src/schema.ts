@@ -9,6 +9,49 @@ import {
 
 export const MOST_SEQ = 2_147_483_647;
 
+export const MODEL_CALLED = "model_called";
+
+export const COST_KINDS = [
+	"step_completed",
+	"answer_misfit",
+	"answer_lost",
+	MODEL_CALLED,
+] as const;
+
+const LEAP_YEAR =
+	"(\\d\\d(0[48]|[2468][048]|[13579][26])|(0[48]|[2468][048]|[13579][26])00)";
+
+const DAY = `((?!0000)\\d{4}-((0[1-9]|1[0-2])-(0[1-9]|1\\d|2[0-8])|(0[13-9]|1[0-2])-(29|30)|(0[13578]|1[02])-31)|${LEAP_YEAR}-02-29)`;
+
+export const INSTANT = `^${DAY}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}Z$`;
+
+export const PRICED_AT = `CASE WHEN f.payload #>> '{cost,at}' ~ '${INSTANT}' THEN (f.payload #>> '{cost,at}')::timestamptz ELSE f.recorded_at END`;
+
+export const NOT_REWOUND = `NOT EXISTS (SELECT FROM facts AS r WHERE r.kind = 'rewound'::text
+	AND r.entity_id = f.entity_id AND r.seq > f.seq AND r.payload -> 'to' < to_jsonb(f.seq))`;
+
+const added = (field: string): string =>
+	`coalesce(sum(CASE WHEN jsonb_typeof(${field}) = 'number' THEN ${field}::numeric END), 0) AS ${field}`;
+
+const REWOUND = `(f.entity_id IN (SELECT entity_id FROM facts WHERE kind = 'rewound') AND NOT ${NOT_REWOUND})`;
+
+export const COSTS_IN_JOURNALS = `SELECT hour, caller, name, model, rewound, count(*) AS calls,
+	count(*) FILTER (WHERE jsonb_typeof(credits) IS DISTINCT FROM 'number') AS unpriced, ${["credits", "input", "output"].map(added).join(", ")}
+FROM (
+	SELECT date_trunc('hour', ${PRICED_AT}, 'UTC') AS hour,
+		CASE f.kind WHEN '${MODEL_CALLED}' THEN 'service' ELSE 'flow' END AS caller,
+		coalesce(CASE f.kind WHEN '${MODEL_CALLED}' THEN f.payload ->> 'service' ELSE i.flow END, '') AS name,
+		coalesce(f.payload #>> '{cost,model}', 'undefined') AS model,
+		CASE WHEN c.call IS NULL THEN f.payload #> '{cost,credits}' ELSE c.credits END AS credits,
+		f.payload #> '{cost,input}' AS input, f.payload #> '{cost,output}' AS output, f.rewound
+	FROM (SELECT f.*, ${REWOUND} AS rewound FROM facts AS f WHERE f.kind = ANY (ARRAY[${COST_KINDS.map((kind) => `'${kind}'`).join(", ")}]) AND jsonb_typeof(f.payload -> 'cost') = 'object') AS f LEFT JOIN instances AS i ON i.id = f.entity_id
+	LEFT JOIN (
+		SELECT DISTINCT ON (f.entity_id, f.payload -> 'of', rewound) f.entity_id, f.payload -> 'of' AS call, ${REWOUND} AS rewound, f.payload -> 'credits' AS credits
+		FROM facts AS f WHERE f.kind = 'cost_corrected' AND NOT f.payload ? 'from'
+		ORDER BY f.entity_id, f.payload -> 'of', rewound, f.seq DESC
+	) AS c ON c.entity_id = f.entity_id AND c.call = to_jsonb(f.seq) AND c.rewound = f.rewound
+) AS each GROUP BY hour, caller, name, model, rewound`;
+
 export const ENDED_AT = "(fold #> '{now,end,at}'::text[])";
 
 export const ENDED_ROWS = `state = ANY (ARRAY[${FLOW_ENDS.map((end) => `'${end}'::text`).join(", ")}])`;
@@ -42,6 +85,7 @@ export type ColumnType =
 	| "integer"
 	| "bigint"
 	| "jsonb"
+	| "numeric"
 	| "timestamptz"
 	| "boolean";
 
@@ -71,6 +115,7 @@ export interface RequiredTable {
 	readonly unique: readonly RequiredKey[];
 	readonly indexes: readonly RequiredKey[];
 	readonly added?: number;
+	readonly fill?: string;
 }
 
 const frozenKey = (key: RequiredKey): RequiredKey =>
@@ -86,6 +131,7 @@ const frozen = (table: RequiredTable): RequiredTable =>
 		unique: Object.freeze(table.unique.map(frozenKey)),
 		indexes: Object.freeze(table.indexes.map(frozenKey)),
 		...(table.added === undefined ? {} : { added: table.added }),
+		...(table.fill === undefined ? {} : { fill: table.fill }),
 	});
 
 export const STARTED_VERSION =
@@ -97,6 +143,7 @@ export const requiredTables: {
 	readonly openRequests: RequiredTable;
 	readonly personStreams: RequiredTable;
 	readonly personMarks: RequiredTable;
+	readonly modelCosts: RequiredTable;
 } = Object.freeze({
 	facts: frozen({
 		name: "facts",
@@ -258,6 +305,27 @@ export const requiredTables: {
 		indexes: [],
 		added: 14,
 	}),
+	modelCosts: frozen({
+		name: "model_costs",
+		columns: [
+			{ name: "hour", type: "timestamptz", nullable: false },
+			{ name: "caller", type: "text", nullable: false },
+			{ name: "name", type: "text", nullable: false },
+			{ name: "model", type: "text", nullable: false },
+			{ name: "rewound", type: "boolean", nullable: false },
+			{ name: "calls", type: "bigint", nullable: false },
+			{ name: "unpriced", type: "bigint", nullable: false },
+			{ name: "credits", type: "numeric", nullable: false },
+			{ name: "input", type: "numeric", nullable: false },
+			{ name: "output", type: "numeric", nullable: false },
+		],
+		primaryKey: ["hour", "caller", "name", "model", "rewound"],
+		unique: [],
+		indexes: [],
+		added: 15,
+		fill: `INSERT INTO model_costs (hour, caller, name, model, rewound, calls, unpriced, credits, input, output)
+SELECT * FROM (${COSTS_IN_JOURNALS}) AS costs WHERE NOT EXISTS (SELECT FROM model_costs)`,
+	}),
 });
 
 export const derivedTable = (name: string): RequiredTable =>
@@ -351,5 +419,6 @@ export const ddl = (table: RequiredTable): readonly string[] => {
 			.filter((column) => column.added !== undefined)
 			.flatMap(columnStatements(table)),
 		...table.indexes.flatMap(indexStatements(table)),
+		...(table.fill === undefined ? [] : [table.fill]),
 	];
 };

@@ -10,7 +10,7 @@ import {
 	scriptedEmbedder,
 } from "@psytogen/flow";
 import { DEVELOPMENT_MODEL, type ModelCallFailed } from "@psytogen/model";
-import { nameInMetrics } from "@psytogen/runtime";
+import { nameInMetrics, recorded } from "@psytogen/runtime";
 import { Effect } from "effect";
 import { answering, use } from "../keys.ts";
 import { rateOf } from "../rates.ts";
@@ -60,7 +60,7 @@ export const on = (adapter: Adapter<Embeddings>, at: EmbedderAt): Embedder => {
 	const ask = () => adapter.make().embedder(at);
 	use(adapter, ask);
 	nameInMetrics("model", [at.model]);
-	return {
+	const embedder: Embedder & { readonly rate: Rate } = {
 		get id() {
 			return DEVELOPED.has(answering(ask)) ? DEVELOPMENT_MODEL : at.model;
 		},
@@ -70,13 +70,18 @@ export const on = (adapter: Adapter<Embeddings>, at: EmbedderAt): Embedder => {
 				: { adapter: `${adapter.port.name}.${adapter.name}`, model: at.model };
 		},
 		dimensions: at.dimensions,
+		rate: rateOf(adapter, at.model),
 		rates: rates({
 			[at.model]: rateOf(adapter, at.model),
 			[DEVELOPMENT_MODEL]: flatRate({ input: 0, output: 0 }),
 		}),
 		embed: (request) =>
-			Effect.suspend(() => answering(ask)).pipe(
-				Effect.flatMap((embedder) => embedder.embed(request)),
+			recorded(
+				Effect.suspend(() => answering(ask)).pipe(
+					Effect.flatMap((embedder) => embedder.embed(request)),
+				),
+				embedder,
 			),
 	};
+	return embedder;
 };

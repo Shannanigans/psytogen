@@ -1300,10 +1300,10 @@ command's `data`, each list of it cut to its first 100.
 `stop` with `act` sends the command `SIGTERM`, and `SIGKILL` 5 s after: each
 instance, call or row is a transaction of its own, so what was written stays
 and the rest is as it was, and the act asked again finds the rest. `refold`
-tells no count until it ends. `resumeHeld` and `migrate` record the caller as
-the command's `--by`; a correction of a cost records its reason and nobody, and
-a row folded again no fact, so for these two `view`'s own output alone says who
-asked.
+tells no count until it ends, and then counts the cost rows with the instances'.
+`resumeHeld`, `migrate` and `reprice` record the caller as the command's `--by`;
+a row folded again records no fact, so for `refold` `view`'s own output alone
+says who asked.
 
 ### The commands its server runs
 

@@ -19,7 +19,7 @@ const REPO = join(import.meta.dirname, "../../..");
 
 const COMMENT_LINES = {
 	cli: { source: 11, tests: 4, fixtures: 0 },
-	flow: { source: 81, tests: 24 },
+	flow: { source: 84, tests: 24 },
 	generator: { tests: 1, source: 2, templates: 410, fixtures: 229 },
 	mapper: { tests: 5, source: 11, fixtures: 0 },
 	model: { tests: 0, source: 1 },

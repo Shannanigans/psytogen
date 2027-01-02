@@ -1,4 +1,5 @@
 import { TEXT_OR_JSON, type TextOrJson } from "../inputs.js";
+import { personIn } from "../resume.js";
 import { runReprice } from "../run.js";
 import type { CommandRecord } from "./index.js";
 import { oneOf, UsageError } from "./parse.js";
@@ -15,6 +16,7 @@ export type RepriceParsed = {
 	credits: number | undefined;
 	apply: boolean;
 	reason: string | undefined;
+	by: string | undefined;
 	database: string | undefined;
 	format: TextOrJson;
 };
@@ -34,7 +36,7 @@ const instant = (name: string, value: string | undefined) => {
 };
 
 const USAGE =
-	"psytogen reprice [<flow id>] [--since <time>] [--until <time>] [--model <id>] [--adapter <port>.<name>] [--seq <n> [--credits <n>]] [--apply --reason <text>] [--database <url>] [--format text|json]";
+	"psytogen reprice [<flow id>] [--since <time>] [--until <time>] [--model <id>] [--adapter <port>.<name>] [--seq <n> [--credits <n>]] [--apply --reason <text> [--by user:<id>]] [--database <url>] [--format text|json]";
 
 export const repriceCommand = {
 	name: "reprice",
@@ -49,6 +51,7 @@ export const repriceCommand = {
 		"credits",
 		"apply",
 		"reason",
+		"by",
 		"database",
 		"format",
 	],
@@ -62,6 +65,14 @@ export const repriceCommand = {
 		) {
 			throw new UsageError(
 				`reprice takes --apply and --reason together, the reason recorded with each correction: ${USAGE}`,
+			);
+		}
+		if (
+			values.by !== undefined &&
+			(!apply || personIn(values.by) === undefined)
+		) {
+			throw new UsageError(
+				`reprice takes --by with --apply, a person's party id, user:<id>: ${USAGE}`,
 			);
 		}
 		if (
@@ -103,6 +114,7 @@ export const repriceCommand = {
 				values.credits === undefined ? undefined : Number(values.credits),
 			apply,
 			reason: values.reason,
+			by: values.by,
 			database: values.database,
 			format: oneOf("format", values.format ?? "text", TEXT_OR_JSON),
 		};

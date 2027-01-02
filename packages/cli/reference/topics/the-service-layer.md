@@ -317,8 +317,10 @@ from the fact; a step whose run refused fails and records nothing of the
 run, its cost among it, as a failed step records none; `agentTool` records it
 on its run step's `step_completed`, beside the output or beside
 `tool_unavailable`. A run killed before its step's fact lands has recorded no
-cost, and the resume records its own once. `runService` records none: a
-cost is a step's, and a call outside a flow has no step.
+cost, and the resume records its own once. `runService`, outside a flow,
+records it as `model_called` on a stream of its own, and so each call of the
+project's models the service made and reported nothing of ([asks, tools and
+cost](asks-tools-and-cost.md#a-call-nobody-reported)).
 
 ## A gateway replaced in a test
 

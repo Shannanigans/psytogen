@@ -1359,6 +1359,7 @@ describe("every table name as its table's database name", () => {
 		).toEqual([
 			["table-shape-missing", "facts"],
 			["table-shape-missing", "instances"],
+			["table-shape-missing", "model_costs"],
 			["table-shape-missing", "open_requests"],
 			["table-shape-missing", "person_marks"],
 			["table-shape-missing", "person_streams"],

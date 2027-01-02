@@ -1,3 +1,4 @@
+export { type CalledBy, recordCalls } from "./calls.js";
 export type {
 	Condition,
 	FactVersionCount,
@@ -34,7 +35,7 @@ export {
 	SWEEP_INTERVAL,
 	WAKE_GATHER,
 } from "./constants.js";
-export { costed, standingCosts } from "./cost.js";
+export { costed, MODEL_CALLED, standingCosts } from "./cost.js";
 export {
 	type Delivery,
 	type DeliveryState,
@@ -46,6 +47,8 @@ export { describeFailure, describeUnquoted } from "./describe.js";
 export type {
 	ActsFor,
 	Address,
+	Billed,
+	Bills,
 	Calling,
 	Calls,
 	Engine,
@@ -58,6 +61,7 @@ export type {
 	WaitRule,
 } from "./door.js";
 export {
+	Bill,
 	Caller,
 	CallerRead,
 	Costs,
@@ -367,8 +371,20 @@ export {
 	UsageSoFar,
 } from "./model.js";
 export { modelContract } from "./model-contract.js";
+export type { CostsRefolded } from "./model-costs.js";
 export { noJournal } from "./no-journal.js";
 export { PERSON_ERASED } from "./people.js";
+export type {
+	CostBucket,
+	CostParts,
+	CostUnit,
+	FlowCost,
+	PeriodCost,
+	PeriodCostQuery,
+	ServiceCost,
+	SpentCost,
+} from "./period-cost.js";
+export { MOST_COST_BUCKETS, periodCost } from "./period-cost.js";
 export type { PersonStreamsEnded } from "./person-end.js";
 export { endPersonStreams } from "./person-end.js";
 export type {
@@ -394,7 +410,14 @@ export type {
 } from "./progress.js";
 export { flowStateOf, follow, followers } from "./progress.js";
 export type { Counts, PerMillion, Rate, Rates } from "./rate.js";
-export { callCost, datedRate, flatRate, rates, tieredRate } from "./rate.js";
+export {
+	callCost,
+	costedAt,
+	datedRate,
+	flatRate,
+	rates,
+	tieredRate,
+} from "./rate.js";
 export { reactionsOf } from "./reaction.js";
 export type { ReadModelRebuild, Rebuilt } from "./read-model.js";
 export { REBUILD_BATCH, rebuildReadModel } from "./read-model.js";
@@ -641,6 +664,7 @@ export type {
 	RequestedCall,
 	Shaped,
 	Spend,
+	StepsCost,
 	Tool,
 	Turns,
 } from "./tool.js";

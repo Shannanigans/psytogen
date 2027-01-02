@@ -614,6 +614,12 @@ const FACT_WORDS: Readonly<
 	},
 	answer_misfit: (p) => costWords(record(p.cost)),
 	answer_lost: (p) => costWords(record(p.cost)),
+	model_called: (p) =>
+		joined(
+			textOf(p, "service"),
+			textOf(p, "by") === undefined ? undefined : `by ${textOf(p, "by")}`,
+			costWords(record(p.cost)),
+		),
 	cost_corrected: (p) =>
 		joined(
 			`call #${textOf(p, "of") ?? "?"}${textOf(p, "from") === undefined ? "" : ` of ${textOf(p, "from")}`}`,
@@ -621,6 +627,7 @@ const FACT_WORDS: Readonly<
 				? `${creditsWords(p.credits)} cr`
 				: undefined,
 			p.byHand === true ? "by hand" : undefined,
+			textOf(p, "by") === undefined ? undefined : `by ${textOf(p, "by")}`,
 			textOf(p, "reason"),
 		),
 	step_attempted: (p) =>
@@ -717,6 +724,7 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
 	step_attempted: "attempt failed",
 	answer_misfit: "answer misfit",
 	answer_lost: "answer lost",
+	model_called: "model called",
 	cost_corrected: "cost corrected",
 	step_completed: "step completed",
 	step_failed: "step failed",

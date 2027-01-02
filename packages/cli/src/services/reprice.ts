@@ -18,6 +18,7 @@ export const reprice = service({
 		credits: Schema.optional(Schema.Number),
 		apply: Schema.Boolean,
 		reason: Text,
+		by: Text,
 		root: Schema.String,
 		adapters: Schema.Record(Schema.String, Schema.String),
 		database: Schema.String,

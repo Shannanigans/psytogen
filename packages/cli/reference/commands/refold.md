@@ -6,7 +6,8 @@
   psytogen refold [--apply] [--database <url>]
                                    each flow instance's row held against its
                                    journal, folded again, and each wrong one
-                                   told, or with --apply written from it
+                                   told, or with --apply written from it, and
+                                   the cost rows held against every journal
 
 refold:
   --apply               write each wrong row; without it nothing is written
@@ -34,6 +35,7 @@ Order.ship:2 · would be written: it had no row
 Order.ship:4 · would be removed: no journal opens it
 instances read: 3 · rows wrong: 3 · corrected: 0; nothing written,
   --apply corrects them
+cost rows read: 48 · wrong: 0 · corrected: 0
 ```
 
 Twenty rows are listed and the rest counted; `--apply` corrects them all. A
@@ -50,13 +52,21 @@ runs a corrected row at its next sweep. No fact is written, so no journal says a
 row was corrected. A run that loses its database stops, exit 2, each row it
 corrected kept.
 
+The last line is of `model_costs`, what model calls cost by the hour
+([the store](../topics/the-store.md)): its rows are worked out again from every
+journal in one statement and compared, each that differs, lacks or is there for
+no call counted wrong. With `--apply`, where any is, the table is emptied and
+written whole in one transaction, and until it ends an append that records a
+model's call waits.
+
 A row no journal opens is removed because every start writes both in one
 transaction. After a restore that may have lost facts, read what is shown
 without `--apply` first: rows whose journals are gone would all be removed.
 
 In a deploy it is a step after `db:deploy`, once the servers of the older code
 are stopped: `psytogen refold --apply`. A server of older code still running
-goes on keeping rows its own way.
+goes on keeping rows its own way, and one of a release before `model_costs`
+keeps none of its calls there.
 
 `--database`, else `DATABASE_URL` in the shell, else in the project root's
 `.env`, as [trace](trace.md). A database not migrated to this release is
@@ -65,8 +75,9 @@ and none of its modules.
 
 `--format json` writes the same as one object, keys sorted: `applied`, `read`,
 `wrong`, `correctable`, those of them a journal can be folded for, `corrected`,
-and `rows`, every wrong one, its `id` and `found` (`differs`, with its
-`columns`, `no-row`, `no-journal`, or `unreadable`, with its `problem`).
+`rows`, every wrong one, its `id` and `found` (`differs`, with its `columns`,
+`no-row`, `no-journal`, or `unreadable`, with its `problem`), and `costs`, the
+cost rows `read` and those `wrong`, each of them corrected where `applied`.
 
 See also: [its upgrade](../topics/project-upgrade.md),
 [exit codes](../topics/exit-codes.md).

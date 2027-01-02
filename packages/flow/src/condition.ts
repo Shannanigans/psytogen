@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { COSTED, costed } from "./cost.js";
+import { COSTED, calledIn, costed } from "./cost.js";
 import { describeFailure } from "./describe.js";
 import { erasureOf, type MaybeErased, orErased } from "./erased.js";
 import { startedCut, startedFrom } from "./flow.js";
@@ -651,7 +651,7 @@ export const missingCountsOf = (
 		return [
 			{
 				flow: fact.entityId,
-				step: String(fact.payload.step),
+				step: calledIn(fact.payload),
 				seq: fact.seq,
 				model: String(model),
 				answered: String(answered),

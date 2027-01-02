@@ -17,6 +17,7 @@ backend/prisma/migrations/00000000000011_open_requests/migration.sql
 backend/prisma/migrations/00000000000012_instances_version/migration.sql
 backend/prisma/migrations/00000000000013_instances_over_instances_flow_over/migration.sql
 backend/prisma/migrations/00000000000014_erased_at_person_streams_person_marks/migration.sql
+backend/prisma/migrations/00000000000015_model_costs/migration.sql
 backend/prisma/migrations/migration_lock.toml
 backend/prisma/schema.prisma
 backend/psytogen.ts

@@ -49,6 +49,7 @@ import {
 	Tracked,
 	throughGate,
 	type Ungated,
+	useCallStore,
 	useGate,
 	useHealthStore,
 	type Webhook,
@@ -509,12 +510,14 @@ export const openStore = (
 			Effect.sync(() => {
 				useFlowStore(undefined);
 				useFlows(undefined);
+				useCallStore(undefined);
 				useGate([]);
 				useHealthStore(undefined);
 			}),
 		);
 		useFlowStore((options?.served ?? identity)(store));
 		useFlows(flows);
+		useCallStore(store);
 		useGate(registrations);
 		if (options?.server === true) {
 			useHealthStore(raw);

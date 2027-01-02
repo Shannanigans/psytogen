@@ -1,6 +1,10 @@
-import type { Refolded, WrongRow } from "@psytogen/flow";
+import type { CostsRefolded, Refolded, WrongRow } from "@psytogen/flow";
 
 const LISTED = 20;
+
+const NOTHING_WRITTEN = "; nothing written, --apply corrects them";
+
+export type RefoldAnswer = Refolded & { readonly costs: CostsRefolded };
 
 export type RefoldData = {
 	readonly applied: boolean;
@@ -9,6 +13,7 @@ export type RefoldData = {
 	readonly correctable: number;
 	readonly corrected: number;
 	readonly rows: readonly WrongRow[];
+	readonly costs: CostsRefolded;
 };
 
 const lineOf = (row: WrongRow, apply: boolean): string => {
@@ -34,7 +39,7 @@ const correctedOf = (wrong: Refolded["wrong"], apply: boolean): number =>
 	apply ? sorted(wrong).cured.length : 0;
 
 export const refoldData = (
-	{ read, wrong }: Refolded,
+	{ read, wrong, costs }: RefoldAnswer,
 	apply: boolean,
 ): RefoldData => ({
 	applied: apply,
@@ -43,10 +48,11 @@ export const refoldData = (
 	correctable: sorted(wrong).cured.length,
 	corrected: correctedOf(wrong, apply),
 	rows: wrong,
+	costs,
 });
 
 export const refoldText = (
-	{ read, wrong }: Refolded,
+	{ read, wrong, costs }: RefoldAnswer,
 	apply: boolean,
 ): { readonly text: string; readonly code: 0 | 1 } => {
 	const { unread, cured } = sorted(wrong);
@@ -61,10 +67,10 @@ export const refoldText = (
 			...cured.slice(0, LISTED).map((row) => lineOf(row, apply)),
 			...(more > 0 ? [`and ${more} more ${more === 1 ? "row" : "rows"}`] : []),
 			...unread.map((row) => lineOf(row, apply)),
-			!apply && cured.length > 0
-				? `${last}; nothing written, --apply corrects them`
-				: last,
+			`${last}${!apply && cured.length > 0 ? NOTHING_WRITTEN : ""}`,
+			`cost rows read: ${costs.read} · wrong: ${costs.wrong} · corrected: ${apply ? costs.wrong : 0}${!apply && costs.wrong > 0 ? NOTHING_WRITTEN : ""}`,
 		].join("\n"),
-		code: unread.length > 0 || (!apply && cured.length > 0) ? 1 : 0,
+		code:
+			unread.length > 0 || (!apply && cured.length + costs.wrong > 0) ? 1 : 0,
 	};
 };

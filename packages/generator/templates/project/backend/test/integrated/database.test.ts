@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
-import { Redacted } from "effect";
+import { recorded } from "@psytogen/runtime";
+import { Effect, Redacted } from "effect";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { databasePool } from "../../src/providers/database/client.ts";
 import { DATABASE_URL, readConfig } from "../../src/providers/env/env.ts";
+import { openStore } from "../../src/providers/offers/offers.ts";
 import { endPool, PREFIX, serverStamp, withTestDatabase } from "../database.ts";
 import { dropIdleDatabases } from "../setup.ts";
 
@@ -100,6 +102,27 @@ describe("databasePool", () => {
 				written.mockRestore();
 				await endPool(pool);
 			}
+		});
+	});
+});
+
+describe("openStore", () => {
+	test("a model call no flow and no service makes is recorded in the store while it is open, and counted in its hour", async () => {
+		await withTestDatabase(async (connectionString) => {
+			const call = recorded(
+				Effect.succeed({ usage: { model: "m-1", input: 10, output: 5 } }),
+				{},
+			);
+			const calls = await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const { raw } = yield* openStore(connectionString, []);
+						yield* call;
+						return yield* raw.sql`SELECT calls::int4 FROM model_costs`;
+					}),
+				),
+			);
+			expect(calls).toEqual([{ calls: 1 }]);
 		});
 	});
 });

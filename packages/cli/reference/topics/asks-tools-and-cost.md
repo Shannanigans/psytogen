@@ -374,11 +374,12 @@ the Instance screen, the trace (an event `answer_lost` on the step's span) and
 an eval; it is no answer and no move of the flow, and a replay passes over it.
 A step records one where its commit is refused, by a statement, the store or
 the flow's fence; where a service it ran, or an agent's tool ran, called
-`spend` and the step then failed, or answered without that cost; and where a
-model's stream broke, or was cut by a timeout or an interruption, after its
-first piece. A billed call a fallback then answered is recorded before the
-answer. Two holders that each made one step's call were each billed for it, and
-each cost is recorded: the one's on its `step_completed`, the other's lost.
+`spend` and the step then failed, or answered without that cost; where code of
+it asked a model of the project's ports and reported no cost at all, below;
+and where a model's stream broke, or was cut by a timeout or an interruption,
+after its first piece. A billed call a fallback then answered is recorded before
+the answer. Two holders that each made one step's call were each billed for it,
+and each cost is recorded: the one's on its `step_completed`, the other's lost.
 
 The `cost` of a stream that broke, or was cut, holds the last counts the
 provider had reported by then, which may be fewer than it billed: a model tells
@@ -402,10 +403,10 @@ without saying whether it landed is looked for first, and nothing written where
 it did. What is not recorded: the calls of a process killed between their
 answer and that append, or before the answer, one step's at most for each step
 then running; one whose record the store refuses too, the failure's words then
-naming its cost; one a tool or a step makes itself and reports only in its
-answer, where it fails before answering; and, against a budget, one recorded on
-a segment after it closed into the next, which starts from the spend it was
-handed.
+naming its cost; one made outside an ask that failed, billed by its provider or
+not; one made through no model or embedder of the project's ports and reported
+by nobody; and, against a budget, one recorded on a segment after it closed into
+the next, which starts from the spend it was handed.
 
 ## Cost
 
@@ -465,6 +466,60 @@ every later call whose messages hold that message, an agent type's while
 that call's `input` and paid again each time, and an input estimated from
 the flow's facts holds none of them ([A person's files](#a-persons-files)).
 
+## A call nobody reported
+
+Every model and embedder a generated project names is bound by `on`
+(`backend/src/providers/models/ports/`), and each call through one is recorded
+with its price whether or not the code that made it says what it cost. `on`
+wraps the call with `@psytogen/runtime`'s `recorded(call, { bound, rate })`,
+which notes the answer's cost on `@psytogen/flow`'s `Bill`, the list a step and
+a service outside a flow each keep of what was billed in them. What the step or
+the service then reports, by an ask, `answered` or `spend`, takes its call off
+the list: the one of that cost, or else of the same model and token counts, or
+else as many calls of that model as its tokens cover, whose sum it is taken for,
+and where they cover none the last. What stays is recorded under the reason `a
+call its caller did not report`, by a flow's step as `answer_lost`, by a service
+as below. A service that runs inside a step, or inside another service, adds to
+the list of what runs it.
+
+A call outside a flow is `model_called { service?, by?, source?, cost }`, the
+one kind on a stream of its own a run, `call:<uuid>`, written by `runService`
+once the service has ended, however it ended, in an append apart from the
+service's writes, so that a refusal or a stale write loses no cost; where it
+cannot be written the server logs what was spent and the service's answer
+stands. `by` is the caller's party id and `source` the surface they called by.
+It holds no text, neither what was asked nor what was answered, so an erasure of
+the person leaves it, their id in it, and no export has it
+([the store](the-store.md)). A call no service makes either, in a route written
+by hand or a stream a service returned and its caller reads after, is the same
+fact without `service`, in the store the server opened (`useCallStore`).
+
+An eval's calls are in its result's file, and a live test's are recorded
+nowhere. `PostgresStore.fork`, which no command and no eval calls on a
+database, copies a journal's calls with it, and the copies are counted as calls.
+
+## What a period cost
+
+`model_costs` holds what every recorded call cost, by the hour ([the
+store](the-store.md)), and `periodCost(store, { since, until, by? })` reads it:
+`calls`, `unpriced` (calls with no price), `credits`, `input` and `output`,
+whole, for each model (`models`), each flow (`flows`, an agent type among them
+by its flow's name) and each service called outside a flow (`services`, one with
+no `service` the calls no service made), each again by model, and with `by:
+"hour"` or `"day"` the same for each hour or day that had a call (`buckets`,
+each its `from`). Every figure is all that was spent, never cut: a call a
+`rewind` hid was paid for, so it is counted, and `rewound`, beside each of them,
+says how much of it such calls are. What an instance cost, on its screen and in
+`completedSteps`, is of its history as it stands and leaves them out, so the
+instances' costs add up to a flow's less its `rewound`. `reprice` passes over a
+rewound call, which keeps the price it had. `since` and `until` are whole hours
+in UTC, whole days with `by: "day"`, and one reading answers at most
+`MOST_COST_BUCKETS`, 1,000, buckets; anything else dies saying what to ask. A
+call is counted in the hour it was priced at, `cost.at`, the instant `psytogen
+reprice --since` reads too, and a correction moves that hour's figures, whenever
+it is made. It is a library function as `instancePage` is: it takes no caller
+and decides nothing of who may read.
+
 ## A rate
 
 A `Rate` is a function: `(usage, at) => credits`, one call's `{ input, output,
@@ -514,12 +569,13 @@ an admin resumes the agent.
 ### A corrected cost
 
 A cost found wrong is corrected by `psytogen reprice --apply`, which appends
-`cost_corrected { of, step, credits, reason, byHand? }` to the journal that
+`cost_corrected { of, step, credits, reason, by?, byHand? }` to the journal that
 holds the call, `of` the `seq` of the fact that records it. The call's own fact
-stays as it was. The last correction of a call is what it cost, and
-`costed(facts)` is the one function that says so: every budget, total, trace and
-eval reads a cost by it. A replay passes over a correction, as over an
-`answer_lost`.
+stays as it was. `by` is who corrected it, the party `--by` names; without it,
+as in every correction made before it could be given, nobody is named. The last
+correction of a call is what it cost, and `costed(facts)` is the one function
+that says so: every budget, total, trace and eval reads a cost by it. A replay
+passes over a correction, as over an `answer_lost`.
 
 - **A budget** counts the corrected cost from the next ask. A run that holds the
   flow is not fenced out by it.
@@ -531,8 +587,10 @@ eval reads a cost by it. A replay passes over a correction, as over an
   handed on to them now. No total counts a copy.
 - **Metrics and spans** already sent keep the cost recorded. `psytogen trace`
   shows the corrected one, with `psytogen.credits.recorded` beside it.
-- **An erasure** empties the `reason` with the engine's other text of a person
-  and keeps the credits.
+- **A period's cost** moves in the hour of the call, in the same append.
+- **An erasure** of the person a flow runs for empties the `reason` with the
+  engine's other text of them, whoever wrote it, and keeps the credits and `by`,
+  an id.
 
 ## The embedding contract
 

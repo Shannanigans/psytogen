@@ -32,6 +32,7 @@ const SCALARS: Readonly<
 	jsonb: { type: "Json" },
 	timestamptz: { type: "DateTime", native: "@db.Timestamptz" },
 	boolean: { type: "Boolean" },
+	numeric: { type: "Decimal", native: "@db.Decimal" },
 };
 
 export function fieldName(column: string): string {
@@ -135,7 +136,10 @@ export function laterMigrations(
 						what: "tables",
 						statements: ddl(table),
 						replaces: false,
-						fills: undefined,
+						fills:
+							table.fill === undefined
+								? undefined
+								: ", filled from the facts there: once every process on the package before it has stopped, `psytogen refold --apply` counts what one recorded after this ran",
 					},
 				],
 	);
@@ -231,6 +235,7 @@ const SQL_TYPES: Readonly<Record<RequiredColumn["type"], string>> = {
 	jsonb: "JSONB",
 	timestamptz: "TIMESTAMPTZ",
 	boolean: "BOOLEAN",
+	numeric: "DECIMAL",
 };
 
 const TABLE_MAX = 58;

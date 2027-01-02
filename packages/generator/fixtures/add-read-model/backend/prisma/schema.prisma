@@ -92,6 +92,26 @@ model PersonMark {
   @@map("person_marks")
 }
 
+// The model_costs table @psytogen/flow requires (its `requiredTables`), rendered by
+// `psytogen new`. Add to it if you
+// must; never drop or change what is here: `psytogen check` compares this
+// model with the engine's shape, and the worker verifies the table at start.
+model ModelCost {
+  hour     DateTime @db.Timestamptz
+  caller   String
+  name     String
+  model    String
+  rewound  Boolean
+  calls    BigInt
+  unpriced BigInt
+  credits  Decimal  @db.Decimal
+  input    Decimal  @db.Decimal
+  output   Decimal  @db.Decimal
+
+  @@id([hour, caller, name, model, rewound])
+  @@map("model_costs")
+}
+
 model OrderSummary {
   id    String @id
   seq   Int

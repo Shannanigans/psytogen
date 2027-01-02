@@ -213,7 +213,12 @@ a call by the same id takes it. Refused `unavailable`, nothing done, until
 `psytogen backfill` has run where [the store](the-store.md) asks for it.
 
 What it does not reach is listed once, in [the store](the-store.md), under
-*What of a person no erasure reaches*.
+*What of a person no erasure reaches*. One is kept in every project that calls
+a model: each call made for them outside a flow, such as a search of a corpus,
+is a fact `model_called` that names who made it by their account's id, with the
+service, the model, the time and the cost, and none of what they asked or were
+answered. The id stays there after the erasure, so that what was spent can
+still be accounted for; the export does not list these facts.
 
 ## A person is handed their data
 

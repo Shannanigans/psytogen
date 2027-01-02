@@ -20,6 +20,7 @@ import {
 	HELD_ROWS,
 	NEWEST_STARTED_FIRST,
 	NOT_CLOSED,
+	NOT_REWOUND,
 	OPEN_ORDER,
 	OPEN_ROWS,
 	STARTED_ORDER,
@@ -570,8 +571,7 @@ export const correctionsOf = (
 			WHERE kind = ${CORRECTED}::text AND NOT payload ? 'from' AND entity_id = ANY(${[...new Set(calls.map(({ id }) => id))]}::text[])
 			AND (entity_id, payload -> 'of') IN (SELECT id, to_jsonb(seq)
 				FROM unnest(${calls.map(({ id }) => id)}::text[], ${calls.map(({ seq }) => seq)}::int4[]) AS call (id, seq))
-			AND NOT EXISTS (SELECT FROM facts AS r WHERE r.kind = 'rewound'::text
-				AND r.entity_id = f.entity_id AND r.seq > f.seq AND r.payload -> 'to' < to_jsonb(f.seq))
+			AND ${store.sql.literal(NOT_REWOUND)}
 			ORDER BY entity_id, seq`.pipe(
 		Effect.map((rows) => rows.map(toFact)),
 		Effect.mapError(storeError),
@@ -596,8 +596,7 @@ export const completedSteps = (
 			readonly cost: unknown;
 		}>`SELECT entity_id, seq, kind, payload -> 'step' AS step, payload -> 'cost' AS cost FROM facts AS f
 			WHERE kind = ANY(${[...COSTED]}::text[]) AND entity_id = ANY(${[...ids]}::text[])
-			AND NOT EXISTS (SELECT FROM facts AS r WHERE r.kind = 'rewound'::text
-				AND r.entity_id = f.entity_id AND r.seq > f.seq AND r.payload -> 'to' < to_jsonb(f.seq))
+			AND ${store.sql.literal(NOT_REWOUND)}
 			ORDER BY kind, entity_id LIMIT ${limit + 1}::int8`.pipe(
 			Effect.mapError(storeError),
 			Effect.flatMap((rows) => {

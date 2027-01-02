@@ -171,6 +171,7 @@ const JOURNAL = {
 		"open_requests",
 		"person_streams",
 		"person_marks",
+		"model_costs",
 	],
 	imports: ["Env", "Offers"],
 	gateways: [
@@ -2853,7 +2854,7 @@ describe("the tables a generated project has", () => {
 		writeFileSync(join(dir, SCHEMA), text.replace(line, ""));
 	};
 
-	test("with a flow: the ten tables read from the schema, each kind read (facts by the entity, instances, open_requests, person_streams, person_marks, better-auth's four and Auth's apiKey stateful), their relations the schema's; seq, the unique or the index dropped is one table-shape-missing; the reading's JSON holds no schema", async () => {
+	test("with a flow: the eleven tables read from the schema, each kind read (facts by the entity, instances, open_requests, person_streams, person_marks, model_costs, better-auth's four and Auth's apiKey stateful), their relations the schema's; seq, the unique or the index dropped is one table-shape-missing; the reading's JSON holds no schema", async () => {
 		const dir = generated();
 		addModule(dir, { name: "Order" });
 		addEntity(dir, { name: "Order" });
@@ -2875,6 +2876,7 @@ describe("the tables a generated project has", () => {
 			["db", "open_requests", false, true],
 			["db", "person_streams", false, true],
 			["db", "person_marks", false, true],
+			["db", "model_costs", false, true],
 			["db", "user", false, true],
 			["db", "session", false, true],
 			["db", "account", false, true],
@@ -2882,6 +2884,7 @@ describe("the tables a generated project has", () => {
 			["db", "apiKey", false, true],
 		]);
 		expect(clean.manifest.stores[0]?.tables.map((t) => t.relations)).toEqual([
+			[],
 			[],
 			[],
 			[],
@@ -2909,6 +2912,7 @@ describe("the tables a generated project has", () => {
 					"open_requests",
 					"person_streams",
 					"person_marks",
+					"model_costs",
 				],
 			],
 			["Order", []],
@@ -2928,6 +2932,7 @@ describe("the tables a generated project has", () => {
 			"open_requests",
 			"person_streams",
 			"person_marks",
+			"model_costs",
 			"user",
 			"session",
 			"account",

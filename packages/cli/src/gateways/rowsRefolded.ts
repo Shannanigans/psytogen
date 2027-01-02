@@ -6,7 +6,10 @@ export const rowsRefolded = gateway(
 	(databaseUrl: string, apply: boolean) =>
 		Effect.scoped(
 			Effect.flatMap(openJournal(databaseUrl), (store) =>
-				store.refoldRows({ apply }),
+				Effect.gen(function* () {
+					const rows = yield* store.refoldRows({ apply });
+					return { ...rows, costs: yield* store.refoldCosts({ apply }) };
+				}),
 			),
 		).pipe(Effect.catch(unreadable(databaseUrl))),
 	{ sends: true, reaches: "Postgres" },

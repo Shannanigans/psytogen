@@ -24,9 +24,10 @@ import {
 	RETRY,
 	STEP_TIMEOUT,
 } from "./constants.js";
-import { type Carry, openedAgain, stepsSpent } from "./cost.js";
+import { type Carry, openedAgain, stepsSpent, unreported } from "./cost.js";
 import { describeRun, describeTagged, oneLine } from "./describe.js";
 import type {
+	Bills,
 	Calling,
 	Engine,
 	From,
@@ -3219,7 +3220,7 @@ interface Ran<A> {
 }
 
 interface Billing {
-	readonly bill: NonNullable<(typeof Bill)["Service"]>;
+	readonly bill: Bills;
 }
 
 const billing = <A, E, R>(
@@ -3228,27 +3229,19 @@ const billing = <A, E, R>(
 	effect: Effect.Effect<Ran<A>, E, R>,
 ): Effect.Effect<Ran<A> & Billing, E, R> =>
 	Effect.flatMap(PricedAt, (pricedAt) => {
-		const bill: Billing["bill"] = { open: [], lost: [] };
+		const bill: Bills = { open: [], lost: [] };
 		return effect.pipe(
 			Effect.provideService(Bill, bill),
 			Effect.provideService(CallInstant, pricedAt?.(name)),
-			Effect.onExit((exit) =>
-				Exit.isSuccess(exit)
+			Effect.onExit((exit) => {
+				bill.closed = true;
+				return Exit.isSuccess(exit)
 					? Effect.void
-					: keepBilled(context, name, [...bill.lost, ...bill.open]),
-			),
+					: keepBilled(context, name, [...bill.lost, ...bill.open]);
+			}),
 			Effect.map((ran) => ({ ...ran, bill })),
 		);
 	});
-
-const besides = (
-	open: ReadonlyArray<Billed>,
-	cost: StepCost | undefined,
-): ReadonlyArray<Billed> => {
-	if (cost === undefined) return open;
-	const same = open.findLastIndex((call) => isDeepStrictEqual(call.cost, cost));
-	return open.toSpliced(same, 1);
-};
 
 type Committed<A> =
 	| { readonly answer: A | Conflicted }
@@ -3295,7 +3288,9 @@ const committed = <A>(
 	return Effect.gen(function* () {
 		yield* keepBilled(context, name, [
 			...bill.lost,
-			...besides(bill.open, answer.cost),
+			...(answer.cost === undefined
+				? bill.open
+				: unreported(bill.open, answer.cost)),
 		]);
 		const { record: recorded, statements } = split(staged);
 		const writes = yield* writesOf(context, name, recorded);

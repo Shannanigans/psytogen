@@ -77,7 +77,9 @@ here.
   under the rule with no line of its own: a step, an agent's tool, and a
   typed call, a route, an MCP tool or a command `add surface` writes; one
   that queries the index's tables itself does not. An offer
-  outside a flow spends the query's embedding with no fact recording it, and
+  outside a flow spends the query's embedding, recorded as `model_called`
+  with the caller's party id and never the query
+  ([asks, tools and cost](asks-tools-and-cost.md#a-call-nobody-reported)), and
   no day's cap counts it. What an agent's tool reads is recorded in its
   conversation for the agent's model, never sent to a follower; the agent's
   words may repeat it. Who may add a document is the

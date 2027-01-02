@@ -1,6 +1,8 @@
 import {
 	agentTool,
 	ask,
+	Bill,
+	type Bills,
 	callCost,
 	flatRate,
 	flow,
@@ -27,6 +29,8 @@ import { ADMIN } from "../../providers/procedures/roles.ts";
 import { MOST } from "../Journal/page.ts";
 import { decide } from "./decide.ts";
 import { entityId, versions } from "./facts.ts";
+import { google } from "../../providers/models/adapters/embedding/google/index.ts";
+import { on } from "../../providers/models/ports/embedding.ts";
 import {
 	DIMS,
 	embed,
@@ -40,6 +44,37 @@ import { sampleReceive } from "./samples.ts";
 import { search } from "./services/search.ts";
 import { split } from "./split.ts";
 import { apply, initial, type State } from "./state.ts";
+
+test("an embedding through the port is billed at its rate to whatever runs it, with no word of it from the code that called", async () => {
+	const at = { model: "gemini-embedding-2", dimensions: DIMS };
+	const vectors = [Array.from({ length: DIMS }, () => 1)];
+	const usage = { model: at.model, input: 1_000_000, output: 0 };
+	const embedder = on(
+		{
+			...google,
+			make: () => ({
+				...google.make(),
+				embedder: () =>
+					Effect.succeed({
+						id: at.model,
+						dimensions: DIMS,
+						embed: () => Effect.succeed({ vectors, usage }),
+					}),
+			}),
+		},
+		at,
+	);
+	const bill: Bills = { open: [], lost: [] };
+	await Effect.runPromise(
+		embedder.embed({ values: ["a"] }).pipe(Effect.provideService(Bill, bill)),
+	);
+	expect(bill.open.map(({ cost }) => cost)).toEqual([
+		expect.objectContaining({
+			model: at.model,
+			credits: expect.any(Number),
+		}),
+	]);
+});
 
 async function document(
 	store: Store,

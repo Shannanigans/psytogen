@@ -119,7 +119,7 @@ describe("a second table on the engine's list, given by this test alone", () => 
 			"-- The columns @psytogen/flow's shape added in its form 2, as its own setup adds them (`ddl`).\nALTER TABLE facts ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;\n\nALTER TABLE seam ADD COLUMN IF NOT EXISTS moved integer NOT NULL DEFAULT 0;\n",
 		);
 		expect(files["backend/src/modules/Journal/module.ts"]).toContain(
-			'\ttables: [\n\t\t"facts",\n\t\t"instances",\n\t\t"open_requests",\n\t\t"person_streams",\n\t\t"person_marks",\n\t\t"seam",\n\t],\n',
+			'\ttables: [\n\t\t"facts",\n\t\t"instances",\n\t\t"open_requests",\n\t\t"person_streams",\n\t\t"person_marks",\n\t\t"model_costs",\n\t\t"seam",\n\t],\n',
 		);
 		expect(tableOptionsProblem({ module: "Order", name: "seam" })).toBe(
 			'the table name "seam" is the store\'s own table',
@@ -138,6 +138,7 @@ describe("a second table on the engine's list, given by this test alone", () => 
 			"open_requests",
 			"person_streams",
 			"person_marks",
+			"model_costs",
 			"seam",
 		]);
 		expect(

@@ -159,10 +159,15 @@ test(
 
 			const byHand = on(
 				...[id("hand"), "--seq", "2", "--credits", "0.5"],
-				...["--apply", "--reason", "as invoiced"],
+				...["--apply", "--reason", "as invoiced", "--by", "user:ada"],
 			);
 			expect(byHand.code, byHand.stderr).toBe(0);
 			expect(await factsOf(url)).toBe(10);
+			const held = await withStore(url, (store) => store.load(id("hand")));
+			expect(held.at(-1)?.payload).toMatchObject({
+				type: "cost_corrected",
+				by: "user:ada",
+			});
 			const applied = on("--apply", "--reason", "the longer prompt's price");
 			expect(applied.code, applied.stderr).toBe(0);
 			expect(applied.stdout).toContain(

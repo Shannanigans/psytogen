@@ -9,11 +9,12 @@ import {
 	creditsIn,
 	handedOn,
 } from "./cost.js";
-import { type FlowId, nextSegment } from "./id.js";
+import { type FlowId, nextSegment, type PartyId } from "./id.js";
 import { journalFact } from "./lifecycle.js";
 import type { Bound } from "./model.js";
 import { type Counts, priceOf, type Rate, tidyCredits } from "./rate.js";
 import { correctionsOf } from "./running.js";
+import { NOT_REWOUND, PRICED_AT } from "./schema.js";
 import {
 	type Fact,
 	headOf,
@@ -30,6 +31,7 @@ const PAGE = 100;
 
 export interface CorrectOptions {
 	readonly reason: string;
+	readonly by?: PartyId | undefined;
 	readonly byHand?: true | undefined;
 	readonly over?: true | undefined;
 }
@@ -41,7 +43,7 @@ export const correctCosts = (
 	store: Store,
 	id: string,
 	credits: ReadonlyMap<number, number>,
-	{ reason, byHand, over }: CorrectOptions,
+	{ reason, by, byHand, over }: CorrectOptions,
 ): Effect.Effect<number, StaleWrite | StoreError> =>
 	Effect.gen(function* () {
 		const journal = yield* store.load(id);
@@ -61,6 +63,7 @@ export const correctCosts = (
 								step: call.step,
 								credits: now,
 								reason,
+								...(by === undefined ? {} : { by }),
 								...(byHand === undefined ? {} : { byHand }),
 							},
 						];
@@ -125,6 +128,7 @@ export interface RepriceOptions<E = never> {
 	readonly model?: string | undefined;
 	readonly adapter?: string | undefined;
 	readonly apply?: string | undefined;
+	readonly by?: PartyId | undefined;
 	readonly wrote?: ((corrections: number) => void) | undefined;
 	readonly page?: number | undefined;
 }
@@ -182,6 +186,7 @@ export const repriceCall = <E = never>(
 	{ id, seq }: { readonly id: string; readonly seq: number },
 	price: { readonly credits: number } | { readonly rateOf: RateOf<E> },
 	apply?: string,
+	by?: PartyId,
 ): Effect.Effect<
 	(Reprice & { readonly corrected: number }) | undefined,
 	StaleWrite | StoreError | E
@@ -200,6 +205,7 @@ export const repriceCall = <E = never>(
 				? 0
 				: yield* correctCosts(store, id, new Map([[seq, again.found.now]]), {
 						reason: apply,
+						by,
 						...(byHand ? { byHand } : { over: true }),
 					});
 		return { ...again, corrected };
@@ -223,13 +229,10 @@ export const reprice = <E, R>(
 	Effect.gen(function* () {
 		const { sql } = store;
 		const { ids, since, until, model, adapter, page = PAGE } = options;
-		const at = sql.literal(
-			"coalesce((payload #>> '{cost,at}')::timestamptz, recorded_at)",
-		);
+		const at = sql.literal(PRICED_AT);
 		const chosen = sql.and([
 			sql`jsonb_typeof(payload -> 'cost') = 'object'::text`,
-			sql`NOT EXISTS (SELECT FROM facts AS r WHERE r.kind = 'rewound'::text
-				AND r.entity_id = f.entity_id AND r.seq > f.seq AND r.payload -> 'to' < to_jsonb(f.seq))`,
+			sql.literal(NOT_REWOUND),
 			...(ids === undefined ? [] : [sql`entity_id = ANY(${[...ids]}::text[])`]),
 			...(since === undefined
 				? []
@@ -254,7 +257,7 @@ export const reprice = <E, R>(
 			let after = { tx: "0", id: "0" };
 			for (;;) {
 				const rows =
-					yield* sql<CallRow>`SELECT entity_id, seq, payload ->> 'step' AS step, payload -> 'cost' AS cost, recorded_at, f.tx::text AS tx, f.id::text AS id FROM facts AS f
+					yield* sql<CallRow>`SELECT entity_id, seq, coalesce(payload ->> 'step', payload ->> 'service') AS step, payload -> 'cost' AS cost, recorded_at, f.tx::text AS tx, f.id::text AS id FROM facts AS f
 					WHERE kind = ${kind}::text AND (f.tx, f.id) > (${after.tx}::bigint, ${after.id}::bigint) AND ${chosen}
 					ORDER BY f.tx, f.id LIMIT ${page}::int4`.pipe(
 						Effect.mapError((cause) => new StoreError({ cause })),
@@ -294,6 +297,7 @@ export const reprice = <E, R>(
 					if (options.apply !== undefined && wrong.size > 0) {
 						corrected += yield* correctCosts(store, id, wrong, {
 							reason: options.apply,
+							by: options.by,
 						});
 						options.wrote?.(corrected);
 					}

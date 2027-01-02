@@ -203,11 +203,19 @@ export class Costs extends Context.Service<
 export interface Billed {
 	readonly type: "answer_lost" | "answer_misfit";
 	readonly cost: StepCost;
+	readonly noted?: true;
 }
 
-export const Bill = Context.Reference<
-	{ open: ReadonlyArray<Billed>; lost: ReadonlyArray<Billed> } | undefined
->("@psytogen/flow/Bill", { defaultValue: () => undefined });
+export interface Bills {
+	open: ReadonlyArray<Billed>;
+	lost: ReadonlyArray<Billed>;
+	closed?: true;
+}
+
+export const Bill = Context.Reference<Bills | undefined>(
+	"@psytogen/flow/Bill",
+	{ defaultValue: () => undefined },
+);
 
 export const CallInstant = Context.Reference<Date | undefined>(
 	"@psytogen/flow/CallInstant",

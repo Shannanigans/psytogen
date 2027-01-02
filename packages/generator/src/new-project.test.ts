@@ -686,7 +686,7 @@ describe("newProject with auth, the default", () => {
 			"\tauth: authRouter,\n\t// psytogen:routers\n",
 		);
 		expect(files["backend/src/modules/Journal/module.ts"]).toContain(
-			'defineModule({\n\tname: "Journal",\n\tpath: "backend/src/modules/Journal",\n\tlayer: "modules",\n\tpages: [],\n\ttables: [\n\t\t"facts",\n\t\t"instances",\n\t\t"open_requests",\n\t\t"person_streams",\n\t\t"person_marks",\n\t],\n});\n',
+			'defineModule({\n\tname: "Journal",\n\tpath: "backend/src/modules/Journal",\n\tlayer: "modules",\n\tpages: [],\n\ttables: [\n\t\t"facts",\n\t\t"instances",\n\t\t"open_requests",\n\t\t"person_streams",\n\t\t"person_marks",\n\t\t"model_costs",\n\t],\n});\n',
 		);
 		expect(files["backend/src/providers/database/client.ts"]).toContain(
 			"export function prismaClient(",

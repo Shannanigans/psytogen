@@ -476,6 +476,16 @@ test("every kind of fact the engine writes is said in words from its payload alo
 			"triage · m-1 1,000 in / 1,000 out · 0.0020 cr",
 		],
 		[
+			"model_called",
+			{
+				service: "search",
+				by: "user:ada",
+				source: "trpc",
+				cost: { model: "m-1", input: 1000, output: 1000, credits: 0.002 },
+			},
+			"search · by user:ada · m-1 1,000 in / 1,000 out · 0.0020 cr",
+		],
+		[
 			"cost_corrected",
 			{ of: 4, step: "triage", credits: 3, reason: "the price moved" },
 			"triage · call #4 · 3.00 cr · the price moved",
@@ -488,10 +498,11 @@ test("every kind of fact the engine writes is said in words from its payload alo
 				credits: 3,
 				reason: "from the invoice",
 				byHand: true,
+				by: "user:ada",
 				from: "agent:ada",
 				handed: { spent: 3 },
 			},
-			"triage · call #4 of agent:ada · 3.00 cr · by hand · from the invoice",
+			"triage · call #4 of agent:ada · 3.00 cr · by hand · by user:ada · from the invoice",
 		],
 		[
 			"step_attempted",
