@@ -927,23 +927,50 @@ const openedBy = (
 		),
 	);
 
-export const waitingOn = (
+export interface RequestRead {
+	readonly request: string;
+	readonly opened: string;
+	readonly facts: ReadonlyArray<Fact>;
+}
+
+export const requestsOpened = (
 	sql: PgClient.PgClient,
-	{ person, before, limit }: WaitingQuery,
-): Effect.Effect<ReadonlyArray<WaitingRequest>, StoreError> =>
-	sql<FactRow>`WITH page AS (SELECT DISTINCT opened FROM (${openedBy(sql, person, before, limit)}) AS each
+	from: Statement.Fragment,
+	limit: number,
+): Effect.Effect<ReadonlyArray<RequestRead>, StoreError> =>
+	sql<
+		FactRow & { readonly opened: string }
+	>`WITH page AS (SELECT DISTINCT opened FROM ${from}
 			ORDER BY opened DESC LIMIT ${limit}::int8)
-		SELECT f.entity_id, f.seq, f.kind, f.payload, f.recorded_at, f.version, f.erased_at
+		SELECT page.opened::text AS opened, f.entity_id, f.seq, f.kind, f.payload, f.recorded_at, f.version, f.erased_at
 		FROM page JOIN facts AS o ON o.id = page.opened
 		JOIN facts AS f ON f.entity_id = o.entity_id
 		ORDER BY page.opened DESC, f.seq`.pipe(
 		Effect.map((rows) =>
-			[...byEntity(rows.map(toFact))].flatMap(([id, facts]) => {
-				const waiting = waitingOf(id, visible(facts), person);
+			[...Map.groupBy(rows, (row) => row.opened)].map(([opened, own]) => ({
+				request: String(own[0]?.entity_id),
+				opened,
+				facts: visible(own.map(toFact)),
+			})),
+		),
+		Effect.mapError(failure),
+	);
+
+export const waitingOn = (
+	sql: PgClient.PgClient,
+	{ person, before, limit }: WaitingQuery,
+): Effect.Effect<ReadonlyArray<WaitingRequest>, StoreError> =>
+	requestsOpened(
+		sql,
+		sql`(${openedBy(sql, person, before, limit)}) AS each`,
+		limit,
+	).pipe(
+		Effect.map((requests) =>
+			requests.flatMap(({ request, facts }) => {
+				const waiting = waitingOf(request, facts, person);
 				return waiting === undefined ? [] : [waiting];
 			}),
 		),
-		Effect.mapError(failure),
 	);
 
 export const waitingCountOn = (

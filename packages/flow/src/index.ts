@@ -680,3 +680,11 @@ export {
 	traceOf,
 	traceProblems,
 } from "./trace.js";
+export type {
+	PeopleWait,
+	PeopleWaits,
+	PeopleWaitsPlace,
+	PeopleWaitsQuery,
+	WaitingFlow,
+} from "./waiting-people.js";
+export { waitingForPeople } from "./waiting-people.js";

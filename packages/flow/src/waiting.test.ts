@@ -13,6 +13,7 @@ import {
 	WAITING_COUNT_MOST,
 	WAITING_MOST,
 	type WaitingPerson,
+	waitingOf,
 } from "./request.js";
 import type { Fact, NewFact, Store } from "./store.js";
 
@@ -170,6 +171,15 @@ describe("what waits for a person: the requests an answer may still move whose r
 		expect(await listed(store, BOB, m2)).toEqual([m1, m0]);
 		await move(store, m1, "request_granted");
 		expect(await listed(store, BOB, m1)).toEqual([m0]);
+	});
+
+	it("the fold of one request answers only a person its rule names, whatever row led to it", async () => {
+		const store = memoryStore();
+		const id = requestAt(FLOW, "r");
+		await move(store, id, "request_opened");
+		const facts = await run(store.load(id));
+		expect(waitingOf(id, facts, BOB)?.request).toBe(id);
+		expect(waitingOf(id, facts, { id: "eve", role: "admin" })).toBeUndefined();
 	});
 
 	it("dies on a person with no id and on a limit that is no whole number from 1 to its most", async () => {

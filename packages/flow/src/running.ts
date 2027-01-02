@@ -132,9 +132,9 @@ const CHILD_KEY = STARTED_ORDER.map((column) => `child.${column}`).join(", ");
 const FACT_COLUMNS =
 	"f.entity_id, f.seq, f.kind, f.payload, f.recorded_at, f.version, f.erased_at";
 
-const storeError = (cause: unknown) => new StoreError({ cause });
+export const storeError = (cause: unknown) => new StoreError({ cause });
 
-const paged = <A, E>(
+export const paged = <A, E>(
 	read: string,
 	limit: number,
 	run: Effect.Effect<A, E>,

@@ -266,11 +266,14 @@ export const openedFor = (
 		person.role,
 	);
 
-export const waitingOf = (
+export type OpenRequest = Omit<WaitingRequest, "notified"> &
+	Pick<RequestOpened, "may"> &
+	Pick<Request, "notified">;
+
+export const openRequestOf = (
 	id: string,
 	shown: ReadonlyArray<Fact>,
-	person: WaitingPerson,
-): WaitingRequest | undefined => {
+): OpenRequest | undefined => {
 	const read = requestOf(shown);
 	const flow = requestFlow(id);
 	const opened = shown[0];
@@ -278,20 +281,34 @@ export const waitingOf = (
 		read === undefined ||
 		flow === undefined ||
 		opened === undefined ||
-		!ANSWERABLE.has(read.state) ||
-		!mayAnswer(read.opened.may, person.id, person.role)
+		!ANSWERABLE.has(read.state)
 	) {
 		return undefined;
 	}
+	const { call, for: asker, why, may } = read.opened;
 	return {
 		request: id,
 		flow,
-		call: read.opened.call,
-		for: read.opened.for,
-		why: read.opened.why,
+		call,
+		for: asker,
+		why,
+		may,
 		since: opened.recordedAt,
-		notified: read.notified.includes(`user:${person.id}`),
+		notified: read.notified,
 	};
+};
+
+export const waitingOf = (
+	id: string,
+	shown: ReadonlyArray<Fact>,
+	person: WaitingPerson,
+): WaitingRequest | undefined => {
+	const open = openRequestOf(id, shown);
+	if (open === undefined || !mayAnswer(open.may, person.id, person.role)) {
+		return undefined;
+	}
+	const { may: _, notified, ...request } = open;
+	return { ...request, notified: notified.includes(`user:${person.id}`) };
 };
 
 export const requestIdsOf = (

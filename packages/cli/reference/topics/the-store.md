@@ -756,6 +756,44 @@ its own caller's id and role, and `answerRequest`, which reads the facts
 alone, admits an answer. A person with no id, a page's `limit` over
 `WAITING_MOST`, 100, and a count's over `WAITING_COUNT_MOST`, 1,000, die.
 
+`waitingForPeople(store, { flows, before?, limit })` is a page, `{ waits, next
+}`, of everything that waits for a person, whoever they are, in every instance,
+newest first. Each of `waits` has the instance's `id`, its `flow`, `since`, when
+it began to wait, `may`, who may answer it, and one of four `kind`s:
+- `request`, a request still open (`ANSWERABLE`), once whatever number its rule
+  names: `request`, `call`, `for` and `why` as it opened, `may` its rule's
+  addresses;
+- `wait`, an instance at a `waitFor` that a person answers: `wait`, its name,
+  and `until`, its deadline when it has one;
+- `guard`, an instance a guard paused: the same, and `reason`, what the guard
+  said;
+- `held`, a held instance: the hold's `reason` (`holdReasonOf`) and `step`.
+
+Who answers a wait is stated in the code and not in the journal, so the caller
+gives `flows`, each `{ name, waits }` with each wait's `{ answer }`: a flow as
+the project defines it, or as the map lists it, and a delivering gateway's
+deliveries under the gateway's name with who answers their `retry`. `may` is
+`user:<id>` for a wait its starter answers, or `role:<name>`, `signed-in` or
+`anyone`; empty where nobody may, the starter being no person or the flow
+stating no `retry` for a hold, which `psytogen resume` still sets going; and
+`undefined` where `flows` states no such flow or wait, as for an instance of an
+older version, listed since nothing shows that no person is awaited.
+
+A wait is judged by its own name, not by the others its `or` lists. One a flow
+answers (`answeredBySignal`) is left out, and so, where the flow states no other
+rule for it, are `message`, `*`, `request` and `renew`: a conversation idle
+until its next message waits for nobody, and an agent waiting for the answer to
+a request is listed by that request. A timer is left out. `before` is the `next`
+of the page before, a place among the requests and one among the instances, and
+`next` is `undefined` at the end: what began to wait since is not met on that
+walk. A wait carried into a later segment began where that segment opened it. A
+`limit` over `WAITING_MOST`, 100, dies. The requests are read by
+`open_requests_opened` to the limit, the instances by reading every open row
+held or waiting, with no index of their own: on one machine a page of 50 with
+100,000 waiting among 400,000 rows took 60 to 80 ms. It takes no caller and
+decides nothing: a `call`, a `why` and a guard's `reason` may hold a person's
+words, and who may read them is for whoever shows the list to say.
+
 The running system is read a page at a time by nine functions of a Postgres
 store, each writing nothing and each by an index the store requires:
 `statePage(store, { state?, flow?, reason?, before?, limit })`, the open rows,
