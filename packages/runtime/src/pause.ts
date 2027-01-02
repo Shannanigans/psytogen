@@ -1,14 +1,21 @@
 import { existsSync } from "node:fs";
 import type { ServerResponse } from "node:http";
-import { describeFailure, type PostgresStore } from "@psytogen/flow";
+import { describeFailure } from "@psytogen/flow";
 import { Cause, Effect, type Scope } from "effect";
+import {
+	atWork,
+	type DeployState,
+	deploysMade,
+	type Pause,
+	pauseOf,
+	REPLACED_WITHIN,
+	type Sql,
+	seconds,
+	stepsNamed,
+} from "./deploys.js";
 import { countRefusal } from "./metrics.js";
 import { isTyped } from "./requests.js";
 import { type Trouble, troubleOf } from "./trouble.js";
-
-type Sql = PostgresStore["sql"];
-
-export const REPLACED_WITHIN = 300_000;
 
 export const IDLE_WITHIN = 75_000;
 
@@ -23,10 +30,6 @@ const LEARNT_WITHIN = 2 * ASKED_EVERY;
 
 const STAYS_TOLD_EVERY = 600_000;
 
-const SEEN_WITHIN = 20_000;
-
-export type DeployState = "planning" | "paused" | "done" | "failed" | "ended";
-
 const FROM: Readonly<
 	Record<Exclude<DeployState, "planning">, readonly DeployState[]>
 > = {
@@ -35,14 +38,6 @@ const FROM: Readonly<
 	failed: ["planning", "paused"],
 	ended: ["planning", "paused", "done", "failed"],
 };
-
-const seconds = (ms: number) => ms / 1000;
-
-const atWork = (
-	sql: Sql,
-) => sql`(d.paused IS NOT NULL AND d.state <> 'done' AND EXISTS (
-	SELECT FROM pg_stat_activity WHERE datname = current_database()
-		AND application_name = ${stepsNamed("")} || d.id))`;
 
 export const makeDeploys = (sql: Sql) =>
 	sql.withTransaction(
@@ -60,8 +55,6 @@ export const makeDeploys = (sql: Sql) =>
 				id uuid PRIMARY KEY, seen timestamptz NOT NULL, idle_for uuid)`;
 		}),
 	);
-
-export const stepsNamed = (id: string) => `psytogen_deploy_${id}`;
 
 export const endSteps = (sql: Sql, id: string | undefined) =>
 	Effect.map(
@@ -141,55 +134,9 @@ export const endWell = (sql: Sql, id: string, outline: object | undefined) =>
 		}),
 	);
 
-export const serversOf = (sql: Sql, id: string) =>
-	Effect.map(
-		sql<{
-			readonly heard: number;
-			readonly busy: number;
-			readonly silent: number;
-		}>`
-			SELECT count(*) FILTER (WHERE late)::int AS heard,
-				count(*) FILTER (WHERE late AND NOT idle)::int AS busy,
-				count(*) FILTER (WHERE NOT late AND NOT idle)::int AS silent
-			FROM (SELECT seen > clock_timestamp() - ${seconds(SEEN_WITHIN)} * interval '1 second' AS late,
-					idle_for IS NOT DISTINCT FROM ${id}::uuid AS idle
-				FROM psytogen_deploy.servers
-				WHERE seen > (SELECT began FROM psytogen_deploy.deploys WHERE id = ${id}::uuid)
-					- ${seconds(SEEN_WITHIN)} * interval '1 second') AS s`,
-		([row]) => row ?? { heard: 0, busy: 0, silent: 0 },
-	);
-
-export type Pause = {
-	readonly id: string;
-	readonly by: string;
-	readonly since: Date;
-	readonly without?: string;
-};
-
 export const holdsMigration = (migrations: URL, name: string): boolean =>
 	/^\w[\w.-]*$/.test(name) &&
 	existsSync(new URL(`${name}/migration.sql`, migrations));
-
-export const stayPaused = (
-	sql: Sql,
-	lacks: (migration: string) => boolean,
-): Effect.Effect<(Pause & { readonly without: string }) | undefined, unknown> =>
-	Effect.gen(function* () {
-		const [last] = yield* sql<Pause & { readonly without: string }>`
-			SELECT id, by, since, without FROM (
-				SELECT id, by, state, paused AS since, stay_paused AS without
-				FROM psytogen_deploy.deploys WHERE paused IS NOT NULL
-				ORDER BY paused DESC LIMIT 1) AS last
-			WHERE without IS NOT NULL AND state <> 'ended'`;
-		if (last === undefined || !lacks(last.without)) return undefined;
-		const [migrated] = yield* sql<{ readonly made: boolean }>`
-			SELECT to_regclass('_prisma_migrations') IS NOT NULL AS made`;
-		if (migrated?.made !== true) return undefined;
-		const applied = yield* sql`SELECT FROM _prisma_migrations
-			WHERE migration_name = ${last.without}
-				AND finished_at IS NOT NULL AND rolled_back_at IS NULL`;
-		return applied.length > 0 ? last : undefined;
-	});
 
 export interface PauseSource {
 	readonly ask: (
@@ -200,34 +147,22 @@ export interface PauseSource {
 
 export const databasePause = (sql: Sql, migrations: URL): PauseSource => {
 	const server = crypto.randomUUID();
-	const made = Effect.map(
-		sql<{ readonly made: boolean }>`
-			SELECT EXISTS (SELECT FROM pg_attribute WHERE attname = 'stay_paused'
-				AND attrelid = to_regclass('psytogen_deploy.deploys')) AS made`,
-		([row]) => row?.made === true,
-	);
 	return {
 		ask: (idleFor) =>
 			Effect.gen(function* () {
-				if (!(yield* made)) return undefined;
+				if (!(yield* deploysMade(sql))) return undefined;
 				yield* sql`INSERT INTO psytogen_deploy.servers AS s (id, seen, idle_for)
 					VALUES (${server}::uuid, clock_timestamp(), ${idleFor ?? null}::uuid)
 					ON CONFLICT (id) DO UPDATE SET seen = excluded.seen, idle_for = excluded.idle_for
 					WHERE s.idle_for IS DISTINCT FROM excluded.idle_for
 						OR s.seen < excluded.seen - interval '5 seconds'`;
-				const [pause] = yield* sql<Pause>`
-					SELECT id, by, paused AS since FROM psytogen_deploy.deploys d
-					WHERE (until > clock_timestamp() AND (state = 'paused' OR (state = 'done'
-						AND moved > clock_timestamp() - ${process.uptime()} * interval '1 second')))
-						OR ${atWork(sql)}
-					ORDER BY paused DESC LIMIT 1`;
-				return (
-					pause ??
-					(yield* stayPaused(sql, (name) => !holdsMigration(migrations, name)))
-				);
+				return yield* pauseOf(sql, {
+					upFor: process.uptime(),
+					lacks: (name) => !holdsMigration(migrations, name),
+				});
 			}),
 		leave: Effect.gen(function* () {
-			if (yield* made)
+			if (yield* deploysMade(sql))
 				yield* sql`DELETE FROM psytogen_deploy.servers WHERE id = ${server}::uuid`;
 		}),
 	};

@@ -1,8 +1,9 @@
 import { EventEmitter } from "node:events";
 import { Effect } from "effect";
 import { expect, test, vi } from "vitest";
+import type { Pause } from "./deploys.js";
 import { stateAfter } from "./health.js";
-import { type Pause, refuseWhilePaused, watchPause } from "./pause.js";
+import { refuseWhilePaused, watchPause } from "./pause.js";
 
 const asked = async (method: string, url = "/orders") => {
 	const raw = new EventEmitter();

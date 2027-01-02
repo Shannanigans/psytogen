@@ -35,6 +35,9 @@ importers:
       '@psytogen/observatory':
         specifier: workspace:*
         version: link:../observatory
+      '@psytogen/runtime':
+        specifier: workspace:*
+        version: link:../runtime
       effect:
         specifier: 4.0.5
         version: 4.0.5

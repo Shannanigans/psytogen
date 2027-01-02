@@ -17,7 +17,7 @@ import {
 	type WorktreeRow,
 } from "@psytogen/observatory/model";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { childrenRunning } from "./against.js";
+import { childrenRunning } from "./child.js";
 import {
 	OBSERVATORY_PAGE,
 	OBSERVATORY_THEMES,

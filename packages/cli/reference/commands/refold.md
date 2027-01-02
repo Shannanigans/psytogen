@@ -11,6 +11,7 @@
 refold:
   --apply               write each wrong row; without it nothing is written
   --database <url>      as trace; the rows are written there
+  --format <format>     text | json; default text
   stop every server of the older code first; it runs beside a worker of the
   present code, and stopped part way it is run again
   exit 0 no row wrong, or each corrected; 1 a row wrong and not corrected;
@@ -61,6 +62,11 @@ goes on keeping rows its own way.
 `.env`, as [trace](trace.md). A database not migrated to this release is
 refused, exit 2. It runs the project's `psytogen.ts` only to find that `.env`,
 and none of its modules.
+
+`--format json` writes the same as one object, keys sorted: `applied`, `read`,
+`wrong`, `correctable`, those of them a journal can be folded for, `corrected`,
+and `rows`, every wrong one, its `id` and `found` (`differs`, with its
+`columns`, `no-row`, `no-journal`, or `unreadable`, with its `problem`).
 
 See also: [its upgrade](../topics/project-upgrade.md),
 [exit codes](../topics/exit-codes.md).

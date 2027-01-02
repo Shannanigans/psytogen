@@ -1141,7 +1141,7 @@ describe("exit 2, with one line on stderr", () => {
 		[
 			"--format on view",
 			["view", CLEAN, "--format", "html"],
-			"--format does not apply to view; it applies to check, map, diff, drift, trace and versions",
+			"--format does not apply to view; it applies to check, map, diff, drift, trace, versions, resume, migrate, refold, reprice and plan",
 		],
 		["two roots for view", ["view", CLEAN, "x"], 'unexpected argument "x"'],
 	];

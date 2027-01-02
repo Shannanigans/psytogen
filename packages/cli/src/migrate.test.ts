@@ -24,6 +24,7 @@ import { afterAll, describe, expect, test } from "vitest";
 import {
 	instanceMigrated,
 	type MigrateOptions,
+	migrateText,
 	registrationsOf,
 } from "./migrate.js";
 import { registeredFlow } from "./pipeline.js";
@@ -32,7 +33,7 @@ import { run } from "./run.js";
 const ID = "Order.ship:1";
 const DATABASE = "postgres://alice:secret@127.0.0.1:1/x";
 const USAGE =
-	"psytogen migrate <flow id>|<Module>.<flow>|--every [--before <step>|--to <seq>] [--apply] [--by <party id>] [--database <url>]";
+	"psytogen migrate <flow id>|<Module>.<flow>|--every [--before <step>|--to <seq>] [--apply] [--by <party id>] [--database <url>] [--format text|json]";
 
 const did = (name: string, entities: readonly string[] = []): NewFact => ({
 	type: "step_completed",
@@ -81,7 +82,8 @@ const migrated = (
 				open,
 			),
 			{
-				onSuccess: ({ stdout }) => stdout,
+				onSuccess: (answer) =>
+					migrateText(answer, options.apply === true).stdout,
 				onFailure: (refusal: Refusal) => refusal.reason,
 			},
 		),

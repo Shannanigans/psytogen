@@ -551,7 +551,15 @@ describe("psytogen view's server: the registered cases", () => {
 				"history",
 				"flowsAt",
 				"inbox",
+				"deploy",
 				"database",
+				"versions",
+				"plan",
+				"drift",
+				"migrate",
+				"reprice",
+				"refold",
+				"acting",
 				"users",
 				"agents",
 				"evals",
@@ -568,7 +576,7 @@ describe("psytogen view's server: the registered cases", () => {
 			`/${ASSETS}/app.js`,
 			...(JSON.parse(offers.body).reads as string[]).map(
 				(read) =>
-					`/api/clean/${read}${read === "theme" ? "/a-dark.css" : read === "map" || read === "changes" ? "/bands" : read === "flow" ? "/Clean.none" : read === "instance" || read === "children" || read === "familyFacts" || read === "actsOn" || read === "history" ? "?id=Clean.none" : read === "inbox" ? "?party=user%3Au-1" : read === "flowsAt" ? "?parties=%5B%22agent%3Aa%22%5D" : read === "eval" || read === "evalRuns" ? "?name=Clean.none" : ""}`,
+					`/api/clean/${read}${read === "theme" ? "/a-dark.css" : read === "map" || read === "changes" ? "/bands" : read === "flow" ? "/Clean.none" : read === "instance" || read === "children" || read === "familyFacts" || read === "actsOn" || read === "history" ? "?id=Clean.none" : read === "inbox" ? "?party=user%3Au-1" : read === "flowsAt" ? "?parties=%5B%22agent%3Aa%22%5D" : read === "eval" || read === "evalRuns" ? "?name=Clean.none" : read === "migrate" ? "?target=Clean.none" : ""}`,
 			),
 		];
 		for (const address of addresses) {
@@ -603,7 +611,7 @@ describe("psytogen view's server: the registered cases", () => {
 			]);
 			guarded(posted.headers);
 		}
-	});
+	}, 60_000);
 
 	test("a request Node cannot parse, and an address the server cannot, answered with the headers", async () => {
 		const long = await raw(

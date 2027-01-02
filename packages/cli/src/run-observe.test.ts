@@ -298,7 +298,7 @@ describe("psytogen history", () => {
 			],
 			[
 				["history", "a:1", "--format", "json"],
-				"--format does not apply to history; it applies to check, map, diff, drift, trace and versions",
+				"--format does not apply to history; it applies to check, map, diff, drift, trace, versions, resume, migrate, refold, reprice and plan",
 			],
 			[
 				["history", "a:1", "--service", "backend"],

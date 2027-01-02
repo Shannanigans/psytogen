@@ -23,6 +23,7 @@
 		"@psytogen/generator": "workspace:*",
 		"@psytogen/mapper": "workspace:*",
 		"@psytogen/observatory": "workspace:*",
+		"@psytogen/runtime": "workspace:*",
 		"effect": "4.0.5"
 	},
 	"devDependencies": {

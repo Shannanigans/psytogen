@@ -269,7 +269,7 @@ describe("psytogen end, through the command line", () => {
 			],
 			[
 				[ID, "--reason", "x", "--format", "json"],
-				"--format does not apply to end; it applies to check, map, diff, drift, trace and versions",
+				"--format does not apply to end; it applies to check, map, diff, drift, trace, versions, resume, migrate, refold, reprice and plan",
 			],
 		] as const) {
 			expect(await ended(...argv)).toEqual({

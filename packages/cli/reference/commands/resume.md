@@ -18,6 +18,7 @@ resume:
   --by user:<id>        who resumed it, a person's party id, recorded as the
                         retry's sender; none when not given
   --database <url>      as trace; the retry is written there
+  --format <format>     text | json; default text
   it runs the project's psytogen.ts, as check does: who may resume and which
   names are agent types are read from its map; the other options do not apply
   exit 0 every one resumed; 1 an agent type's held instance not resumed; 2
@@ -136,6 +137,11 @@ written, and a resume after an end is refused so; an end after a resume lands
 while no worker has taken the retry ([end](end.md)); a hold resumed already is
 refused by the engine's one reading of it (`withResume`), so no second retry
 waits on the inbox for a later hold its sender never saw.
+
+`--format json` writes the same as one object, keys sorted: `resumed`, each its
+`id`, `segment` and the `seq` of its retry in its inbox, `refused` (`id`,
+`reason`), and `stopped`, why the rest was not read, where it was not. Each
+refusal is on stderr too, and a run refused whole, exit 2, writes no object.
 
 See also: [end](end.md), [migrate](migrate.md), [view](view.md),
 [the flow at run time](../topics/the-flow-at-run-time.md),

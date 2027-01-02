@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { COMMAND_RUNNER } from "@psytogen/generator";
 import {
@@ -12,6 +11,7 @@ import {
 	USERS_A_PAGE,
 	type UserRow,
 } from "@psytogen/observatory/model";
+import { type Ran, sharedRuns, startChild } from "./child.js";
 import { personIn } from "./resume.js";
 import { firstLine, redact } from "./text.js";
 import { CURSOR_MOST, readOnly } from "./view-running.js";
@@ -23,13 +23,6 @@ export const OUTPUT_MOST = 1 << 20;
 
 const SAID_MOST = 300;
 
-export type Ran = {
-	readonly code: number | null;
-	readonly out: string;
-	readonly err: string;
-	readonly cut?: "time" | "size";
-};
-
 export type ProjectRunner = (
 	argv: readonly string[],
 	env: Readonly<Record<string, string>>,
@@ -38,42 +31,13 @@ export type ProjectRunner = (
 export const runnerAt =
 	(root: string): ProjectRunner =>
 	(argv, env) =>
-		new Promise((done) => {
-			const child = spawn(
-				process.execPath,
-				[join(root, ...COMMAND_RUNNER.split("/"), "main.ts"), ...argv],
-				{ cwd: root, env: { ...process.env, ...env }, stdio: "pipe" },
-			);
-			child.stdin.end();
-			let out = "";
-			let err = "";
-			let bytes = 0;
-			let cut: Ran["cut"];
-			const stop = (why: NonNullable<Ran["cut"]>) => {
-				cut ??= why;
-				child.kill("SIGKILL");
-			};
-			const timer = setTimeout(() => stop("time"), RUN_MS);
-			const taken = (text: string) => {
-				bytes += Buffer.byteLength(text);
-				if (bytes > OUTPUT_MOST) stop("size");
-				return bytes <= OUTPUT_MOST;
-			};
-			child.stdout.setEncoding("utf8");
-			child.stderr.setEncoding("utf8");
-			child.stdout.on("data", (text: string) => {
-				if (taken(text)) out += text;
-			});
-			child.stderr.on("data", (text: string) => {
-				if (taken(text)) err += text;
-			});
-			const ended = (code: number | null) => {
-				clearTimeout(timer);
-				done(cut === undefined ? { code, out, err } : { code, out, err, cut });
-			};
-			child.on("close", ended);
-			child.on("error", () => ended(null));
-		});
+		startChild({
+			argv: [join(root, ...COMMAND_RUNNER.split("/"), "main.ts"), ...argv],
+			cwd: root,
+			env,
+			ms: RUN_MS,
+			most: OUTPUT_MOST,
+		}).ended;
 
 const isControl = (char: string): boolean => {
 	const code = char.codePointAt(0) ?? 0;
@@ -260,19 +224,13 @@ const answered = <Row>(
 		: { kind: "json", text: JSON.stringify(value) };
 
 export const projectReads = (how: ProjectReads): Record<string, Read> => {
-	const running = new Map<string, Promise<ReadAnswer>>();
+	const shared = sharedRuns<ReadAnswer>();
 	const served = <Row>(read: ProjectRead<Row>): Read => {
 		return async (rest, query) => {
 			if (rest.length > 0) return undefined;
-			const key = `${read.name}?${query.toString()}`;
-			let run = running.get(key);
-			if (run === undefined) {
-				run = projectRead(how, read, query)
-					.then(answered)
-					.finally(() => running.delete(key));
-				running.set(key, run);
-			}
-			return run;
+			return shared(`${read.name}?${query.toString()}`, () =>
+				projectRead(how, read, query).then(answered),
+			);
 		};
 	};
 	return {

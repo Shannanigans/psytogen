@@ -1,6 +1,7 @@
+import { TEXT_OR_JSON, type TextOrJson } from "../inputs.js";
 import { runReprice } from "../run.js";
 import type { CommandRecord } from "./index.js";
-import { UsageError } from "./parse.js";
+import { oneOf, UsageError } from "./parse.js";
 
 export type RepriceParsed = {
 	help: false;
@@ -15,6 +16,7 @@ export type RepriceParsed = {
 	apply: boolean;
 	reason: string | undefined;
 	database: string | undefined;
+	format: TextOrJson;
 };
 
 const ZONED =
@@ -32,7 +34,7 @@ const instant = (name: string, value: string | undefined) => {
 };
 
 const USAGE =
-	"psytogen reprice [<flow id>] [--since <time>] [--until <time>] [--model <id>] [--adapter <port>.<name>] [--seq <n> [--credits <n>]] [--apply --reason <text>] [--database <url>]";
+	"psytogen reprice [<flow id>] [--since <time>] [--until <time>] [--model <id>] [--adapter <port>.<name>] [--seq <n> [--credits <n>]] [--apply --reason <text>] [--database <url>] [--format text|json]";
 
 export const repriceCommand = {
 	name: "reprice",
@@ -48,6 +50,7 @@ export const repriceCommand = {
 		"apply",
 		"reason",
 		"database",
+		"format",
 	],
 	parse(values, args): RepriceParsed {
 		const [flowId, ...more] = args;
@@ -101,6 +104,7 @@ export const repriceCommand = {
 			apply,
 			reason: values.reason,
 			database: values.database,
+			format: oneOf("format", values.format ?? "text", TEXT_OR_JSON),
 		};
 	},
 	run: runReprice,

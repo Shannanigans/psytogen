@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { hearProgress } from "./progress.js";
 
 const argv = process.argv.slice(2);
 
@@ -34,6 +35,11 @@ function ask(question: string): Promise<string | undefined> {
 		});
 	});
 }
+
+if (process.send !== undefined)
+	hearProgress((progress) => {
+		if (process.connected) process.send?.(progress);
+	});
 
 // Dynamic: beside a package of another build it cannot load, and the catch says why.
 const loaded = await import("./run.js").catch(async (error: unknown) => {

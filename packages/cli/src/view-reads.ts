@@ -22,7 +22,8 @@ import {
 	readOf,
 } from "@psytogen/observatory/model";
 import { Effect } from "effect";
-import { reasonOf, stopMapping } from "./against.js";
+import { reasonOf } from "./against.js";
+import { stopChildren } from "./child.js";
 import { differenceBetween, WORKTREE } from "./diff.js";
 import { changeLines } from "./diff-text.js";
 import {
@@ -39,13 +40,8 @@ import { themes } from "./services/themes.js";
 import { worktrees } from "./services/worktrees.js";
 import { firstLineOf, messageOf } from "./text.js";
 import { themeDirectories } from "./themes.js";
-import {
-	ALONGSIDE,
-	actsOf,
-	caseAct,
-	evalActs,
-	instanceActs,
-} from "./view-acts.js";
+import { actsOf, caseAct, evalActs, instanceActs } from "./view-acts.js";
+import { commandsOf } from "./view-commands.js";
 import { type DeclaredEval, declaredEvals, evalReads } from "./view-evals.js";
 import { type ProjectRunner, projectReads, runnerAt } from "./view-project.js";
 import { openRunning } from "./view-running.js";
@@ -363,6 +359,15 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 				),
 			),
 	});
+	let actingMoved = () => {};
+	const commands = commandsOf({
+		root: start.root,
+		manifest: () => mapped.manifest,
+		url: running.url,
+		held: running.held,
+		said: start.said ?? (() => {}),
+		told: () => actingMoved(),
+	});
 	const server = await serveView({
 		key: mapped.manifest.service.name,
 		page: start.page,
@@ -473,6 +478,7 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 					: { kind: "css", text: found.css };
 			},
 			...running.reads,
+			...commands.reads,
 			...projectReads({
 				run: start.runner ?? runnerAt(start.root),
 				url: running.url,
@@ -494,12 +500,10 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 							url: running.url,
 							seen: running.seen,
 							rules: () => rulesOf(mapped.manifest),
-							by: start.by,
 							said: start.said ?? (() => {}),
 						}),
 						...caseAct({
 							root: start.root,
-							by: start.by,
 							seen: running.seen,
 							history: running.history,
 							declared: () => answersOf(mapped).evals(),
@@ -507,8 +511,10 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 							told: () => evalsChanged(),
 						}),
 					}),
+			...commands.acts,
 			...evalActs({
 				root: start.root,
+				stopAct: commands.stopAct,
 				declared: () => answersOf(mapped).evals(),
 				env: start.env ?? {},
 				said: start.said ?? (() => {}),
@@ -517,12 +523,12 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 				signals: process,
 			}),
 		},
-		alongside: ALONGSIDE,
 	}).catch(async (error: unknown) => {
 		await running.close();
 		throw error;
 	});
 	journal = () => server.journal();
+	actingMoved = () => server.acting();
 	const remap = () => {
 		latest = latest.then(map, map);
 		latest
@@ -549,9 +555,11 @@ export async function startView(start: ViewStart): Promise<ViewServer> {
 		close: async () => {
 			here.close();
 			for (const key of [...sides.keys()]) forget(key);
-			stopMapping();
-			await running.close();
 			await server.close();
+			const acted = commands.close();
+			stopChildren();
+			await acted;
+			await running.close();
 		},
 	};
 }

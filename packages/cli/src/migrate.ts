@@ -21,6 +21,7 @@ import type { Manifest } from "@psytogen/mapper";
 import { Cause, Effect, Exit } from "effect";
 import { NO_FLOW, unreadable } from "./journal-read.js";
 import { eachOpenRow, failedNamed } from "./journal-rows.js";
+import { tellProgress } from "./progress.js";
 import type { OpenPostgres, OpenStore } from "./resume.js";
 import { reached } from "./segments.js";
 import { refusalText } from "./served.js";
@@ -42,11 +43,38 @@ export type Code = {
 	readonly standing: readonly string[];
 };
 
-export type MigrateAnswer = {
-	readonly code: 0 | 1;
-	readonly stdout: string;
-	readonly stderr: string;
+export type Crossed = {
+	readonly id: string;
+	readonly segment: string;
+	readonly next: string;
+	readonly from: string;
+	readonly to: string;
+	readonly applied: boolean;
+	readonly carries: readonly {
+		readonly name: string;
+		readonly count: number;
+	}[];
+	readonly input?: string;
+	readonly asksFor?: string;
+	readonly exhausted?: Migrated["exhausted"];
+	readonly notReached: readonly string[];
+	readonly leavesOut: Migrated["leftOut"];
+	readonly runsAgain: readonly string[];
+	readonly told?: string;
 };
+
+export type NotCrossed = { readonly id: string; readonly reason: string };
+
+export type FlowMigrated = {
+	readonly flow: string;
+	readonly version: string;
+	readonly migrated: readonly Crossed[];
+	readonly refused: readonly NotCrossed[];
+	readonly failed: readonly FailedVersion[];
+	readonly stopped?: string;
+};
+
+export type MigrateAnswer = FlowMigrated & { readonly of: "instance" | "flow" };
 
 export function registrationsOf(manifest: Manifest): Registrations {
 	const files: Record<string, string> = {};
@@ -103,61 +131,82 @@ const watched = (
 	};
 };
 
-const carriedNames = (opening: Opening<unknown> | undefined): string => {
+const carriedIn = (
+	opening: Opening<unknown> | undefined,
+): Crossed["carries"] => {
 	const times = new Map<string, number>();
 	for (const { payload } of opening?.passed ?? []) {
 		const name = String(payload.step ?? payload.name);
 		times.set(name, (times.get(name) ?? 0) + 1);
 	}
-	return times.size === 0
-		? "nothing"
-		: [...times]
-				.map(([name, count]) => (count === 1 ? name : `${name} (${count})`))
-				.join(", ");
+	return [...times].map(([name, count]) => ({ name, count }));
 };
 
-const migratedLine = (
+const carriedNames = (carries: Crossed["carries"]): string =>
+	carries.length === 0
+		? "nothing"
+		: carries
+				.map(({ name, count }) => (count === 1 ? name : `${name} (${count})`))
+				.join(", ");
+
+const crossedOf = (
 	asked: string,
 	migrated: Migrated,
 	opened: Opened | undefined,
-): string =>
-	[
-		`${migrated.applied ? "migrated" : "would migrate"} ${reached(asked, migrated.id)} from version "${migrated.from}" to "${migrated.to}" as ${migrated.next}: carries ${carriedNames(opened?.opening)}`,
-		...(opened?.changed === true
-			? [
-					`its input is now ${shown(JSON.stringify(opened.opening.input) ?? "nothing")}`,
-				]
-			: []),
-		migrated.live === undefined
-			? "asks for nothing more"
-			: `first asks for ${migrated.live}`,
-		...(migrated.exhausted === undefined
-			? []
-			: [
-					`its budget of ${migrated.exhausted.budget} credits is spent already (${migrated.exhausted.spent}), so no model is called until it is given a larger one`,
-				]),
-		...unreachedPart(migrated),
-		...migrated.leftOut.map(
-			({ step, entities }) =>
-				`leaves out ${step}, what it wrote to ${entities.join(", ")} kept`,
-		),
-		...againPart(migrated, opened?.again ?? []),
-		...(migrated.told === undefined
-			? []
-			: [`${migrated.told}, told of its failure, is told of the next end too`]),
-	].join("; ");
+): Crossed => ({
+	id: asked,
+	segment: migrated.id,
+	next: migrated.next,
+	from: migrated.from,
+	to: migrated.to,
+	applied: migrated.applied,
+	carries: carriedIn(opened?.opening),
+	...(opened?.changed === true
+		? { input: shown(JSON.stringify(opened.opening.input) ?? "nothing") }
+		: {}),
+	...(migrated.live === undefined ? {} : { asksFor: migrated.live }),
+	...(migrated.exhausted === undefined
+		? {}
+		: { exhausted: migrated.exhausted }),
+	notReached: migrated.unreached,
+	leavesOut: migrated.leftOut,
+	runsAgain: opened?.again ?? [],
+	...(migrated.told === undefined ? {} : { told: migrated.told }),
+});
 
-const againPart = (
-	{ applied, to }: Migrated,
-	again: readonly string[],
-): string[] =>
+const crossedLine = (one: Crossed): string =>
+	oneLine(
+		[
+			`${one.applied ? "migrated" : "would migrate"} ${reached(one.id, one.segment)} from version "${one.from}" to "${one.to}" as ${one.next}: carries ${carriedNames(one.carries)}`,
+			...(one.input === undefined ? [] : [`its input is now ${one.input}`]),
+			one.asksFor === undefined
+				? "asks for nothing more"
+				: `first asks for ${one.asksFor}`,
+			...(one.exhausted === undefined
+				? []
+				: [
+						`its budget of ${one.exhausted.budget} credits is spent already (${one.exhausted.spent}), so no model is called until it is given a larger one`,
+					]),
+			...unreachedPart(one.notReached),
+			...one.leavesOut.map(
+				({ step, entities }) =>
+					`leaves out ${step}, what it wrote to ${entities.join(", ")} kept`,
+			),
+			...againPart(one),
+			...(one.told === undefined
+				? []
+				: [`${one.told}, told of its failure, is told of the next end too`]),
+		].join("; "),
+	);
+
+const againPart = ({ applied, to, runsAgain: again }: Crossed): string[] =>
 	again.length === 0
 		? []
 		: [
 				`runs again ${again.join(", ")} where version "${to}" has ${again.length === 1 ? "it" : "them"}${applied ? "" : ", and a dry run cannot know whether a step may run twice"}`,
 			];
 
-const unreachedPart = ({ unreached }: Migrated): string[] =>
+const unreachedPart = (unreached: readonly string[]): string[] =>
 	unreached.length === 0 ? [] : [`not reached: ${unreached.join(", ")}`];
 
 const crossed = (
@@ -166,7 +215,7 @@ const crossed = (
 	id: string,
 	options: MigrateOptions & { readonly standing?: boolean },
 	databaseUrl: string,
-): Effect.Effect<string, Refusal> =>
+): Effect.Effect<Crossed, Refusal> =>
 	Effect.suspend(() => {
 		let opened: Opened | undefined;
 		const told = watched(definition, (seen) => {
@@ -192,25 +241,22 @@ const crossed = (
 			}),
 			Effect.flatMap((migrated) =>
 				migrated.problem === undefined
-					? Effect.succeed(migratedLine(id, migrated, opened))
+					? Effect.succeed(crossedOf(id, migrated, opened))
 					: refuse(
 							[
 								`${migrated.id} is not migrated: ${migrated.problem.reason}`,
-								`it carries ${carriedNames(opened?.opening)}`,
-								...unreachedPart(migrated),
+								`it carries ${carriedNames(carriedIn(opened?.opening))}`,
+								...unreachedPart(migrated.unreached),
 								`next: ${migrated.problem.next}`,
 							].join("; "),
 							migrated.problem.next,
 							"conflict",
 						),
 			),
-			Effect.mapBoth({
-				onSuccess: oneLine,
-				onFailure: (refusal) => ({
-					...refusal,
-					reason: oneLine(refusal.reason),
-				}),
-			}),
+			Effect.mapError((refusal) => ({
+				...refusal,
+				reason: oneLine(refusal.reason),
+			})),
 		);
 	});
 
@@ -243,14 +289,22 @@ export const instanceMigrated = (
 				);
 			}
 			const definition = yield* flowNamed(flowOf, row.flow);
-			const line = yield* crossed(
+			const one = yield* crossed(
 				store,
 				definition,
 				id,
 				{ ...options, standing: standing.includes(row.flow) },
 				databaseUrl,
 			);
-			return { code: 0 as const, stdout: `${line}\n`, stderr: "" };
+			tellProgress({ done: 1, refused: 0 });
+			return {
+				of: "instance" as const,
+				flow: row.flow,
+				version: definition.version,
+				migrated: [one],
+				refused: [],
+				failed: [],
+			};
 		}),
 	).pipe(Effect.catchTag("StoreError", unreadable(databaseUrl)));
 
@@ -260,7 +314,7 @@ export const eachCrossed = (
 	options: MigrateOptions,
 	databaseUrl: string,
 	told: {
-		readonly migrated: (line: string) => Effect.Effect<void>;
+		readonly migrated: (one: Crossed) => Effect.Effect<void>;
 		readonly refused: (
 			reason: string,
 			id: string,
@@ -316,21 +370,19 @@ export const flowMigrated = (
 ): Effect.Effect<MigrateAnswer, Refusal> =>
 	Effect.gen(function* () {
 		const definition = yield* flowNamed(flowOf, name);
-		let stdout = "";
-		let stderr = "";
-		let migrated = 0;
-		let refused = 0;
+		const migrated: Crossed[] = [];
+		const refused: NotCrossed[] = [];
 		const each = (store: PostgresStore) =>
 			eachCrossed(store, definition, options, databaseUrl, {
-				migrated: (line) =>
+				migrated: (one) =>
 					Effect.sync(() => {
-						migrated += 1;
-						stdout += `${line}\n`;
+						migrated.push(one);
+						tellProgress({ done: 1, refused: 0 });
 					}),
-				refused: (reason) =>
+				refused: (reason, id) =>
 					Effect.sync(() => {
-						refused += 1;
-						stderr += refusalText("migrate", reason);
+						refused.push({ id, reason });
+						tellProgress({ done: 0, refused: 1 });
 					}),
 			}).pipe(
 				Effect.andThen(
@@ -342,31 +394,57 @@ export const flowMigrated = (
 				Effect.catchTag("StoreError", unreadable(databaseUrl)),
 			),
 		);
-		const tried = migrated + refused;
-		if (Exit.isFailure(exit)) {
-			if (tried === 0) return yield* Effect.failCause(exit.cause);
-			const refusal = Cause.findErrorOption(exit.cause);
-			stderr += refusalText(
-				"migrate",
-				oneLine(
-					refusal._tag === "Some"
-						? refusal.value.reason
-						: redact(firstLineOf(Cause.squash(exit.cause)), databaseUrl),
-				),
-			);
-		}
-		const { apply } = options;
-		const ends = [
-			`${apply ? "migrated" : "would migrate"} ${migrated} of ${name}'s open instances of another version than "${definition.version}"`,
-			...(refused === 0 ? [] : [`${refused} not migrated`]),
-			...(Exit.isFailure(exit) ? ["stopped, the rest not read"] : []),
-			...(apply || migrated === 0
-				? []
-				: ["nothing written, --apply migrates them"]),
-		].join("; ");
+		const answer = {
+			of: "flow" as const,
+			flow: name,
+			version: definition.version,
+			migrated,
+			refused,
+		};
+		if (Exit.isSuccess(exit)) return { ...answer, failed: exit.value };
+		if (migrated.length + refused.length === 0)
+			return yield* Effect.failCause(exit.cause);
+		const refusal = Cause.findErrorOption(exit.cause);
 		return {
-			code: refused > 0 || Exit.isFailure(exit) ? 1 : 0,
-			stdout: `${stdout}${ends}${tried === 0 ? ": there is none" : ""}\n${Exit.isSuccess(exit) ? failedLine(exit.value, name) : ""}`,
-			stderr,
+			...answer,
+			failed: [],
+			stopped: oneLine(
+				refusal._tag === "Some"
+					? refusal.value.reason
+					: redact(firstLineOf(Cause.squash(exit.cause)), databaseUrl),
+			),
 		};
 	});
+
+export const nothingOf = (answer: MigrateAnswer): boolean =>
+	answer.of === "flow" &&
+	answer.migrated.length + answer.refused.length + answer.failed.length === 0;
+
+export const migrateCode = ({ refused, stopped }: FlowMigrated): 0 | 1 =>
+	refused.length > 0 || stopped !== undefined ? 1 : 0;
+
+export const migrateText = (
+	answer: MigrateAnswer,
+	apply: boolean,
+): { readonly stdout: string; readonly stderr: string } => {
+	const { of, flow, version, migrated, refused, failed, stopped } = answer;
+	const lines = migrated.map((one) => `${crossedLine(one)}\n`).join("");
+	if (of === "instance") return { stdout: lines, stderr: "" };
+	const ends = [
+		`${apply ? "migrated" : "would migrate"} ${migrated.length} of ${flow}'s open instances of another version than "${version}"`,
+		...(refused.length === 0 ? [] : [`${refused.length} not migrated`]),
+		...(stopped === undefined ? [] : ["stopped, the rest not read"]),
+		...(apply || migrated.length === 0
+			? []
+			: ["nothing written, --apply migrates them"]),
+	].join("; ");
+	return {
+		stdout: `${lines}${ends}${migrated.length + refused.length === 0 ? ": there is none" : ""}\n${failedLine(failed, flow)}`,
+		stderr: [
+			...refused.map(({ reason }) => reason),
+			...(stopped === undefined ? [] : [stopped]),
+		]
+			.map((reason) => refusalText("migrate", reason))
+			.join(""),
+	};
+};

@@ -2,6 +2,15 @@ import type { Refolded, WrongRow } from "@psytogen/flow";
 
 const LISTED = 20;
 
+export type RefoldData = {
+	readonly applied: boolean;
+	readonly read: number;
+	readonly wrong: number;
+	readonly correctable: number;
+	readonly corrected: number;
+	readonly rows: readonly WrongRow[];
+};
+
 const lineOf = (row: WrongRow, apply: boolean): string => {
 	const verb = apply ? "" : "would be ";
 	switch (row.found) {
@@ -16,17 +25,36 @@ const lineOf = (row: WrongRow, apply: boolean): string => {
 	}
 };
 
+const sorted = (wrong: Refolded["wrong"]) => ({
+	unread: wrong.filter(({ found }) => found === "unreadable"),
+	cured: wrong.filter(({ found }) => found !== "unreadable"),
+});
+
+const correctedOf = (wrong: Refolded["wrong"], apply: boolean): number =>
+	apply ? sorted(wrong).cured.length : 0;
+
+export const refoldData = (
+	{ read, wrong }: Refolded,
+	apply: boolean,
+): RefoldData => ({
+	applied: apply,
+	read,
+	wrong: wrong.length,
+	correctable: sorted(wrong).cured.length,
+	corrected: correctedOf(wrong, apply),
+	rows: wrong,
+});
+
 export const refoldText = (
 	{ read, wrong }: Refolded,
 	apply: boolean,
 ): { readonly text: string; readonly code: 0 | 1 } => {
-	const unread = wrong.filter(({ found }) => found === "unreadable");
-	const cured = wrong.filter(({ found }) => found !== "unreadable");
+	const { unread, cured } = sorted(wrong);
 	const more = cured.length - LISTED;
 	const last = [
 		`instances read: ${read}`,
 		`rows wrong: ${wrong.length}`,
-		`corrected: ${apply ? cured.length : 0}`,
+		`corrected: ${correctedOf(wrong, apply)}`,
 	].join(" · ");
 	return {
 		text: [

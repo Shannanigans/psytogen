@@ -12,6 +12,7 @@
 		{ "path": "../observatory/tsconfig.model.json" },
 		{ "path": "../observatory" },
 		{ "path": "../generator" },
-		{ "path": "../flow" }
+		{ "path": "../flow" },
+		{ "path": "../runtime" }
 	]
 }

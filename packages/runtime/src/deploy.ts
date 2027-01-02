@@ -6,6 +6,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { describeFailure, postgresStore } from "@psytogen/flow";
 import { Effect } from "effect";
 import {
+	REPLACED_WITHIN,
+	serversOf,
+	stayPaused,
+	stepsNamed,
+} from "./deploys.js";
+import {
 	endSteps,
 	endWell,
 	HELD_FOR,
@@ -14,10 +20,6 @@ import {
 	keepTurn,
 	makeDeploys,
 	moveDeploy,
-	REPLACED_WITHIN,
-	serversOf,
-	stayPaused,
-	stepsNamed,
 	takeTurn,
 	untilLearnt,
 } from "./pause.js";

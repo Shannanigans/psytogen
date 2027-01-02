@@ -9,7 +9,7 @@ import {
 import type { AddressInfo } from "node:net";
 import { extname, join, sep } from "node:path";
 import { ASSETS } from "@psytogen/observatory/model";
-import { type Act, bodyMost } from "./view-acts.js";
+import { type Act, bodyMost, laneOf } from "./view-acts.js";
 
 export const VIEW_HOST = "127.0.0.1";
 
@@ -104,7 +104,6 @@ export type ViewServerOptions = {
 	page: string;
 	reads: Readonly<Record<string, Read>>;
 	acts?: Readonly<Record<string, Act>>;
-	alongside?: readonly string[];
 	by?: string | undefined;
 	port?: number;
 	token?: string;
@@ -120,6 +119,7 @@ export type ViewServer = {
 	changed(): void;
 	journal(): void;
 	evals(): void;
+	acting(): void;
 	unwatched(line: string): void;
 	close(): Promise<void>;
 };
@@ -193,8 +193,8 @@ export async function serveView(
 		acts: [...acts.keys()],
 		by: options.by ?? null,
 	});
-	const alongside = new Set(options.alongside ?? []);
-	let acting = false;
+	const caller = { by: options.by };
+	const lanes = new Set<string>();
 	reads.set("offers", async (rest) =>
 		rest.length > 0 ? undefined : { kind: "json", text: offers },
 	);
@@ -407,18 +407,21 @@ export async function serveView(
 		if (body === undefined) {
 			return said(413, `an act's body is at most ${most} bytes`);
 		}
-		if (name !== undefined && alongside.has(name)) {
-			const { status, line } = await run(body);
-			return said(status, line);
-		}
-		if (acting)
+		const lane = laneOf(name ?? "");
+		if (lane !== undefined && lanes.has(lane))
 			return said(409, "another act is running; ask again once it answers");
-		acting = true;
+		if (lane !== undefined) lanes.add(lane);
+		const free = () => {
+			if (lane !== undefined) lanes.delete(lane);
+		};
 		try {
-			const { status, line } = await run(body);
+			const { status, line, over } = await run(body, caller);
+			if (over === undefined) free();
+			else over.then(free, free);
 			return said(status, line);
-		} finally {
-			acting = false;
+		} catch (error) {
+			free();
+			throw error;
 		}
 	};
 
@@ -471,6 +474,7 @@ export async function serveView(
 		changed: () => tell(event("changed", {})),
 		journal: () => tell(event("journal", {})),
 		evals: () => tell(event("evals", {})),
+		acting: () => tell(event("acting", {})),
 		unwatched: (line) => {
 			unwatched = line;
 			tell(event("unwatched", { line }));

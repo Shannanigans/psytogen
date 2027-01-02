@@ -23,6 +23,7 @@ reprice:
   --apply               record the corrections; without it nothing is written
   --reason <text>       with --apply: why, recorded with each
   --database <url>      as trace; the corrections are written there
+  --format <format>     text | json; default text
   it runs the project's psytogen.ts, as check does, and its adapters' rates;
   no provider is asked and no key is needed
   exit 0 nothing to correct, or all corrected; 1 a cost would change and
@@ -79,5 +80,12 @@ next run.
 `.env`, as [trace](trace.md). It maps the project at the working directory's
 root and loads the files of the adapters that map names, so never run it on an
 untrusted branch.
+
+`--format json` writes the same as one object, keys sorted: `applied`, `read`,
+`moved`, those priced otherwise, `was` and `now`, the credits of all of them,
+`corrected`, `listed`, the first twenty, each `id`, `seq`, `step`, `at`,
+`bound`, `was` and `found`, and `left`, by the kind never priced (`unbound`,
+`uncounted`, `unpriced`, `byHand`) its `count` and `first`, with `priceless`,
+the calls with an adapter and still no price.
 
 See also: [exit codes](../topics/exit-codes.md).

@@ -260,6 +260,7 @@ test("none held is said, exit 0; an agent type whose code lists no retry, or ans
 		expect(await agentTypeResumeAnswer(AGENT_TYPE, {}, url, RETRIES)).toEqual({
 			code: 0,
 			stdout: `resumed 0 of ${AGENT_TYPE}'s held instances: none is held\n`,
+			run: { resumed: [], refused: [] },
 			stderr: "",
 		});
 		await seed(url, [

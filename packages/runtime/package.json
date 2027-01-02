@@ -20,6 +20,10 @@
 		"./conversation": {
 			"types": "./dist/conversation.d.ts",
 			"default": "./dist/conversation.js"
+		},
+		"./deploys": {
+			"types": "./dist/deploys.d.ts",
+			"default": "./dist/deploys.js"
 		}
 	},
 	"files": [

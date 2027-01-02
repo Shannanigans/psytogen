@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { noJournal, runService } from "@psytogen/flow";
 import { servicePathOf } from "@psytogen/generator";
 import {
+	canonicalJson,
 	holdsTarballs,
 	type Manifest,
 	SERVICE_DECLARATION,
@@ -50,10 +51,17 @@ import type { VersionsParsed } from "./commands/versions.js";
 import type { ViewParsed } from "./commands/view.js";
 import { endAnswer } from "./end.js";
 import { evalAnswer } from "./eval.js";
-import type { Terminal } from "./inputs.js";
+import type { Terminal, TextOrJson } from "./inputs.js";
 import { mixedInstallHere } from "./install.js";
 import { journalUrl, projectDatabase } from "./journal-location.js";
-import { type Registrations, registrationsOf } from "./migrate.js";
+import {
+	type FlowMigrated,
+	migrateCode,
+	migrateText,
+	nothingOf,
+	type Registrations,
+	registrationsOf,
+} from "./migrate.js";
 import {
 	findService,
 	type ResolvedRoot,
@@ -61,9 +69,9 @@ import {
 	resolveRoot,
 	runPipeline,
 } from "./pipeline.js";
-import { planText, whyFailedText } from "./plan.js";
+import { planText, planVerdict, whyFailedText } from "./plan.js";
 import { referenceText, topicNames } from "./reference.js";
-import { refoldText } from "./refold.js";
+import { refoldData, refoldText } from "./refold.js";
 import { adaptersIn, repriceText } from "./reprice.js";
 import {
 	agentTypeNamed,
@@ -597,13 +605,7 @@ export async function runVersions(
 	);
 	if (answered === undefined) return 2;
 	const { text, unreadable } = answered.answer;
-	io.stdout.write(
-		!toTerminal(io)
-			? text
-			: parsed.format === "json"
-				? terminalJson(text)
-				: terminalText(text),
-	);
+	io.stdout.write(shownAs(io, parsed.format, text));
 	return unreadable ? 1 : 0;
 }
 
@@ -644,16 +646,22 @@ export async function runResume(parsed: ResumeParsed, io: Io): Promise<number> {
 			)
 		: await resumeAnswer(parsed.target, { by: parsed.by }, url, rules);
 	if ("stderr" in answer) io.stderr.write(answer.stderr);
-	if ("stdout" in answer && answer.stdout !== "") {
-		io.stdout.write(
-			toTerminal(io) ? terminalText(answer.stdout) : answer.stdout,
-		);
-	}
+	if ("run" in answer && answer.run !== undefined)
+		written(io, parsed.format, answer.run, answer.stdout);
 	return answer.code;
 }
 
 export async function runMigrate(
-	{ target, leaveWaiting, before, to, apply, by, database }: MigrateParsed,
+	{
+		target,
+		leaveWaiting,
+		before,
+		to,
+		apply,
+		by,
+		database,
+		format,
+	}: MigrateParsed,
 	io: Io,
 ): Promise<number> {
 	const url = await databaseOf("migrate", database, io);
@@ -679,6 +687,10 @@ export async function runMigrate(
 	const targets = every ? Object.keys(project.registrations).sort() : [target];
 	let worst = 0;
 	const left: string[] = [];
+	const flows: FlowMigrated[] = [];
+	const data = () => {
+		if (format === "json") written(io, format, { applied: apply, flows }, "");
+	};
 	for (const each of targets) {
 		const answered = await served(
 			"migrate",
@@ -691,15 +703,23 @@ export async function runMigrate(
 			io,
 			(line) => redact(line, url),
 		);
-		if (answered === undefined) return 2;
-		const { code, stdout, stderr } = answered.answer;
-		if (every && code === 0 && stdout.endsWith(": there is none\n")) continue;
+		if (answered === undefined) {
+			if (flows.length > 0) data();
+			return 2;
+		}
+		const { answer } = answered;
+		if (every && nothingOf(answer)) continue;
+		const { of: _, ...flow } = answer;
+		flows.push(flow);
+		const { stdout, stderr } = migrateText(answer, apply);
 		io.stderr.write(stderr);
-		io.stdout.write(toTerminal(io) ? terminalText(stdout) : stdout);
+		if (format === "text") written(io, format, flow, stdout);
+		const code = migrateCode(answer);
 		if (!leaveWaiting.includes(each)) worst = Math.max(worst, code);
 		else if (code !== 0) left.push(each);
 	}
-	if (every && worst === 0)
+	data();
+	if (every && worst === 0 && format === "text")
 		io.stdout.write(
 			`every flow's open instances: read, none refused${left.length === 0 ? "" : ` but those left waiting: ${left.join(", ")}`}\n`,
 		);
@@ -737,7 +757,7 @@ export async function runBackfill(
 }
 
 export async function runRefold(
-	{ database, apply }: RefoldParsed,
+	{ database, apply, format }: RefoldParsed,
 	io: Io,
 ): Promise<number> {
 	const url = await databaseOf("refold", database, io);
@@ -750,12 +770,12 @@ export async function runRefold(
 	);
 	if (answered === undefined) return 2;
 	const { text, code } = refoldText(answered.answer, apply);
-	io.stdout.write(`${toTerminal(io) ? terminalText(text) : text}\n`);
+	written(io, format, refoldData(answered.answer, apply), `${text}\n`);
 	return code;
 }
 
 export async function runReprice(
-	{ database, ...asked }: RepriceParsed,
+	{ database, format, ...asked }: RepriceParsed,
 	io: Io,
 ): Promise<number> {
 	const url = await databaseOf("reprice", database, io);
@@ -783,7 +803,8 @@ export async function runReprice(
 	);
 	if (answered === undefined) return 2;
 	const { text, code } = repriceText(answered.answer, asked.apply);
-	io.stdout.write(`${toTerminal(io) ? terminalText(text) : text}\n`);
+	const data = { applied: asked.apply, ...answered.answer };
+	written(io, format, data, `${text}\n`);
 	return code;
 }
 
@@ -796,6 +817,7 @@ export async function runPlan(
 		stayPaused,
 		whyFailed,
 		markUndone,
+		format,
 	}: PlanParsed,
 	io: Io,
 ): Promise<number> {
@@ -838,7 +860,11 @@ export async function runPlan(
 		answer.asked === "why"
 			? whyFailedText(answer.failed)
 			: planText(answer, leaveWaiting, stayPaused, safeChanges);
-	io.stdout.write(`${toTerminal(io) ? terminalText(text) : text}\n`);
+	const data =
+		answer.asked === "why"
+			? answer
+			: { ...answer, ...planVerdict(answer, leaveWaiting, safeChanges) };
+	written(io, format, data, `${text}\n`);
 	return code;
 }
 
@@ -1154,6 +1180,30 @@ export const printer =
 	(text: string): void => {
 		io.stdout.write(toTerminal(io) ? terminalText(text) : text);
 	};
+
+const shownAs = (io: Io, format: TextOrJson, text: string): string =>
+	!toTerminal(io)
+		? text
+		: format === "json"
+			? terminalJson(text)
+			: terminalText(text);
+
+const written = (
+	io: Io,
+	format: TextOrJson,
+	data: object,
+	text: string,
+): void => {
+	io.stdout.write(
+		shownAs(
+			io,
+			format,
+			format === "json"
+				? canonicalJson(JSON.parse(JSON.stringify(data)))
+				: text,
+		),
+	);
+};
 
 export function terminalText(text: string): string {
 	return text

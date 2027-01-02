@@ -1,7 +1,8 @@
 import { partyIn } from "@psytogen/flow";
+import { TEXT_OR_JSON, type TextOrJson } from "../inputs.js";
 import { runMigrate } from "../run.js";
 import type { CommandRecord } from "./index.js";
-import { oneFlowId, UsageError } from "./parse.js";
+import { oneFlowId, oneOf, UsageError } from "./parse.js";
 
 export type MigrateParsed = {
 	help: false;
@@ -13,6 +14,7 @@ export type MigrateParsed = {
 	apply: boolean;
 	by: string | undefined;
 	database: string | undefined;
+	format: TextOrJson;
 };
 
 export const migrateCommand = {
@@ -20,13 +22,14 @@ export const migrateCommand = {
 	summary:
 		"show how a flow's older instances cross to its version; --apply does it",
 	usage:
-		"psytogen migrate <flow id>|<Module>.<flow>|--every [--before <step>|--to <seq>] [--apply] [--by <party id>] [--database <url>]",
+		"psytogen migrate <flow id>|<Module>.<flow>|--every [--before <step>|--to <seq>] [--apply] [--by <party id>] [--database <url>] [--format text|json]",
 	options: [
 		"before",
 		"to",
 		"apply",
 		"by",
 		"database",
+		"format",
 		"every",
 		"leave-waiting",
 	],
@@ -75,6 +78,7 @@ export const migrateCommand = {
 			apply: values.apply === true,
 			by: values.by,
 			database: values.database,
+			format: oneOf("format", values.format ?? "text", TEXT_OR_JSON),
 		};
 	},
 	run: runMigrate,

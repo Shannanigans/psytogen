@@ -1,8 +1,7 @@
-import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { DiffOutput, DiffSide } from "@psytogen/mapper";
 import {
 	type Answered,
@@ -10,20 +9,17 @@ import {
 	failedAs,
 	readAs,
 } from "@psytogen/observatory/model";
+import { CLI, startChild } from "./child.js";
 import { removeLeftovers, rootless } from "./diff.js";
 import { firstLine, messageOf } from "./text.js";
 
 export const COMMIT_MS = 60_000;
 
-const GRACE_MS = 5_000;
-
 const HEAP_MB = 2048;
 
 const OUTPUT_BYTES = 64 * 1024 * 1024;
 
-const SAID_BYTES = 8192;
-
-const CLI = fileURLToPath(new URL("../dist/main.js", import.meta.url));
+const TOO_MUCH = "answered more than 64 MiB";
 
 export type MappingFlags = {
 	readonly service?: string | undefined;
@@ -126,15 +122,7 @@ export function reasonOf(said: string, root: string): string {
 	);
 }
 
-const running = new Set<ChildProcess>();
-
-export const childrenRunning = (): number => running.size;
-
-export function stopMapping(): void {
-	for (const child of running) child.kill("SIGKILL");
-}
-
-export function mappedSide(
+export async function mappedSide(
 	root: string,
 	ref: string,
 	flags: MappingFlags,
@@ -158,50 +146,28 @@ export function mappedSide(
 		...(flags.external ?? []).flatMap((d) => ["--external", d]),
 		...(flags.reader === undefined ? [] : ["--reader", flags.reader]),
 	];
-	return new Promise((done) => {
-		const child = spawn(process.execPath, args, {
-			cwd,
-			stdio: ["ignore", "ignore", "pipe"],
-		});
-		running.add(child);
-		let said = "";
-		let stopped: string | undefined;
-		let hard: ReturnType<typeof setTimeout> | undefined;
-		const stop = (why: string) => {
-			if (stopped !== undefined) return;
-			stopped = why;
-			child.kill("SIGTERM");
-			hard = setTimeout(() => child.kill("SIGKILL"), GRACE_MS);
-		};
-		const timer = setTimeout(() => stop(`took longer than ${ms / 1000} s`), ms);
-		child.stderr.on("data", (chunk: Buffer) => {
-			if (said.length < SAID_BYTES) said += chunk.toString("utf8");
-		});
-		child.on("error", (error) => stop(messageOf(error)));
-		child.on("close", (code) => {
-			running.delete(child);
-			clearTimeout(timer);
-			clearTimeout(hard);
-			if (stopped !== undefined || code !== 0) {
-				try {
-					removeLeftovers(root);
-				} catch {}
-			}
-			const answer = (): Answered<DiffSide> => {
-				if (stopped !== undefined) return failedAs(reasonOf(stopped, root));
-				if (code !== 0) return failedAs(reasonOf(said, root));
-				try {
-					if (statSync(file).size > OUTPUT_BYTES)
-						return failedAs("answered more than 64 MiB");
-					const output = JSON.parse(readFileSync(file, "utf8")) as DiffOutput;
-					return readAs(output.a);
-				} catch (error) {
-					return failedAs(reasonOf(messageOf(error), root));
-				}
-			};
-			const answered = answer();
-			rmSync(cwd, { recursive: true, force: true });
-			done(answered);
-		});
-	});
+	const ran = await startChild({ argv: args, cwd, ms, most: OUTPUT_BYTES })
+		.ended;
+	const answer = (): Answered<DiffSide> => {
+		if (ran.failed !== undefined) return failedAs(reasonOf(ran.failed, root));
+		if (ran.cut === "time") return failedAs(`took longer than ${ms / 1000} s`);
+		if (ran.cut === "stop") return failedAs("stopped as the page's server is");
+		if (ran.cut === "size") return failedAs(TOO_MUCH);
+		if (ran.code !== 0) return failedAs(reasonOf(ran.err, root));
+		try {
+			if (statSync(file).size > OUTPUT_BYTES) return failedAs(TOO_MUCH);
+			const output = JSON.parse(readFileSync(file, "utf8")) as DiffOutput;
+			return readAs(output.a);
+		} catch (error) {
+			return failedAs(reasonOf(messageOf(error), root));
+		}
+	};
+	if (ran.code !== 0 || ran.cut !== undefined) {
+		try {
+			removeLeftovers(root);
+		} catch {}
+	}
+	const answered = answer();
+	rmSync(cwd, { recursive: true, force: true });
+	return answered;
 }

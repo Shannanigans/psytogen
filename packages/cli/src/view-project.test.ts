@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { COMMAND_RUNNER } from "@psytogen/generator";
 import { afterEach, describe, expect, test } from "vitest";
+import type { Ran } from "./child.js";
 import {
 	AGENTS_READ,
 	OUTPUT_MOST,
@@ -11,7 +12,6 @@ import {
 	pageAsked,
 	projectRead,
 	projectReads,
-	type Ran,
 	runnerAt,
 	USERS_READ,
 } from "./view-project.js";

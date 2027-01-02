@@ -465,26 +465,21 @@ const whyLines = ({ name, form, left, tried }: Failed): string[] => {
 	];
 };
 
-export const planText = (
-	{
-		flows,
-		changed,
-		uncompared,
-		unreadable,
-		toApply,
-		failed,
-		tooSoon,
-		left: parts,
-		rebuilds,
-		projected,
-		unset,
-		steps,
-		host,
-	}: Plan,
+export type PlanVerdict = {
+	readonly verdict: "clear" | "not tried" | "stops";
+	readonly stops: readonly string[];
+	readonly untried: readonly string[];
+	readonly leftWaiting: readonly string[];
+	readonly namedSafe: readonly string[];
+	readonly idle: readonly string[];
+	readonly spent: readonly string[];
+};
+
+export const planVerdict = (
+	{ flows, changed, unreadable, failed, tooSoon }: Plan,
 	leaveWaiting: readonly string[],
-	stayPaused?: string,
-	safeChanges: readonly string[] = [],
-): { readonly text: string; readonly code: 0 | 1 } => {
+	safeChanges: readonly string[],
+): PlanVerdict => {
 	const waiting = flows.filter(({ crossing }) => STOPS[crossing.found]);
 	const stopped = waiting.filter(({ flow }) => !leaveWaiting.includes(flow));
 	const left = waiting.filter(({ flow }) => leaveWaiting.includes(flow));
@@ -498,7 +493,7 @@ export const planText = (
 	);
 	const untried = flows.filter(({ crossing }) => crossing.found === "untried");
 	const marked = failed.filter(({ left }) => left === "nothing, marked");
-	const reasons = [
+	const stops = [
 		...(failed.length === marked.length
 			? []
 			: ["a migration of the database failed before; next: as its line says"]),
@@ -523,8 +518,49 @@ export const planText = (
 					`what is open of ${unsaid.map(({ flow }) => flow).join(", ")} would go on by changed code, its version the same; next: as each line says`,
 				]),
 	];
-	const written =
-		marked.length === 0 ? "nothing written" : "that mark alone written";
+	return {
+		verdict:
+			stops.length > 0 ? "stops" : untried.length > 0 ? "not tried" : "clear",
+		stops,
+		untried: untried.map(({ flow }) => flow),
+		leftWaiting: left.map(({ flow }) => flow),
+		namedSafe: safe.map(({ change }) => change),
+		idle,
+		spent,
+	};
+};
+
+export const planText = (
+	plan: Plan,
+	leaveWaiting: readonly string[],
+	stayPaused?: string,
+	safeChanges: readonly string[] = [],
+): { readonly text: string; readonly code: 0 | 1 } => {
+	const {
+		flows,
+		changed,
+		uncompared,
+		unreadable,
+		toApply,
+		failed,
+		tooSoon,
+		left: parts,
+		rebuilds,
+		projected,
+		unset,
+		steps,
+		host,
+	} = plan;
+	const {
+		leftWaiting,
+		namedSafe,
+		idle,
+		spent,
+		untried,
+		stops: reasons,
+	} = planVerdict(plan, leaveWaiting, safeChanges);
+	const marked = failed.some(({ left }) => left === "nothing, marked");
+	const written = marked ? "that mark alone written" : "nothing written";
 	const lines = [
 		`flows with instances open at another version: ${flows.length === 0 ? "none" : flows.length}`,
 		...flows.map(flowLine),
@@ -532,7 +568,9 @@ export const planText = (
 			? []
 			: [
 					`flows changed with their version the same: ${changed.length}`,
-					...changed.map((each) => changedLine(each, safe.includes(each))),
+					...changed.map((each) =>
+						changedLine(each, namedSafe.includes(each.change)),
+					),
 				]),
 		...(uncompared.length === 0
 			? []
@@ -559,9 +597,9 @@ export const planText = (
 			: [
 					`where this version never starts: ${unreplaced(stayPaused, toApply)}`,
 				]),
-		...(left.length === 0
+		...(leftWaiting.length === 0
 			? []
-			: [`left waiting: ${left.map(({ flow }) => flow).join(", ")}`]),
+			: [`left waiting: ${leftWaiting.join(", ")}`]),
 		...idle.map(
 			(name) =>
 				`--leave-waiting ${name}: nothing of it would wait; next: take it out`,
@@ -574,8 +612,8 @@ export const planText = (
 		reasons.length > 0
 			? `plan: stops: ${reasons.join("; and ")}`
 			: untried.length > 0
-				? `plan: nothing stops it yet, ${untried.map(({ flow }) => flow).join(", ")} not tried: run it again once the database's migrations are applied; ${written}`
-				: `plan: clear${left.length === 0 ? "" : ", but for what is left waiting"}; ${written}`,
+				? `plan: nothing stops it yet, ${untried.join(", ")} not tried: run it again once the database's migrations are applied; ${written}`
+				: `plan: clear${leftWaiting.length === 0 ? "" : ", but for what is left waiting"}; ${written}`,
 	];
 	return { text: lines.join("\n"), code: reasons.length === 0 ? 0 : 1 };
 };

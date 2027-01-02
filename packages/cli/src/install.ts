@@ -15,6 +15,7 @@ const LOADED = [
 	"@psytogen/generator",
 	"@psytogen/mapper",
 	"@psytogen/observatory",
+	"@psytogen/runtime",
 ] as const;
 
 function installedAt(directory: string, name: string): Installed {

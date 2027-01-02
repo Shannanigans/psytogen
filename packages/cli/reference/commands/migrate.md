@@ -26,6 +26,7 @@ migrate:
                         on the old segment's end; none when not given, but
                         required where an ended standing flow is begun again
   --database <url>      as trace; the migration is written there
+  --format <format>     text | json; default text
   it runs the project's psytogen.ts, as check does, and the flow's own code,
   from its module's registration.ts; the other options do not apply
   exit 0 every one migrated, or shown with no problem; 1 an instance of a flow
@@ -169,6 +170,17 @@ migrate: <file>: <its first line>`; a project that does not map; no database,
 as `end`; a journal that cannot be read, the URL, its user and its password
 taken out of the line; no argument or more than one; `--before` with `--to`; a
 `--to` that is no whole number of 1 or more; a `--by` that is no party id.
+
+`--format json` writes the same as one object, keys sorted: `applied`, and
+`flows`, each flow read with anything to say, one named by an instance's id
+included, its `flow`, `version`, `migrated`, `refused` (`id`, `reason`),
+`failed`, as [versions](versions.md)' own, an erased count among them marked
+`erased`, and `stopped`, why the rest was not read, where it was not. Each of
+`migrated` is one line's facts: `id`, `segment`, `next`, `from`, `to`,
+`carries` (`name`, `count`), `input`, `asksFor`, `exhausted`, `notReached`,
+`leavesOut`, `runsAgain` and `told`, one that says nothing left out. Every
+refusal is on stderr too, and the exit codes are the text's; a run `--every`
+that stops, exit 2, writes the flows read before it.
 
 ### A standing flow begun again
 

@@ -27,6 +27,7 @@ plan:
   --mark-undone         a migration of the database that failed before, of
                         which nothing is left, is marked rolled back, so it is
                         applied again; the one write a plan makes
+  --format <format>     text | json; default text
   --why-failed          no plan: why the migration of the database that
                         failed did, in Postgres's words, its statements run
                         once more and undone, and what is left of it; with
@@ -281,6 +282,15 @@ while the servers are paused, so none is started after it.
 It runs the project's `psytogen.ts`, `env.ts` and, as `migrate`, its modules'
 code: never on an untrusted branch outside a sandbox. A project that does not
 map or load, no database, and one that cannot be read are refused, exit 2.
+
+`--format json` writes the same as one object, keys sorted. `asked` is `plan`,
+with what each line above says: `flows`, each with its `crossing`, `changed`,
+`uncompared`, `unreadable`, `toApply`, `failed`, `tooSoon`, `left`, `rebuilds`,
+`projected`, `unset`, `steps` and `host`; then `verdict`, `clear`, `not tried`
+or `stops`, `stops`, each reason in words, `untried`, `leftWaiting`,
+`namedSafe`, and the options that would do nothing, `idle` and `spent`. With
+`--why-failed`, `asked` is `why` and `failed` the migration, its `form`, what is
+`left` and what it answered when `tried`. What was not read is left out.
 
 See also: [a project's deployment](../topics/project-deploy.md),
 [its upgrade](../topics/project-upgrade.md),

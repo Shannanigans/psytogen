@@ -19,6 +19,7 @@ const LIFECYCLE = ["ended", "resumed", "course"];
 const OTHER_MACHINES: Readonly<Record<string, ReadonlyArray<string>>> = {
 	"packages/flow/src/evalRuns.ts": ["current", "interrupted"],
 	"packages/cli/src/eval.ts": ["current", "interrupted"],
+	"packages/cli/src/view-commands.ts": ["counting", "writing", "stopping"],
 	"packages/mapper/src/render.ts": ["holds"],
 	"packages/observatory/src/app/served.ts": ["watching", "unwatched"],
 	"packages/observatory/src/reading.ts": ["reading", "read"],

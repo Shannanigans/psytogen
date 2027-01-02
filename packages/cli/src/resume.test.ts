@@ -19,7 +19,7 @@ const URL = "postgres://alice:secret@127.0.0.1:1/x";
 const RETRIES = { "Order.ship": "role:admin" };
 const RULES = { retries: RETRIES, standing: ["Order.ship"] };
 const USAGE =
-	"psytogen resume <flow id>|<Module>.<agent type> [--by user:<id>] [--database <url>]";
+	"psytogen resume <flow id>|<Module>.<agent type> [--by user:<id>] [--database <url>] [--format text|json]";
 
 const STARTED: NewFact = {
 	type: "flow_started",
@@ -57,6 +57,10 @@ describe("resumeAnswer, on the memory store", () => {
 		).toEqual({
 			code: 0,
 			stdout: "resumed Order.ship:1: retry at inbox seq 1, from user:ops\n",
+			run: {
+				resumed: [{ id: ID, segment: ID, seq: 1 }],
+				refused: [],
+			},
 		});
 		expect(inbox(store)).toEqual([
 			{
@@ -187,6 +191,10 @@ describe("resumeAnswer, on the memory store", () => {
 			{
 				code: 0,
 				stdout: `resumed ${ID}: retry at inbox seq ${HOLD_ACT_TRIES}\n`,
+				run: {
+					resumed: [{ id: ID, segment: ID, seq: HOLD_ACT_TRIES }],
+					refused: [],
+				},
 			},
 		]);
 		expect(inbox(moved).map((message) => message.name)).not.toContain("retry");

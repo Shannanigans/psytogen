@@ -23,7 +23,7 @@ import {
 import { Effect } from "effect";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { contentSeen, type EvalSignal, type Spawner } from "./eval.js";
-import { ALONGSIDE, evalActs, stoppable } from "./view-acts.js";
+import { evalActs, stoppable } from "./view-acts.js";
 import { type DeclaredEval, evalReads } from "./view-evals.js";
 import { serveView, type ViewServer } from "./view-server.js";
 
@@ -185,7 +185,6 @@ beforeAll(async () => {
 			},
 			spawner: fake,
 		}),
-		alongside: ALONGSIDE,
 		port: 0,
 		token: TOKEN,
 	});
@@ -486,7 +485,10 @@ describe("a run stopped from the page", () => {
 		while (release === undefined) await new Promise((r) => setTimeout(r, 5));
 		for (const [body, line] of [
 			["{}", "stop takes eval, an eval the map declares as <Module>.<eval>"],
-			['{"eval":"Order.fulfil","run":"x"}', "stop takes eval, each a string"],
+			[
+				'{"eval":"Order.fulfil","run":"x"}',
+				"stop takes eval or act, each a string",
+			],
 			[
 				'{"eval":"Order.ship"}',
 				"stop takes eval, an eval the map declares as <Module>.<eval>",

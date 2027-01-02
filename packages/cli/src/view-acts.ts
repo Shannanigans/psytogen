@@ -37,26 +37,76 @@ export const REASON_MOST = 1000;
 
 export const CASE_BODY_MOST = 3 * TEXT_MOST;
 
+type Stated = {
+	readonly takes: readonly string[];
+	readonly lane: "instances" | "evals" | "journal" | undefined;
+	readonly authority: "engineer" | "person";
+};
+
+export const ACTS = {
+	end: {
+		takes: ["id", "state", "head", "reason"],
+		lane: "instances",
+		authority: "engineer",
+	},
+	resume: {
+		takes: ["id", "state", "head"],
+		lane: "instances",
+		authority: "engineer",
+	},
+	run: {
+		takes: ["eval", "case", "point", "change"],
+		lane: "evals",
+		authority: "engineer",
+	},
+	accept: {
+		takes: ["eval", "run", "runSeen", "resultSeen"],
+		lane: "evals",
+		authority: "engineer",
+	},
+	case: {
+		takes: ["eval", "id", "name", "head", "outcome"],
+		lane: "evals",
+		authority: "engineer",
+	},
+	stop: { takes: ["eval", "act"], lane: undefined, authority: "engineer" },
+	resumeHeld: {
+		takes: ["agentType", "shown"],
+		lane: "journal",
+		authority: "engineer",
+	},
+	migrate: {
+		takes: ["target", "shown"],
+		lane: "journal",
+		authority: "engineer",
+	},
+	reprice: {
+		takes: ["since", "until", "model", "adapter", "reason", "shown"],
+		lane: "journal",
+		authority: "engineer",
+	},
+	refold: { takes: ["shown"], lane: "journal", authority: "engineer" },
+} as const satisfies Record<string, Stated>;
+
+export type ActName = keyof typeof ACTS;
+
+const isAct = (name: string): name is ActName => Object.hasOwn(ACTS, name);
+
+export const laneOf = (name: string): Stated["lane"] =>
+	isAct(name) ? ACTS[name].lane : undefined;
+
 export const bodyMost = (name: string): number =>
 	name === "case" ? CASE_BODY_MOST : TEXT_MOST;
 
-const TAKES = {
-	end: ["id", "state", "head", "reason"],
-	resume: ["id", "state", "head"],
-	run: ["eval", "case", "point", "change"],
-	accept: ["eval", "run", "runSeen", "resultSeen"],
-	stop: ["eval"],
-	case: ["eval", "id", "name", "head", "outcome"],
-} as const;
-
-export type ActName = keyof typeof TAKES;
-
 export type ActAnswer = {
-	readonly status: 200 | 400 | 409;
+	readonly status: 200 | 202 | 400 | 409;
 	readonly line: string;
+	readonly over?: Promise<void>;
 };
 
-export type Act = (body: string) => Promise<ActAnswer>;
+export type Caller = { readonly by: string | undefined };
+
+export type Act = (body: string, caller: Caller) => Promise<ActAnswer>;
 
 export type Seen = { readonly state: string; readonly head: number };
 
@@ -68,7 +118,7 @@ const HEAD = /^(?:0|[1-9][0-9]{0,14})$/;
 
 const STRING = /"(?:[^"\\]|\\.)*"/g;
 
-const LINE_BREAK = /[\p{Cc}\p{Zl}\p{Zp}]/u;
+export const LINE_BREAK = /[\p{Cc}\p{Zl}\p{Zp}]/u;
 
 const CONTENT = /^(?:none|[0-9a-f]{64})$/;
 
@@ -76,8 +126,8 @@ export function fieldsOf(
 	name: ActName,
 	text: string,
 ): Readonly<Record<string, string>> | string {
-	const takes: readonly string[] = TAKES[name];
-	const each = `${name} takes ${takes.join(" and ")}, each a string`;
+	const takes: readonly string[] = ACTS[name].takes;
+	const each = `${name} takes ${takes.join(name === "stop" ? " or " : " and ")}, each a string`;
 	let body: unknown;
 	try {
 		body = JSON.parse(text);
@@ -98,6 +148,19 @@ export function fieldsOf(
 	return Object.fromEntries(given) as Record<string, string>;
 }
 
+export const reasonRefused = (
+	name: ActName,
+	reason: string,
+	what: string,
+): string | undefined =>
+	reason.trim() === ""
+		? `${name} takes a reason: why it is ${what}`
+		: [...reason].length > REASON_MOST
+			? `the reason takes at most ${REASON_MOST} characters`
+			: LINE_BREAK.test(reason)
+				? "the reason is one line"
+				: undefined;
+
 export function actAsked(name: "end" | "resume", text: string): Asked | string {
 	const read = fieldsOf(name, text);
 	if (typeof read === "string") return read;
@@ -111,11 +174,7 @@ export function actAsked(name: "end" | "resume", text: string): Asked | string {
 	const seen = { id, state, head: Number(head) };
 	if (name === "resume") return { ...seen, reason: "" };
 	const reason = read.reason ?? "";
-	if (reason.trim() === "") return "end takes a reason: why it is ended";
-	if ([...reason].length > REASON_MOST)
-		return `the reason takes at most ${REASON_MOST} characters`;
-	if (LINE_BREAK.test(reason)) return "the reason is one line";
-	return { ...seen, reason };
+	return reasonRefused("end", reason, "ended") ?? { ...seen, reason };
 }
 
 export const actsOf = (
@@ -134,7 +193,6 @@ export type ActsStart = {
 	readonly url: string;
 	readonly seen: (id: string) => Promise<Seen | null | string>;
 	readonly rules: () => Rules;
-	readonly by: string | undefined;
 	readonly said: (line: string) => void;
 };
 
@@ -158,28 +216,28 @@ export function instanceActs(start: ActsStart): Record<"end" | "resume", Act> {
 		return { status: 200, line };
 	};
 	return {
-		end: async (text) => {
+		end: async (text, { by }) => {
 			const asked = actAsked("end", text);
 			if (typeof asked === "string") return { status: 400, line: asked };
 			const away = await moved(start, asked);
 			if (away !== undefined) return { status: 409, line: away };
 			const answer = await endAnswer(
 				asked.id,
-				{ by: start.by, reason: asked.reason },
+				{ by, reason: asked.reason },
 				start.url,
 			);
 			return answer.code === 0
 				? done(lineOf(answer.stdout))
 				: { status: 409, line: lineOf(answer.stderr) };
 		},
-		resume: async (text) => {
+		resume: async (text, { by }) => {
 			const asked = actAsked("resume", text);
 			if (typeof asked === "string") return { status: 400, line: asked };
 			const away = await moved(start, asked);
 			if (away !== undefined) return { status: 409, line: away };
 			const answer = await resumeAnswer(
 				asked.id,
-				{ by: start.by },
+				{ by },
 				start.url,
 				start.rules(),
 			);
@@ -197,6 +255,7 @@ export type EvalActsStart = {
 	readonly said: (line: string) => void;
 	readonly wrote: (text: string) => void;
 	readonly told: () => void;
+	readonly stopAct?: (act: string) => ActAnswer;
 	readonly signals?: Signals | undefined;
 	readonly spawner?: Spawner | undefined;
 };
@@ -245,8 +304,6 @@ export function stoppable(outer: Signals | undefined): {
 		},
 	};
 }
-
-export const ALONGSIDE: readonly ActName[] = ["stop"];
 
 export function evalActs(
 	start: EvalActsStart,
@@ -385,6 +442,10 @@ export function evalActs(
 		stop: async (text) => {
 			const read = fieldsOf("stop", text);
 			if (typeof read === "string") return { status: 400, line: read };
+			if (read.act !== undefined && start.stopAct !== undefined)
+				return read.eval === undefined
+					? start.stopAct(read.act)
+					: { status: 400, line: "stop takes eval or act, not both" };
 			const e = declaredAs("stop", read.eval, start.declared());
 			if (typeof e === "string") return { status: 400, line: e };
 			const run = going;
@@ -404,7 +465,6 @@ export function evalActs(
 
 export type CaseStart = {
 	readonly root: string;
-	readonly by?: string | undefined;
 	readonly seen: (id: string) => Promise<RowSeen | null | string>;
 	readonly history: (id: string) => Promise<CaseHistory>;
 	readonly declared: () => readonly DeclaredEval[];
@@ -465,7 +525,7 @@ export function caseAct(start: CaseStart): Record<"case", Act> {
 		line,
 	});
 	return {
-		case: async (text) => {
+		case: async (text, { by }) => {
 			const read = fieldsOf("case", text);
 			if (typeof read === "string") return refused(400, read);
 			const e = declaredAs("case", read.eval, start.declared());
@@ -506,7 +566,7 @@ export function caseAct(start: CaseStart): Record<"case", Act> {
 					`${id} moved since the page read it at seq ${head}: it is at seq ${got.shown.head}; nothing written, read it again`,
 				);
 			const written = historyText(
-				start.by === undefined ? got.history : { ...got.history, by: start.by },
+				by === undefined ? got.history : { ...got.history, by },
 			);
 			const place = casePlace(start.root, e, dir, name);
 			if (typeof place === "string") return refused(409, place);

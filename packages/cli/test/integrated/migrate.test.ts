@@ -7,6 +7,7 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
+import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +27,7 @@ import { Effect, Schema } from "effect";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { withTestDatabase } from "../../../flow/test/database.js";
 import { ROWS_PAGE } from "../../src/journal-rows.js";
-import { flowMigrated } from "../../src/migrate.js";
+import { flowMigrated, migrateCode, migrateText } from "../../src/migrate.js";
 import { packRelease } from "../release.js";
 
 const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -181,6 +182,14 @@ const everyFact = (url: string) =>
 		(store) => store.sql`SELECT entity_id, seq, payload::text FROM facts
 			ORDER BY entity_id, seq`,
 	);
+
+const freePort = () =>
+	new Promise<number>((resolve) => {
+		const server = createServer().listen(0, "127.0.0.1", () => {
+			const { port } = server.address() as AddressInfo;
+			server.close(() => resolve(port));
+		});
+	});
 
 const line = (name: string, said: string) =>
 	`${said} ${id(name)} from version "1" to "2" as ${id(name)}#2: carries create, price; first asks for step check; not reached: step price`;
@@ -375,6 +384,124 @@ test(
 	CASE_MS,
 );
 
+test(
+	"the observatory's server runs the project's commands in processes of their own: what they answer agrees with the act that follows, and the journal says who asked",
+	async () => {
+		await withTestDatabase(async (url) => {
+			await waiting(url, ["a", "b", "bad"]);
+			const view = spawn(
+				join(project, "node_modules/.bin/psytogen"),
+				[
+					...["view", "--port", String(await freePort())],
+					...["--database", url, "--by", "user:ops"],
+				],
+				{ cwd: project, stdio: ["ignore", "pipe", "inherit"] },
+			);
+			try {
+				const opened = await new Promise<URL>((resolve, reject) => {
+					let said = "";
+					view.once("error", reject);
+					view.once("close", () => reject(new Error(said)));
+					view.stdout.on("data", (text) => {
+						said += text;
+						const [address] = /http:\/\/\S+/.exec(said) ?? [];
+						if (address !== undefined && said.includes("Ctrl-C"))
+							resolve(new URL(address));
+					});
+				});
+				const at = opened.origin;
+				const headers = {
+					cookie: `psytogen-view-${opened.port}=${opened.searchParams.get("token")}`,
+				};
+				// biome-ignore lint/suspicious/noExplicitAny: a read's JSON
+				const read = async (path: string): Promise<any> =>
+					(await fetch(`${at}/api/shop/${path}`, { headers })).json();
+				const act = async (name: string, body: object) =>
+					(
+						await fetch(`${at}/api/shop/act/${name}`, {
+							method: "POST",
+							body: JSON.stringify(body),
+							headers: {
+								...headers,
+								"content-type": "application/json",
+								origin: at,
+								"sec-fetch-site": "same-origin",
+							},
+						})
+					).status;
+				const ended = async () => {
+					await expect
+						.poll(async () => (await read("acting")).state, {
+							timeout: COMMAND_MS,
+							interval: 200,
+						})
+						.toBe("ended");
+					return read("acting");
+				};
+				const before = await everyFact(url);
+				const dry = await read(`migrate?target=${FLOW}`);
+				expect(dry).toMatchObject({
+					state: "read",
+					read: {
+						code: 1,
+						count: 2,
+						refused: 1,
+						data: { applied: false, flows: [{ flow: FLOW, version: "2" }] },
+					},
+				});
+				expect((await read("versions")).read.data.flows).toMatchObject([
+					{ flow: FLOW, versions: [{ version: "1", open: 3 }] },
+				]);
+				expect((await read("plan")).read).toMatchObject({
+					code: 1,
+					data: { verdict: "stops" },
+				});
+				expect((await read("reprice")).read).toMatchObject({
+					count: 0,
+					data: { applied: false, read: 0 },
+				});
+				expect((await read("drift")).read.data.changed).toContain(FLOW_FILE);
+				expect((await read("deploy")).read).toEqual({
+					last: null,
+					pause: null,
+					servers: null,
+				});
+				expect(await everyFact(url)).toEqual(before);
+
+				expect(await act("migrate", { target: FLOW, shown: "2" })).toBe(202);
+				expect(await ended()).toMatchObject({
+					done: 2,
+					refused: 1,
+					by: "user:ops",
+					data: { applied: true },
+				});
+				await withStore(url, (store) =>
+					Effect.gen(function* () {
+						expect((yield* store.load(id("a"))).at(-1)?.payload).toMatchObject({
+							type: "flow_closed",
+							by: "user:ops",
+						});
+						yield* store.sql`DELETE FROM instances WHERE id = ${id("bad")}::text`;
+					}),
+				);
+				expect((await read("refold")).read).toMatchObject({
+					code: 1,
+					count: 1,
+					data: { corrected: 0 },
+				});
+				expect(await act("refold", { shown: "1" })).toBe(202);
+				expect(await ended()).toMatchObject({ act: "refold", done: 1 });
+				expect((await read("refold")).read.count).toBe(0);
+			} finally {
+				view.kill("SIGTERM");
+				if (view.exitCode === null && view.signalCode === null)
+					await new Promise((resolve) => view.once("close", resolve));
+			}
+		});
+	},
+	CASE_MS,
+);
+
 test("a journal that cannot be read stops a flow's run once one was tried: what was migrated is said, exit 1, the password in no line", async () => {
 	await withTestDatabase(async (url) => {
 		await waiting(url, ["a", "b", "c"]);
@@ -404,14 +531,15 @@ test("a journal that cannot be read stops a flow's run once one was tried: what 
 					})),
 			),
 		);
-		expect(answer.code).toBe(1);
-		expect(answer.stdout).toMatch(
+		const { stdout, stderr } = migrateText(answer, true);
+		expect(migrateCode(answer)).toBe(1);
+		expect(stdout).toMatch(
 			/^migrated Order\.fulfil:a .*\nmigrated 1 of Order\.fulfil's open instances of another version than "2"; stopped, the rest not read\n$/,
 		);
-		expect(answer.stderr).toMatch(
+		expect(stderr).toMatch(
 			/^psytogen: migrate: cannot read the journal: .*\n$/,
 		);
-		expect(answer.stderr).not.toContain("hunter2");
+		expect(stderr).not.toContain("hunter2");
 	});
 });
 

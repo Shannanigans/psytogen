@@ -8,14 +8,18 @@ import { expect, test, vi } from "vitest";
 import { withTestDatabase } from "../../../flow/test/database.js";
 import { deployCommand } from "../../src/deploy.js";
 import {
+	type DeployStanding,
+	deployStanding,
+	REPLACED_WITHIN,
+	serversOf,
+	stepsNamed,
+} from "../../src/deploys.js";
+import {
 	databasePause,
 	endSteps,
 	keepTurn,
 	makeDeploys,
 	moveDeploy,
-	REPLACED_WITHIN,
-	serversOf,
-	stepsNamed,
 	takeTurn,
 } from "../../src/pause.js";
 
@@ -194,4 +198,69 @@ test("a project's first deploy that pauses at once still pauses a server that ha
 		out.mockRestore();
 		vi.unstubAllEnvs();
 	}
+});
+
+test("a deploy's standing is read on a connection that can write nothing, its tables made or not: who a pause holds, the migration it waits on, a deploy whose turn lapsed, and no server's row added", async () => {
+	await withTestDatabase((url) =>
+		Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { sql } = yield* postgresStore(url);
+					const reads = yield* postgresStore(
+						`${url}?options=${encodeURIComponent("-c default_transaction_read_only=on")}`,
+					);
+					const held = ({ last, pause, servers }: DeployStanding) => [
+						last?.state,
+						pause?.holds,
+						pause?.without,
+						servers?.heard,
+					];
+					const standing = Effect.map(deployStanding(reads.sql), held);
+					const lapse = sql`UPDATE psytogen_deploy.deploys SET until = clock_timestamp()`;
+					expect(yield* deployStanding(reads.sql)).toEqual({
+						last: null,
+						pause: null,
+						servers: null,
+					});
+					yield* makeDeploys(sql);
+					const id = crypto.randomUUID();
+					yield* takeTurn(sql, id, "a", "2_b");
+					expect(yield* standing).toEqual([
+						"planning",
+						undefined,
+						undefined,
+						0,
+					]);
+					yield* moveDeploy(sql, "paused", id);
+					expect(yield* standing).toEqual([
+						"paused",
+						"every server",
+						undefined,
+						0,
+					]);
+					yield* lapse;
+					expect(yield* standing).toEqual(["lapsed", undefined, undefined, 0]);
+					yield* sql`UPDATE psytogen_deploy.deploys SET until = clock_timestamp() + interval '1 minute'`;
+					yield* moveDeploy(sql, "done", id);
+					expect(yield* standing).toEqual([
+						"done",
+						"servers started before it",
+						undefined,
+						0,
+					]);
+					yield* lapse;
+					yield* sql`CREATE TABLE _prisma_migrations
+						(migration_name text, finished_at timestamptz, rolled_back_at timestamptz)`;
+					yield* sql`INSERT INTO _prisma_migrations VALUES ('2_b', now(), NULL)`;
+					expect(yield* standing).toEqual([
+						"done",
+						"servers without the migration",
+						"2_b",
+						0,
+					]);
+					expect(yield* sql`SELECT FROM psytogen_deploy.servers`).toEqual([]);
+				}),
+			),
+		),
+	);
 });

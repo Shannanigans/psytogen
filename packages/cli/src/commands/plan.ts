@@ -1,12 +1,14 @@
+import { TEXT_OR_JSON, type TextOrJson } from "../inputs.js";
 import { runPlan } from "../run.js";
 import type { CommandRecord } from "./index.js";
-import { UsageError } from "./parse.js";
+import { oneOf, UsageError } from "./parse.js";
 
 export type PlanParsed = {
 	help: false;
 	command: "plan";
 	root: string;
 	database: string | undefined;
+	format: TextOrJson;
 	leaveWaiting: readonly string[];
 	safeChanges: readonly string[];
 	stayPaused: string | undefined;
@@ -19,6 +21,7 @@ export const planCommand = {
 	summary: "what a deploy of this code would meet, and whether it may go ahead",
 	options: [
 		"database",
+		"format",
 		"leave-waiting",
 		"safe-change",
 		"stay-paused",
@@ -45,6 +48,7 @@ export const planCommand = {
 			command: "plan",
 			root,
 			database: values.database,
+			format: oneOf("format", values.format ?? "text", TEXT_OR_JSON),
 			leaveWaiting: values["leave-waiting"] ?? [],
 			safeChanges: values["safe-change"] ?? [],
 			stayPaused: values["stay-paused"],

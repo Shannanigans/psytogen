@@ -294,7 +294,7 @@ describe("an option a command does not take", () => {
 			"psytogen: --kind does not apply to trace; it applies to new, add surface and add client\n",
 		);
 		expect(await refusalOf(["new", "shop", "--format", "json"])).toBe(
-			"psytogen: --format does not apply to new; it applies to check, map, diff, drift, trace and versions\n",
+			"psytogen: --format does not apply to new; it applies to check, map, diff, drift, trace, versions, resume, migrate, refold, reprice and plan\n",
 		);
 		expect(
 			await refusalOf(["add", "flow", "Orders.place", "--database", "x"]),

@@ -48,6 +48,7 @@ import {
 	latestFacts,
 	latestOfKind,
 	MESSAGE_WAIT,
+	noJournal,
 	OPEN_STATES,
 	type OpenState,
 	type Outbox,
@@ -58,6 +59,7 @@ import {
 	recipientIn,
 	recipientOf,
 	recordHistoryWithin,
+	runService,
 	type Span,
 	type StoreError,
 	SWEEP_INTERVAL,
@@ -83,6 +85,8 @@ import {
 import { Cause, Duration, Effect, Exit, Fiber, Stream } from "effect";
 import { hasJournal, journalUrl, projectDatabase } from "./journal-location.js";
 import { openJournal, unreadableLine } from "./journal-read.js";
+import { AS_NOBODY } from "./served.js";
+import { deployed } from "./services/deployed.js";
 import { redact } from "./text.js";
 import type { RowSeen } from "./view-acts.js";
 import type { Read, ReadAnswer } from "./view-server.js";
@@ -177,6 +181,7 @@ const DOORS = {
 	history: { takes: ["id"], asked: historyAsked },
 	inbox: { takes: ["party", "before", "limit"], asked: inboxAsked },
 	flowsAt: { takes: ["parties"], asked: flowsAtAsked },
+	deploy: NOTHING,
 	database: NOTHING,
 } satisfies Record<string, Door<object>>;
 
@@ -1096,6 +1101,7 @@ export type Running = {
 	url: string | undefined;
 	seen(id: string): Promise<RowSeen | null | string>;
 	history(id: string): Promise<CaseHistory>;
+	held(flow: string): Promise<number | string>;
 	close(): Promise<void>;
 };
 
@@ -1139,6 +1145,14 @@ export async function openRunning(start: RunningStart): Promise<Running> {
 		return Exit.isSuccess(exit)
 			? readAs(exit.value)
 			: failedAs(lineOf(Cause.squash(exit.cause)));
+	};
+	const standing = async () => {
+		if (!journal) return failedAs(NO_JOURNAL);
+		if (url === undefined) return failedAs(NONE_FOUND);
+		const read = await Effect.runPromise(
+			runService(deployed, { database: readOnly(url) }, AS_NOBODY, noJournal),
+		);
+		return read.state === "failed" ? failedAs(redact(read.line, url)) : read;
 	};
 	const caseHistory = async (id: string): Promise<CaseHistory> => {
 		const read = await answer((opened) =>
@@ -1370,6 +1384,10 @@ export async function openRunning(start: RunningStart): Promise<Running> {
 						? pageOf(query, everyInbox, factAt)
 						: json(await answer((opened) => inboxPage(opened, query))),
 			),
+			deploy: once(
+				(query) => door("deploy", query),
+				async () => json(await standing()),
+			),
 			database: once(
 				(query) => door("database", query),
 				async () => json(await status()),
@@ -1385,6 +1403,17 @@ export async function openRunning(start: RunningStart): Promise<Running> {
 				: { state: row.state, head: row.head, flow: row.flow };
 		},
 		history: caseHistory,
+		held: async (flow) => {
+			const read = await answer((opened) =>
+				heldCounts(opened, { flow, limit: HELD_COUNT_MOST }),
+			);
+			if (read.state === "failed") return read.line;
+			const { reasons, none } = read.read;
+			return [...Object.values(reasons), none].reduce(
+				(sum, { count }) => sum + count,
+				0,
+			);
+		},
 		close: async () => {
 			closed = true;
 			clearTimeout(gathered);

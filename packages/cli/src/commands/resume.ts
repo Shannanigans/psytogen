@@ -1,7 +1,8 @@
+import { TEXT_OR_JSON, type TextOrJson } from "../inputs.js";
 import { personIn } from "../resume.js";
 import { runResume } from "../run.js";
 import type { CommandRecord } from "./index.js";
-import { oneFlowId, UsageError } from "./parse.js";
+import { oneFlowId, oneOf, UsageError } from "./parse.js";
 
 export type ResumeParsed = {
 	help: false;
@@ -9,6 +10,7 @@ export type ResumeParsed = {
 	target: string;
 	by: string | undefined;
 	database: string | undefined;
+	format: TextOrJson;
 };
 
 export const resumeCommand = {
@@ -16,8 +18,8 @@ export const resumeCommand = {
 	summary:
 		"resume a held flow instance, or an agent type's, recording who resumed",
 	usage:
-		"psytogen resume <flow id>|<Module>.<agent type> [--by user:<id>] [--database <url>]",
-	options: ["by", "database"],
+		"psytogen resume <flow id>|<Module>.<agent type> [--by user:<id>] [--database <url>] [--format text|json]",
+	options: ["by", "database", "format"],
 	parse(values, args): ResumeParsed {
 		const [target, ...more] = args;
 		if (target === undefined || more.length > 0) {
@@ -34,6 +36,7 @@ export const resumeCommand = {
 			target,
 			by: values.by,
 			database: values.database,
+			format: oneOf("format", values.format ?? "text", TEXT_OR_JSON),
 		};
 	},
 	run: runResume,

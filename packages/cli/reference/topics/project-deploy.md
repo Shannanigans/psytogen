@@ -107,6 +107,12 @@ database's address.
   *Where the new version never starts*.
 - A server learns whether it is paused before it serves anybody: one that the
   database does not answer that waits as it starts, asking each second.
+- `@psytogen/runtime/deploys`' `deployStanding` reads all of it and writes
+  nothing, by the one rule a server asks by: the last deploy and its state,
+  `lapsed` where its turn ran out as it planned or paused; the pause that
+  stands, whom it `holds` and the migration it waits on; and the servers heard.
+  It is what `psytogen view`'s server answers at `deploy`
+  ([view](../commands/view.md)).
 - The operator ends every deploy and pause at once, a deploy still running its
   steps stopped within 5 s and a statement under way ended:
   `node backend/deploy/pause.ts end`.

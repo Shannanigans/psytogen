@@ -94,7 +94,7 @@ describe("psytogen check on Psytogen's own repository", {
 		]);
 	});
 
-	test("the reader read the service packages/cli: every command of cli but eval and view offers one of its services, view none since its page reads four, the themes, the base commit, the map at a commit or in a worktree, and the worktrees, each on the map and reaching its own gateway, each service read whole, and no other module holds a command, service, template, flow, eval or gateway, and cli's gateways are those its services reach, none reading configuration; the seven modules in their two layers and the imports between them; each opt-out marks a line the layer rule cannot check", async () => {
+	test("the reader read the service packages/cli: every command of cli but eval and view offers one of its services, view none since its page reads five, the themes, the base commit, the map at a commit or in a worktree, the worktrees, and how its deploys stand, each on the map and reaching its own gateway, each service read whole, and no other module holds a command, service, template, flow, eval or gateway, and cli's gateways are those its services reach, none reading configuration; the seven modules in their two layers and the imports between them; each opt-out marks a line the layer rule cannot check", async () => {
 		const { output, manifest } = mapped;
 		expect([output.options.service, output.options.reader]).toEqual([
 			"packages/cli",
@@ -107,7 +107,11 @@ describe("psytogen check on Psytogen's own repository", {
 		expect(
 			manifest.modules.map((m) => [m.name, m.layer, m.imports ?? []]),
 		).toEqual([
-			["cli", "edge", ["flow", "generator", "mapper", "observatory"]],
+			[
+				"cli",
+				"edge",
+				["flow", "generator", "mapper", "observatory", "runtime"],
+			],
 			["flow", "core", ["mapper"]],
 			["generator", "edge", ["flow", "mapper"]],
 			["mapper", "core", []],
@@ -125,7 +129,7 @@ describe("psytogen check on Psytogen's own repository", {
 			commands.filter((c) => c.offers === undefined || !services.has(c.offers)),
 		).toEqual(commands.filter((c) => c.name === "eval" || c.name === "view"));
 		expect(
-			["themes", "against", "mapAt", "worktrees"].map(
+			["themes", "against", "mapAt", "worktrees", "deployed"].map(
 				(name) => (cli?.services ?? []).find((s) => s.name === name)?.gateways,
 			),
 		).toEqual([
@@ -133,6 +137,7 @@ describe("psytogen check on Psytogen's own repository", {
 			["cli.commitNamed"],
 			["cli.sideRead"],
 			["cli.databasesNamed", "cli.worktreesListed"],
+			["cli.deployStood"],
 		]);
 		expect(
 			(cli?.services ?? []).filter(

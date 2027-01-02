@@ -14,6 +14,7 @@ import {
 	unreadableLine,
 } from "../journal-read.js";
 import { type AdapterFiles, adapterRates } from "../pipeline.js";
+import { tellProgress } from "../progress.js";
 import { type RepriceAnswer, type RepriceAsked, tally } from "../reprice.js";
 
 const instant = (value: string | undefined) =>
@@ -105,6 +106,7 @@ export const callsRepriced = gateway(
 						adapter,
 						apply: reason,
 						wrote: (corrections) => {
+							tellProgress({ done: corrections - written, refused: 0 });
 							written = corrections;
 						},
 					},

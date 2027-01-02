@@ -1089,7 +1089,22 @@ is [trace](trace.md)'s and [history](history.md)'s.
 
 ## Acts
 
-The page carries six acts, each opened by a capital key and asking first.
+Every act is in one table, `ACTS` of `packages/cli/src/view-acts.ts`: the body
+it takes, its lane, and whose authority it acts with, an engineer's or a signed
+in person's. Each is an engineer's today, whoever can open the database, and
+its caller, `--by`, is handed to each call. Two acts of one lane exclude each
+other, the second refused 409, nothing run; acts of two lanes run side by side,
+fenced by the engine as two shells' are; a stop is in no lane:
+
+| lane | acts |
+|---|---|
+| `instances` | `end`, `resume` |
+| `evals` | `run`, `accept`, `case` |
+| `journal` | `resumeHeld`, `migrate`, `reprice`, `refold` |
+| none | `stop` |
+
+The page carries the six of them that are not the `journal` lane's, each opened
+by a capital key and asking first.
 Two are on an instance, from Instances' selected row or the Instance screen: `R`
 resumes a held one, as `psytogen resume` does, and `E` ends one that is not
 over, as `psytogen end` does, with a reason. Which acts a row offers is the
@@ -1121,7 +1136,7 @@ committed and a run file it wrote stays whole, read interrupted where its cell
 had not ended; once sent, the head says `stopping …` until the run's own answer,
 `<eval> was stopped (exit 130)`.
 
-An act is `POST /api/<project>/act/<end|resume|run|accept|stop|case>`, its
+An act is `POST /api/<project>/act/<name>`, its
 body a JSON object of strings of at most 4,096 bytes (`TEXT_MOST`), a case's
 12,288 (`CASE_BODY_MOST`, three times it: an act's own and twice the outcome's,
 each of its bytes at most two in JSON). End's and resume's: the
@@ -1140,12 +1155,11 @@ holding a control character or a line or paragraph separator, each 400 in one
 line. Run's: `eval`, the eval's declared `<Module>.<eval>`, and `point` and
 `change`, names its file declares; accept's: `eval`, `run`, the run's file as
 `evalRuns` names it, and `runSeen` and `resultSeen`, the run file's and the
-committed result's content as the page read them; stop's: `eval`; any other is
-400 in one line. One act runs at a time, a run until it answers; a second
-meanwhile is 409, but for a stop, which is asked while a run runs. `offers`
-names end and resume only where a database is found, run, accept and stop
-always, and `by`, who end and resume record. `GET` or `HEAD` on an act is 405,
-and `POST` anywhere else.
+committed result's content as the page read them; stop's: `eval`, or `act`, an
+act on many; any other is 400 in one line. A lane is held until its act answers,
+or, for an act on many, until it is over. `offers` names the acts that write a
+database only where one is found, run, accept and stop always, and `by`, whom
+an act records. `GET` or `HEAD` on an act is 405, and `POST` anywhere else.
 
 A page on another port of `127.0.0.1` is same-site, and a cookie names no port,
 so the browser sends the run's cookie with what that page asks; but every such
@@ -1175,9 +1189,9 @@ resume of a flow not held. Its answer is `{ "line": "…" }`, 200 with the line
 the command prints, which `view` also prints on its standard output, or 409 with
 the refusal, its URL, user and password taken out; the page says the answer in
 one line and reads the screen again, or draws the refusal in the dialog, which
-then only closes. One `view` runs one act at a time; an act of another process
-at once, a shell's `psytogen resume` beside the page's end, is fenced by the
-engine alone, as [resume](resume.md) says.
+then only closes. An act of another process at once, a shell's `psytogen
+resume` beside the page's end, is fenced by the engine alone, as
+[resume](resume.md) says.
 
 Run and accept find the eval by its declared name in the latest mapping, the
 point and change by the names it declares and the run by a file `readEvalRun`
@@ -1251,6 +1265,64 @@ saying so. It writes the working tree alone, nothing committed, and its
 line, `added cases/<name>.history.json[ and its outcome] to <eval>; nothing
 committed`, never holds the outcome's words; the page's events stream is
 told `evals`, and the cases' watch re-maps.
+
+### Acts on many
+
+Four act on as many instances, calls or rows as there are, each by running the
+project's own command in a process of its own (below): `resumeHeld`, every held
+instance of an `agentType`, as `psytogen resume <Module>.<agent type>`;
+`migrate`, a `target`, a flow or an instance's id, as `psytogen migrate <target>
+--apply`; `reprice`, the calls `since`, `until`, `model` and `adapter` choose,
+with the `reason` it takes, as `psytogen reprice --apply`; and `refold`. No
+screen asks them yet.
+
+Each takes `shown` too, in digits: how many the page showed it would touch, the
+`count` of its dry read, or for `resumeHeld` the sum of `heldCounts`. It counts
+them again first, and where there are more, or none, writes nothing. Fewer goes
+on, since instances move while a person reads. A count `heldCounts` cuts short
+is as long here, so the page that shows `1,000 and more` asks for them all.
+
+It is answered 202 as it begins, `<the act> has begun`, and holds its lane
+until it is over. How far it is, is the read `acting`, the last one asked of
+this `view` or `null`, and the events stream says `acting` as it moves, twice a
+second at most: its `act`, `words`, `by`, `began` and `shown`, its `state`, how
+many are `done` and `refused`, its `line` once it is over, and then its
+command's `data`, each list of it cut to its first 100.
+
+| `state` | |
+|---|---|
+| `counting`, `writing`, `stopping` | it is going |
+| `ended` | its command read every one, some perhaps refused |
+| `refused` | more than was shown, or none: nothing written |
+| `failed` | its command could not go on |
+| `stopped` | a stop, or `view` ending, ended it |
+
+`stop` with `act` sends the command `SIGTERM`, and `SIGKILL` 5 s after: each
+instance, call or row is a transaction of its own, so what was written stays
+and the rest is as it was, and the act asked again finds the rest. `refold`
+tells no count until it ends. `resumeHeld` and `migrate` record the caller as
+the command's `--by`; a correction of a cost records its reason and nobody, and
+a row folded again no fact, so for these two `view`'s own output alone says who
+asked.
+
+### The commands its server runs
+
+These reads answer what a command's `--format json` writes: `versions`, `plan`
+and `drift`, which take no query; and, dry, `migrate?target=`,
+`reprice?since=&until=&model=&adapter=` and `refold`. Each answer is the
+command's exit `code`, 0 or 1, and its `data`, its lists of instances and rows
+cut to their first 100; the three dry ones add `count`, what applying would
+touch, and `refused`. A refusal is a `failed` line, the command's own.
+
+The command is this command line's own binary, run in the service's directory
+in a child process, so the project's code it loads is never in the server, and
+reads its database on a connection that can write nothing. What the project's
+code prints is passed over. One asked again while it runs is run once. It is
+stopped at 240 s, before a browser gives up on it, and at 64 MiB of output; an
+act's own has no such bound of time. `deploy` runs no command: the server reads
+it, by the service `deployed`, on a connection of its own that can write
+nothing: the last deploy, the pause that stands and the servers heard ([a
+project's deployment](../topics/project-deploy.md#the-pause)).
 
 See also: [check](check.md), [map](map.md),
 [mapping options](../topics/mapping-options.md),

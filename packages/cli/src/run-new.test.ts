@@ -609,7 +609,7 @@ describe("psytogen new", () => {
 		[
 			"--format on new",
 			["new", "demo", "--format", "json"],
-			"--format does not apply to new; it applies to check, map, diff, drift, trace and versions",
+			"--format does not apply to new; it applies to check, map, diff, drift, trace, versions, resume, migrate, refold, reprice and plan",
 		],
 		[
 			"--out on new",

@@ -21,6 +21,7 @@ import { Cause, Effect, Exit, type Scope } from "effect";
 import { openJournal, unreadable } from "./journal-read.js";
 import { RESUMES, type Retries } from "./journal-resume.js";
 import { eachOpenRow } from "./journal-rows.js";
+import { tellProgress } from "./progress.js";
 import { reached } from "./segments.js";
 import { refusalText, served } from "./served.js";
 import { resume } from "./services/resume.js";
@@ -39,14 +40,27 @@ export type Rules = {
 	readonly standing: readonly string[];
 };
 
+export type Resumed = {
+	readonly id: string;
+	readonly segment: string;
+	readonly seq?: number | undefined;
+};
+
+export type ResumedRun = {
+	readonly resumed: readonly Resumed[];
+	readonly refused: readonly { readonly id: string; readonly reason: string }[];
+	readonly stopped?: string;
+};
+
 export type ResumeAnswer =
-	| { readonly code: 0; readonly stdout: string }
+	| { readonly code: 0; readonly stdout: string; readonly run: ResumedRun }
 	| { readonly code: 2; readonly stderr: string };
 
 export type AgentTypeResumeAnswer = {
 	readonly code: 0 | 1 | 2;
 	readonly stdout: string;
 	readonly stderr: string;
+	readonly run?: ResumedRun;
 };
 
 export const personIn = (by: string): string | undefined => {
@@ -99,14 +113,10 @@ const callingOf = (by: string | undefined): Calling => {
 };
 
 const resumedLine = (
-	flowId: string,
-	{
-		segment,
-		seq,
-	}: { readonly segment: string; readonly seq: number | undefined },
+	{ id, segment, seq }: Resumed,
 	by: string | undefined,
 ): string =>
-	`resumed ${reached(flowId, segment)}: retry ${seq === undefined ? "on its inbox" : `at inbox seq ${seq}`}${by === undefined ? "" : `, from ${by}`}\n`;
+	`resumed ${reached(id, segment)}: retry ${seq === undefined ? "on its inbox" : `at inbox seq ${seq}`}${by === undefined ? "" : `, from ${by}`}\n`;
 
 const resumedOn = (
 	store: Store,
@@ -135,6 +145,7 @@ const resumedOn = (
 		),
 		({ segment, after }) =>
 			Effect.map(store.load(inboxOf(flowId), { after }), (facts) => ({
+				id: flowId,
 				segment,
 				seq: facts.find(
 					(fact) =>
@@ -173,7 +184,11 @@ export async function resumeAnswer(
 	);
 	return answered === undefined
 		? { code: 2, stderr }
-		: { code: 0, stdout: resumedLine(flowId, answered.answer, by) };
+		: {
+				code: 0,
+				stdout: resumedLine(answered.answer, by),
+				run: { resumed: [answered.answer], refused: [] },
+			};
 }
 
 export async function agentTypeResumeAnswer(
@@ -204,10 +219,8 @@ export async function agentTypeResumeAnswer(
 			stderr: refusalText("resume", `${barred.reason}; next: ${barred.next}`),
 		};
 	}
-	let stdout = "";
-	let stderr = "";
-	let resumed = 0;
-	let refused = 0;
+	const resumed: Resumed[] = [];
+	const refused: ResumedRun["refused"][number][] = [];
 	const one = (store: Store, row: InstanceRead) =>
 		Effect.exit(
 			staleRefused(
@@ -227,8 +240,8 @@ export async function agentTypeResumeAnswer(
 				Effect.gen(function* () {
 					const exit = yield* one(store, row);
 					if (Exit.isSuccess(exit)) {
-						resumed += 1;
-						stdout += `${oneLine(resumedLine(row.id, exit.value, by).trimEnd())}\n`;
+						resumed.push(exit.value);
+						tellProgress({ done: 1, refused: 0 });
 						return;
 					}
 					const refusal = Cause.findErrorOption(exit.cause);
@@ -237,28 +250,44 @@ export async function agentTypeResumeAnswer(
 					if (refusal.value.kind !== "conflict") {
 						return yield* Effect.fail(refusal.value);
 					}
-					refused += 1;
-					stderr += refusalText("resume", oneLine(refusal.value.reason));
+					refused.push({ id: row.id, reason: oneLine(refusal.value.reason) });
+					tellProgress({ done: 0, refused: 1 });
 				}),
 			),
 		),
 	).pipe(Effect.catchTag("StoreError", unreadable(databaseUrl)));
 	const exit = await Effect.runPromiseExit(run);
-	let stopped = false;
-	if (Exit.isFailure(exit)) {
-		stopped = true;
-		const refusal = Cause.findErrorOption(exit.cause);
-		stderr +=
-			refusal._tag === "Some"
-				? refusalText("resume", oneLine(refusal.value.reason))
-				: `psytogen: ${redact(firstLineOf(Cause.squash(exit.cause)), databaseUrl)}\n`;
-	}
-	const tried = resumed + refused;
-	if (stopped && tried === 0) return { code: 2, stdout: "", stderr };
-	const count = `resumed ${resumed} of ${agentType}'s held instances${by === undefined ? "" : `, from ${by}`}${refused > 0 ? `; ${refused} not resumed` : ""}${stopped ? "; stopped, the rest not read" : tried === 0 ? ": none is held" : ""}\n`;
+	const failure = Exit.isFailure(exit) ? exit.cause : undefined;
+	const refusal =
+		failure === undefined ? undefined : Cause.findErrorOption(failure);
+	const stopped =
+		failure === undefined
+			? undefined
+			: refusal?._tag === "Some"
+				? oneLine(refusal.value.reason)
+				: redact(firstLineOf(Cause.squash(failure)), databaseUrl);
+	const stderr = [
+		...refused.map(({ reason }) => refusalText("resume", reason)),
+		...(stopped === undefined
+			? []
+			: [
+					refusal?._tag === "Some"
+						? refusalText("resume", stopped)
+						: `psytogen: ${stopped}\n`,
+				]),
+	].join("");
+	const tried = resumed.length + refused.length;
+	if (stopped !== undefined && tried === 0)
+		return { code: 2, stdout: "", stderr };
+	const count = `resumed ${resumed.length} of ${agentType}'s held instances${by === undefined ? "" : `, from ${by}`}${refused.length > 0 ? `; ${refused.length} not resumed` : ""}${stopped !== undefined ? "; stopped, the rest not read" : tried === 0 ? ": none is held" : ""}\n`;
 	return {
-		code: refused > 0 || stopped ? 1 : 0,
-		stdout: `${stdout}${count}`,
+		code: refused.length > 0 || stopped !== undefined ? 1 : 0,
+		stdout: `${resumed.map((one) => `${oneLine(resumedLine(one, by).trimEnd())}\n`).join("")}${count}`,
 		stderr,
+		run: {
+			resumed,
+			refused,
+			...(stopped === undefined ? {} : { stopped }),
+		},
 	};
 }
