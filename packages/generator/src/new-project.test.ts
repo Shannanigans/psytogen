@@ -1803,7 +1803,7 @@ describe("newProject: what to do next", () => {
 			"`docker compose logs setup`",
 			"`docker compose down`",
 			"`package.json`",
-			"`docker compose up -d --wait` again",
+			"`docker compose up -d --wait --force-recreate`",
 		]) {
 			expect(firstRun, said).toContain(said);
 		}

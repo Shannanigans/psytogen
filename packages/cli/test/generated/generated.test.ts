@@ -382,6 +382,15 @@ const CHOICES: readonly (readonly [file: string, from: string, to: string])[] =
 			'export const IMMUTABLE = "public, max-age=31536000, immutable";',
 			'export const IMMUTABLE = "public, max-age=604800, immutable";',
 		],
+		[
+			"backend/src/providers/env/env.ts",
+			`export const SITE_ORIGIN = Config.String("SITE_ORIGIN").pipe(
+	inDevelopment(PORT.pipe(Config.map((port) => \`http://127.0.0.1:\${port}\`))),`,
+			`export const SITE_ORIGIN = Config.URL("SITE_ORIGIN").pipe(
+	inDevelopment(
+		PORT.pipe(Config.map((port) => new URL(\`http://127.0.0.1:\${port}\`))),
+	),`,
+		],
 	];
 
 const scratch = mkdtempSync(join(tmpdir(), "psytogen-generated-it-"));
@@ -3246,7 +3255,7 @@ for (const kind of ["spa", "ssr"] as const) {
 
 		if (kind === "ssr")
 			test(
-				"with the modules' rules an admin's alone, the agents' role renamed, a chat ending reworded and the cache headers changed, the typecheck and every unit test pass",
+				"with the modules' rules an admin's alone, the agents' role renamed, a chat ending reworded, the cache headers changed and SITE_ORIGIN a URL, the typecheck and every unit test pass",
 				() => {
 					const env = environment(join(scratch, `${kind}-tmp`));
 					const root = join(scratch, kind);

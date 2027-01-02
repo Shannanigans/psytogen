@@ -22,9 +22,11 @@ sign-in trusts in development.
 A file saved here reloads it. `docker compose logs -f app` follows it,
 `docker compose logs setup` says why a start failed and `docker compose down`
 stops it, keeping the data. After a `package.json` or a migration changes,
-`docker compose up -d --wait` again. `pnpm dev` (`NODE_ENV=development`) alone
-gives a variable left unset its development value (with no model key, a
-development model that says so); under any other `NODE_ENV` a process refuses.
+`docker compose up -d --wait --force-recreate`: without `--force-recreate`, a
+server that stopped for want of it is not started again. `pnpm dev`
+(`NODE_ENV=development`) alone gives a variable left unset its development value
+(with no model key, a development model that says so); under any other
+`NODE_ENV` a process refuses.
 
 ## The server on this machine
 

@@ -116,7 +116,10 @@ keeps a short bullet and points here.
   says why a start failed (a migration that fails leaves `app` not started on a
   first start, and running on the migrations applied before when it was);
   `docker compose down` stops everything and keeps the data; after a
-  `package.json` or a migration changes, `docker compose up -d --wait` again.
+  `package.json` or a migration changes,
+  `docker compose up -d --wait --force-recreate`, which keeps the data too:
+  without `--force-recreate` the migration is applied, but a server that ended
+  for want of it is not started again, its container left running.
   The other way runs the server on this machine, with Node 24 and pnpm:
   `docker compose up -d --wait db`, then `pnpm install`,
   `pnpm --filter ./backend db:deploy` and `pnpm dev`; never both at once, since

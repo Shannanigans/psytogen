@@ -16,13 +16,8 @@ import {
 	type TemplateSet,
 	templateDirectory,
 } from "../templates.js";
-import {
-	by,
-	type Key,
-	readerOf,
-	type Served,
-	type Variable,
-} from "../write.js";
+import type { Variable } from "../variables.js";
+import { by, type Key, readerOf, type Served } from "../write.js";
 
 export type { BackendPackagePatch } from "../backend-package.js";
 

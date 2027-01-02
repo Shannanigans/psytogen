@@ -146,7 +146,8 @@ One rule was changed, and two services follow it: `make`, which creates an order
 which starts its flow. To read one part and its neighbours, give `map --around` the part's full name, as
 the map prints it: `pnpm psytogen map --format text --around entity:Order.Order`.
 
-Where a command wrote a migration, `docker compose up -d --wait` again applies it.
+Where a command wrote a migration, `docker compose up -d --wait --force-recreate` applies it and starts
+the server again.
 `pnpm psytogen --help` lists every command, and `pnpm psytogen <command> --help` says how each is used.
 The project's own `README.md` has its gates and its deployment, and its `CLAUDE.md` briefs a coding agent.
 

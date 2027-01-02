@@ -61,6 +61,18 @@ export const onTerminal = (program: string, args: readonly string[]) =>
 		well(program, args, end),
 	);
 
+export const askedOnTerminal = (
+	program: string,
+	args: readonly string[],
+	next: string,
+) =>
+	process.stdin.isTTY && process.stdout.isTTY
+		? onTerminal(program, args)
+		: refuse(
+				`${[program, ...args].join(" ")} asks before it changes anything, and there is no terminal to answer on`,
+				next,
+			);
+
 export const liveOnTerminal = (program: string, args: readonly string[]) =>
 	Effect.flatMap(ended(program, args, "inherit"), (end) =>
 		well(

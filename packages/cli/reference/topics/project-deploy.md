@@ -307,9 +307,13 @@ The adapter `railway` runs Railway's command line, `railway`, on your terminal,
 and its `README.md` holds what only you can do there. `prepare` applies
 `.railway/railway.ts`, which `railway config plan` shows: the server, its
 Postgres and, with `add files`, a bucket, whose credentials the server is given
-by reference. `railway` is a development dependency of the project. The file
-asks for `/health` before a version goes live, for 120 s at most, and gives the
-older one 65 s to end, more than the 60 s in which it stops by itself ([a
+by reference. Railway asks before it applies, so with no terminal, standard
+input or output being none, `prepare` is refused before Railway is run, exit 1,
+naming what to run instead: `railway config plan`, to read, `railway config
+apply --yes` and, where the server has no domain, `railway domain --service
+server`. `railway` is a development dependency of the project. The file asks for
+`/health` before a version goes live, for 120 s at most, and gives the older one
+65 s to end, more than the 60 s in which it stops by itself ([a
 project](project.md), *The server's stop*), and it ends as soon as it runs
 nothing: requests in flight are answered, and a flow's step in flight ends, or,
 past 57 s, is begun again by the new version. `TRUST_PROXY` is `true` there,
@@ -372,10 +376,12 @@ The port, `backend/src/modules/Deploy/ports/deploy.ts`, asks six members:
   server or in a container of its image beside it. `deploy.shell`.
 
 Each is an Effect, refused by `refuse` with a line that says what to do.
-`onTerminal`, `liveOnTerminal`, `shellOnTerminal` and `printedBy` of
-`modules/Deploy/terminal.ts` run a provider's command line. Each refuses one
-that is not installed; all but `shellOnTerminal` one that ends with anything but
-0; and `printedBy`, which reads what the line prints, one that takes over 60 s.
+`onTerminal`, `askedOnTerminal`, `liveOnTerminal`, `shellOnTerminal` and
+`printedBy` of `modules/Deploy/terminal.ts` run a provider's command line. Each
+refuses one that is not installed; all but `shellOnTerminal` one that ends with
+anything but 0; and `printedBy`, which reads what the line prints, one that
+takes over 60 s. `askedOnTerminal` is for a line that asks before it acts: with
+no terminal it is refused unbegun, saying what you give it to say.
 `liveOnTerminal` is for `live`: its refusal names `pnpm command deploy.logs`
 too, since a provider may print the build alone. Each gives the program your
 shell's environment and `.env`'s settings, secrets among them, by

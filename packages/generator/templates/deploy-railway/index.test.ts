@@ -1,5 +1,6 @@
 import {
 	chmodSync,
+	existsSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
@@ -17,11 +18,21 @@ let bin: string;
 beforeEach(() => {
 	bin = mkdtempSync(join(tmpdir(), "railway-"));
 	vi.stubEnv("PATH", `${bin}:/usr/bin:/bin`);
+	onATerminal(true);
 });
 afterEach(() => {
 	vi.unstubAllEnvs();
 	rmSync(bin, { recursive: true });
 });
+
+function onATerminal(isTTY: boolean) {
+	for (const stream of [process.stdin, process.stdout]) {
+		Object.defineProperty(stream, "isTTY", {
+			value: isTTY,
+			configurable: true,
+		});
+	}
+}
 
 function standIn(
 	answers: Readonly<Record<string, string>>,
@@ -68,6 +79,18 @@ test("prepare says to run it again where the domain is refused", async () => {
 		reason: "railway domain --service server ended with 1",
 		next: expect.stringContaining("run pnpm command deploy.prepare again"),
 	});
+});
+
+test("prepare with no terminal to answer on is refused before Railway is run, naming what to run instead", async () => {
+	onATerminal(false);
+	standIn({});
+	expect(await Effect.runPromise(Effect.flip(prepare()))).toMatchObject({
+		reason: expect.stringContaining("there is no terminal to answer on"),
+		next: expect.stringMatching(
+			/railway config plan .*railway config apply --yes .*railway domain --service server$/,
+		),
+	});
+	expect(existsSync(join(bin, "lines"))).toBe(false);
 });
 
 test("an answer in another form is refused, and nothing is done on a guess", async () => {

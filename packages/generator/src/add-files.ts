@@ -19,6 +19,7 @@ import { erasing, FILE_OPENED, FILES_MODULE, filesEraser } from "./erasers.js";
 import { ENV_FILE } from "./new-project.js";
 import { HOOKS } from "./roles.js";
 import { readTemplates, templateDirectory } from "./templates.js";
+import { type Variable, withVariables } from "./variables.js";
 import {
 	by,
 	checkAnchors,
@@ -29,9 +30,7 @@ import {
 	readerOf,
 	type Served,
 	shownOf,
-	type Variable,
 	wantedOf,
-	withVariables,
 	writeTree,
 } from "./write.js";
 

@@ -622,11 +622,13 @@ describe("psytogen add seo", () => {
 		.trimEnd()
 		.split("\n");
 
-	test("add seo Order on an ssr project: exit 0, written N · skipped 0 (env.ts among them) and nothing else; again, written 0 · skipped N, each path, no byte changed; the SEO bullet in CLAUDE.md once", async () => {
+	test("add seo Order on an ssr project: exit 0, written N · skipped 0 (env.ts among them) and the one line naming what to fill; again, written 0 · skipped N, each path, no byte changed; the SEO bullet in CLAUDE.md once", async () => {
 		await inProject("ssr", async (cwd) => {
 			expect(await psytogenIn(cwd, "add", "seo", "Order", "demo")).toEqual({
 				code: 0,
-				stdout: tally("written N · skipped 0\n"),
+				stdout: tally(
+					"written N · skipped 0\nby hand: list the site's fixed pages in PAGES of backend/src/modules/Order/seo.ts, and its entries in backend/src/modules/Order/services/entries.ts: /sitemap.xml answers 404 while both are empty\n",
+				),
 				stderr: "",
 			});
 			const before = tree(cwd);

@@ -125,6 +125,8 @@ const SURFACES = "backend/src/modules/Order/surfaces.ts";
 const APP = "backend/src/wiring/server/app.ts";
 const INDEX = "backend/src/wiring/server/index.ts";
 const SAMPLES = samplesOf("Order");
+const TO_FILL =
+	"by hand: list the site's fixed pages in PAGES of backend/src/modules/Order/seo.ts, and its entries in backend/src/modules/Order/services/entries.ts: /sitemap.xml answers 404 while both are empty";
 
 describe("addSeo", () => {
 	test("each refusal, in order, in its words, nothing written", () => {
@@ -364,7 +366,7 @@ describe("addSeo", () => {
 		expect([...again.written, ...again.skipped]).not.toContain(SAMPLES);
 	});
 
-	test("a module whose decide takes no create and that holds no samples.ts: none is written and one line says so, naming add seo; with the module's own samples there, no line", () => {
+	test("a module whose decide takes no create and that holds no samples.ts: none is written and one line says so, naming add seo; with the module's own samples there, no such line", () => {
 		const DECIDE = "backend/src/modules/Order/decide.ts";
 		const renamed = () => {
 			const dir = withSeo(true);
@@ -383,9 +385,10 @@ describe("addSeo", () => {
 		expect([...result.written, ...result.skipped]).not.toContain(SAMPLES);
 		expect(result.byHand).toEqual([
 			`by hand: ${SAMPLES} is not written: ${DECIDE} takes no create command, which the samples add seo writes send; the tests it wrote read sampleFacts from that file, so write the module's samples before pnpm typecheck (for a corpus's module, psytogen add corpus Order again writes its own)`,
+			TO_FILL,
 		]);
 		const held = addSeo(renamed(), { module: "Order" });
-		expect(Object.hasOwn(held, "byHand")).toBe(false);
+		expect(held.byHand).toEqual([TO_FILL]);
 	});
 
 	test("a module holding samples.ts the engineer changed: the file is left byte for byte and in neither list", () => {

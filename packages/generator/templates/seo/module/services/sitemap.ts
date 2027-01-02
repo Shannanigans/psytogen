@@ -20,7 +20,7 @@ export const sitemap = service({
 			const files = split(urlsOf(at, yield* entries.run({})));
 			if (files.length === 0) {
 				return yield* refuseAndTell(
-					"the sitemap lists no URL yet; next: list the module's public entries in its entries service",
+					"the sitemap lists no URL yet; next: list the site's fixed pages in PAGES of seo.ts, or the module's public entries in its entries service",
 					"the sitemap lists no URL yet",
 					"read it again once the site has a public page",
 					"not found",

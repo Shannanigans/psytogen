@@ -7,7 +7,8 @@ import { addBackup } from "./add-backup.js";
 import { addClient } from "./add-client.js";
 import { addDeploy, targetProblem } from "./add-deploy.js";
 import { addFiles } from "./add-files.js";
-import { addAdapter } from "./add-port.js";
+import { addModule } from "./add-module.js";
+import { addAdapter, addPort } from "./add-port.js";
 import { filesUnder, fullProject, WITH_AUTH } from "./fixtures.support.js";
 import { newProject } from "./new-project.js";
 
@@ -92,6 +93,50 @@ test("the blueprint names every setting a deployed server reads and none of deve
 		'S3_BUCKET: ref(files, "BUCKET"),',
 		"resources: [db, files, server],",
 	]);
+});
+
+test("an add after add deploy names its setting in the blueprint once, or prints its line where the file has lost the anchor or what the line uses, and one taken out stays out", () => {
+	const dir = mkdtempSync(join(tmpdir(), "psytogen-add-deploy-"));
+	made.push(dir);
+	newProject(dir, WITH_AUTH);
+	addModule(dir, { name: "Order" });
+	addDeploy(dir, { target: "railway" });
+	const blueprint = ".railway/railway.ts";
+	const before = read(dir, blueprint);
+	const line = "\t\t\tORDER_PAYMENTS: preserve(),\n";
+	const port = { module: "Order", name: "payments" };
+	const added = addPort(dir, port);
+	expect(added.written).toContain(blueprint);
+	expect(added.byHand).toBeUndefined();
+	const stated = read(dir, blueprint);
+	expect(stated.split(line)).toHaveLength(2);
+	expect(stated.replace(line, "")).toBe(before);
+	writeFileSync(join(dir, blueprint), before);
+	const again = addPort(dir, port);
+	expect([again.written, again.byHand]).toEqual([[], undefined]);
+	expect(read(dir, blueprint)).toBe(before);
+	const anchorless = before.replace("\t\t\t// psytogen:settings\n", "");
+	writeFileSync(join(dir, blueprint), anchorless);
+	const told = addPort(dir, { module: "Order", name: "parcels" });
+	expect(told.written).not.toContain(blueprint);
+	expect(told.byHand).toEqual([
+		"add by hand to .railway/railway.ts: ORDER_PARCELS: preserve(),",
+	]);
+	expect(read(dir, blueprint)).toBe(anchorless);
+	const unimported = before
+		.replace(/\bpreserve,\s*/, "")
+		.replace(/^.*: preserve\(\),\n/gm, "");
+	writeFileSync(join(dir, blueprint), unimported);
+	expect(addPort(dir, { module: "Order", name: "refunds" }).byHand).toEqual([
+		"add by hand to .railway/railway.ts: preserve,",
+		"add by hand to .railway/railway.ts: ORDER_REFUNDS: preserve(),",
+	]);
+	expect(read(dir, blueprint)).toBe(unimported);
+	const client = { client: "web", form: "ssr", base: "/" } as const;
+	expect(addClient(dir, client).byHand).toBeUndefined();
+	expect(read(dir, blueprint)).toMatch(
+		/\t\t\tSITE_ORIGIN: "https:.*RAILWAY_PUBLIC_DOMAIN.*,\n\t\t\t\/\/ psytogen:settings\n/,
+	);
 });
 
 test("deploy/README.md says what to give each setting a start refuses without, under What to set", () => {

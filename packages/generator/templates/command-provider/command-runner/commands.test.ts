@@ -1,7 +1,7 @@
 import type { CommandIo } from "@psytogen/flow";
 import { expect, test } from "vitest";
 import type { Command } from "../../providers/command/command.ts";
-import { runCommand, runsACommand, type UserOf } from "./commands.ts";
+import { runCommand, runsACommand, started, type UserOf } from "./commands.ts";
 
 function recording(seen: string[], users: CommandIo["user"][] = []): Command {
 	return {
@@ -196,4 +196,15 @@ test("a command that throws, and a user's read that throws, each answer 1 with o
 			"",
 		].join("\n"),
 	);
+});
+
+test("a start that throws before its command runs answers 1 with one line, and one that does not its command's code", async () => {
+	const err = stream();
+	expect(
+		await started(err, async () => {
+			throw new Error("TOKEN_SECRET is too short\nset a longer one");
+		}),
+	).toBe(1);
+	expect(await started(err, async () => 3)).toBe(3);
+	expect(err.written.text).toBe("command: TOKEN_SECRET is too short\n");
 });

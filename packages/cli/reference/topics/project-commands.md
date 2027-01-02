@@ -26,9 +26,10 @@ here.
   of the user `--as` names, that throws is one line,
   `command: <key>.<name>: <failure>`
   or `command: --as <id>: <failure>`, the failure's message and its causes',
-  exit 1, never a stack, `<id>` here and below to its first 120 characters
-  and `…` (`shown`);
-  a name no module lists, or none, prints the names, exit 2.
+  exit 1, never a stack, and so is what throws before the command runs, as the
+  store is opened (a registration's `verify`): `command: <failure>`, exit 1;
+  `<id>` here and below to its first 120 characters and `…` (`shown`); a name no
+  module lists, or none, prints the names, exit 2.
   `pnpm command <key>.<name> --as <user id> [args]` runs it as that user:
   the runner takes `--as <id>` (or `--as=<id>`) out of the line wherever it
   stands, so `io.args` never holds it, reads the user and the role the `user`

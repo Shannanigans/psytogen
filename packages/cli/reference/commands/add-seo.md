@@ -51,7 +51,9 @@ add seo:
   entity (naming add entity), no client, no client
   of a form a crawler reads, the flow worker absent, another
   module holding the sitemap or a name declared on another binding. The
-  same module again writes nothing. Prints as add module
+  same module again writes nothing. Prints as add module, then, as it writes
+  seo.ts, one line: PAGES there and services/entries.ts are to be filled by
+  hand, /sitemap.xml answering 404 while both are empty
 ```
 
 `add seo <Module> [root]` (for the project's `ssr` client, its one client a
@@ -72,12 +74,13 @@ module's `surfaces.ts` by its name and module alone, read `anyone` from the
 route, which has no hook, and drawn with the reads and writes of the service
 it offers. Each service asks the module's rule `mayCrawl`, `rule(anyone)` in
 its `rule.ts`, first, so the map draws each admitting anyone because the code
-says so; then yields the module's `entries` (`services/entries.ts`,
-answering `[]` until the project fills it in) and the gateway `origin`, the
-site's public origin, `SITE_ORIGIN`: under development, unset, the server's
-own address on `PORT`; refused unset under test and production;
-`readConfig(SITE_ORIGIN)` at `// psytogen:start`. The
-module's routes are registered in the server's `app.ts` while they are not.
+says so; then yields the module's `entries` (`services/entries.ts`, answering
+`[]` until the project fills it in) and the gateway `origin`, the site's public
+origin, `SITE_ORIGIN`, a `Config.String`, as the command writes it, or a
+`Config.URL` the project had: under development, unset, the server's own address
+on `PORT`; refused unset under test and production; `readConfig(SITE_ORIGIN)` at
+`// psytogen:start`. The module's routes are registered in the server's `app.ts`
+while they are not.
 With them the purge follower `purge.ts` and its test, and the SEO bullet once;
 the purge test builds its facts from the module's `samples.ts` (the create
 command and the facts it leaves) and names each fact's path by its entity, so

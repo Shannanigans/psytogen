@@ -90,6 +90,7 @@ import {
 	tablesLines,
 	templateDirectory,
 } from "./templates.js";
+import { withVariables } from "./variables.js";
 import {
 	by,
 	checkAnchors,
@@ -104,7 +105,6 @@ import {
 	sortImports,
 	type WriteResult,
 	wantedOf,
-	withVariables,
 	writeTree,
 } from "./write.js";
 

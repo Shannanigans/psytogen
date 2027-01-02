@@ -101,3 +101,15 @@ export async function runCommand(
 		return 1;
 	}
 }
+
+export async function started(
+	stderr: CommandIo["stderr"],
+	start: () => Promise<number>,
+): Promise<number> {
+	try {
+		return await start();
+	} catch (error) {
+		stderr.write(`command: ${describeFailure(error)}\n`);
+		return 1;
+	}
+}

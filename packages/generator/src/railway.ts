@@ -1,3 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { by, insertAtAnchor, Unparsable } from "./write.js";
+
 type FilesPart = "endpoint" | "region" | "bucket" | "key" | "secret";
 
 export type SettingSource =
@@ -10,6 +14,8 @@ export type SettingSource =
 	| { readonly from: "hand" };
 
 export const RAILWAY_FILE = ".railway/railway.ts";
+
+const SETTINGS_ANCHOR = "settings";
 
 export const RAILWAY_PACKAGE = { railway: "3.26.0" };
 
@@ -85,9 +91,116 @@ ${has("files") ? '\tconst files = bucket("files", { region: "ams" });\n' : ""}	c
 		},
 		env: {
 ${settings.map(([key, setting]) => `\t\t\t${key}: ${written(setting)},`).join("\n")}
+			// psytogen:${SETTINGS_ANCHOR}
 		},
 	});
 ${returned(name, `resources: [db, ${has("files") ? "files, " : ""}server],`)}
 });
 `;
+}
+
+const KNOWN: Readonly<Record<string, SettingSource>> = {
+	DATABASE_URL: { from: "database" },
+	BETTER_AUTH_SECRET: { from: "generated" },
+	BETTER_AUTH_URL: { from: "origin" },
+	SITE_ORIGIN: { from: "origin" },
+	AUTH_MAIL: { from: "text", text: "resend" },
+	TRUST_PROXY: { from: "proxy" },
+	S3_ENDPOINT: { from: "files", part: "endpoint" },
+	S3_REGION: { from: "files", part: "region" },
+	S3_BUCKET: { from: "files", part: "bucket" },
+	S3_ACCESS_KEY_ID: { from: "files", part: "key" },
+	S3_SECRET_ACCESS_KEY: { from: "files", part: "secret" },
+};
+
+const NOT_ASKED = /^(?:NODE_ENV|HOST|WORKER|(?:\w+_)?PORT)$/;
+
+export function settingsNamed(
+	names: readonly string[],
+): Record<string, SettingSource> {
+	return Object.fromEntries(
+		names
+			.filter((name) => !NOT_ASKED.test(name))
+			.map((name) => [name, KNOWN[name] ?? { from: "hand" }]),
+	);
+}
+
+export function deployedSettings(
+	example: string,
+): Record<string, SettingSource> {
+	return settingsNamed([
+		"DATABASE_URL",
+		"TRUST_PROXY",
+		...[...example.matchAll(/^(?:# )?([A-Z][A-Z0-9_]*)=/gm)].flatMap(
+			([, name]) => name ?? [],
+		),
+	]);
+}
+
+const wordsOf = (text: string) =>
+	new Set(text.replace(/^\s*\/\/.*$/gm, "").match(/\w+/g));
+
+function linesLacking(
+	stated: string,
+	settings: Readonly<Record<string, SettingSource>>,
+): string[] {
+	const words = wordsOf(stated);
+	if (Object.keys(settings).every((name) => words.has(name))) return [];
+	return railwayText("", settings)
+		.split("\n")
+		.map((line) => line.trim())
+		.filter((line) => {
+			if (line.startsWith("//")) return false;
+			const name = line.slice(0, line.indexOf(":"));
+			return name in settings
+				? !words.has(name)
+				: line.match(/\w+/g)?.some((word) => !words.has(word));
+		});
+}
+
+function namesUsed(setting: SettingSource): readonly string[] {
+	switch (setting.from) {
+		case "database":
+			return ["db"];
+		case "files":
+			return ["files", "ref"];
+		case "hand":
+			return ["preserve"];
+		default:
+			return [];
+	}
+}
+
+function inserted(file: string, name: string, setting: SettingSource): boolean {
+	const line = `${name}: ${written(setting)},`;
+	try {
+		return (
+			insertAtAnchor(file, SETTINGS_ANCHOR, line, by.property(name)) ===
+			"inserted"
+		);
+	} catch (error) {
+		if (error instanceof Unparsable) return false;
+		throw error;
+	}
+}
+
+export function stateSettings(
+	root: string,
+	settings: Readonly<Record<string, SettingSource>>,
+): { written: boolean; byHand: string[] } {
+	const file = join(root, ...RAILWAY_FILE.split("/"));
+	if (!existsSync(file)) return { written: false, byHand: [] };
+	const words = wordsOf(readFileSync(file, "utf8"));
+	const stated = Object.entries(settings).filter(
+		([name, setting]) =>
+			!words.has(name) &&
+			namesUsed(setting).every((used) => words.has(used)) &&
+			inserted(file, name, setting),
+	);
+	return {
+		written: stated.length > 0,
+		byHand: linesLacking(readFileSync(file, "utf8"), settings).map(
+			(line) => `add by hand to ${RAILWAY_FILE}: ${line}`,
+		),
+	};
 }

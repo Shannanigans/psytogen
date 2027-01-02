@@ -46,6 +46,7 @@ import {
 	substitute,
 	templateDirectory,
 } from "./templates.js";
+import { type Variable, withVariables } from "./variables.js";
 import {
 	by,
 	joinedImport,
@@ -54,8 +55,6 @@ import {
 	readerOf,
 	type Served,
 	sortImports,
-	type Variable,
-	withVariables,
 } from "./write.js";
 
 export const MODEL_PACKAGE = "@psytogen/model";

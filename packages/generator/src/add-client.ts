@@ -42,6 +42,7 @@ import {
 	templateDirectory,
 } from "./templates.js";
 import { asksTerms, termsParts } from "./terms.js";
+import { withVariables } from "./variables.js";
 import {
 	checkAnchors,
 	type InsertOutcome,
@@ -51,7 +52,6 @@ import {
 	shownOf,
 	type WriteResult,
 	wantedOf,
-	withVariables,
 	writeTree,
 } from "./write.js";
 

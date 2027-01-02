@@ -1,6 +1,7 @@
 import { DECLARATION } from "../add-module.js";
 import { readTemplates, substitute, templateDirectory } from "../templates.js";
-import { by, type Variable } from "../write.js";
+import type { Variable } from "../variables.js";
+import { by } from "../write.js";
 import {
 	AGENT_TYPE_CHAT,
 	type ClientKind,

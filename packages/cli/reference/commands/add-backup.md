@@ -21,8 +21,8 @@ add backup:
 `add backup` is run by a project that keeps files
 ([add files](add-files.md)), since a copy is kept where they are. It adds no
 package. The setting `BACKUP_KEY` is yours to make, and the server does not
-start in production without it. After `add deploy --target railway`, run that
-again: it prints the setting's line for Railway's file.
+start in production without it. After `add deploy --target railway`, the add
+names it in Railway's file too.
 
 What a copy holds, what it protects against and what it does not, the
 schedule, a restore step by step, and another way of taking copies:

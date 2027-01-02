@@ -124,7 +124,10 @@ holds no single <mark>`, each such marker named;
 only a briefing bullet, when no briefing holds `<!-- psytogen:runtime -->` once,
 and a client's lines in `compose.yaml`, when the file holds no
 `# psytogen:client-volumes` or `# psytogen:client-ports` once
-([add client](../commands/add-client.md)), are printed to add by hand;
+([add client](../commands/add-client.md)), are printed to add by hand, and in a
+project deployed on Railway a setting `.railway/railway.ts` cannot be given;
+a variable an add names in `.env.example` is named in that file too, at its
+`// psytogen:settings` ([add deploy](../commands/add-deploy.md));
 a file a line was inserted into counts as written, never skipped;
 a bullet inserted at the briefing's `<!-- psytogen:runtime -->` is known by its
 lead, its first line's `- <lead>:`, and one the list above the anchor holds in

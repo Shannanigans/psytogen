@@ -32,10 +32,11 @@ import {
 	ENV_FILE,
 } from "./new-project.js";
 import {
+	deployedSettings,
 	RAILWAY_FILE,
 	RAILWAY_PACKAGE,
 	railwayText,
-	type SettingSource,
+	stateSettings,
 } from "./railway.js";
 import { readTemplates, templateDirectory } from "./templates.js";
 import {
@@ -67,54 +68,6 @@ export const SUPPLIED_TARGET = "railway";
 const DIRECTORY = `${MODULES}/${DEPLOY_MODULE}`;
 
 const COMMANDS = ["prepare", "missing", "live", "logs", "shell"] as const;
-
-const KNOWN: Readonly<Record<string, SettingSource>> = {
-	DATABASE_URL: { from: "database" },
-	BETTER_AUTH_SECRET: { from: "generated" },
-	BETTER_AUTH_URL: { from: "origin" },
-	SITE_ORIGIN: { from: "origin" },
-	AUTH_MAIL: { from: "text", text: "resend" },
-	TRUST_PROXY: { from: "proxy" },
-	S3_ENDPOINT: { from: "files", part: "endpoint" },
-	S3_REGION: { from: "files", part: "region" },
-	S3_BUCKET: { from: "files", part: "bucket" },
-	S3_ACCESS_KEY_ID: { from: "files", part: "key" },
-	S3_SECRET_ACCESS_KEY: { from: "files", part: "secret" },
-};
-
-const NOT_ASKED = /^(?:NODE_ENV|HOST|WORKER|(?:\w+_)?PORT)$/;
-
-export function deployedSettings(
-	example: string,
-): Record<string, SettingSource> {
-	const names = [...example.matchAll(/^(?:# )?([A-Z][A-Z0-9_]*)=/gm)].flatMap(
-		([, name]) => (name === undefined || NOT_ASKED.test(name) ? [] : [name]),
-	);
-	return Object.fromEntries(
-		["DATABASE_URL", "TRUST_PROXY", ...names].map((name) => [
-			name,
-			KNOWN[name] ?? { from: "hand" },
-		]),
-	);
-}
-
-function linesLacking(
-	stated: string,
-	blueprint: string,
-	settings: Readonly<Record<string, SettingSource>>,
-): string[] {
-	const words = new Set(stated.match(/\w+/g));
-	if (Object.keys(settings).every((name) => words.has(name))) return [];
-	return blueprint
-		.split("\n")
-		.map((line) => line.trim())
-		.filter((line) => {
-			const name = line.slice(0, line.indexOf(":"));
-			return name in settings
-				? !words.has(name)
-				: line.match(/\w+/g)?.some((word) => !words.has(word));
-		});
-}
 
 const BULLET = [
 	"- Deployment: `deploy/README.md`.",
@@ -231,13 +184,10 @@ export function addDeploy(
 	}));
 	for (const each of offered) commandPlan(root, each, files);
 
-	const stated =
-		supplied && existsSync(at(RAILWAY_FILE))
-			? readFileSync(at(RAILWAY_FILE), "utf8")
-			: undefined;
 	const first = !existsSync(at(directory));
 	const already = reader.has(ENV_FILE, "config", by.declared("DEPLOY"));
 	const { written, skipped } = writeTree(root, files);
+	const stated = stateSettings(root, supplied ? settings : {});
 	const insertions = planned.map((i): FlowInsertion => {
 		const { lines, ...shown } = shownOf(i);
 		return {
@@ -268,6 +218,7 @@ export function addDeploy(
 			...written,
 			...commands.flatMap((each) => each.written),
 			...changed,
+			...(stated.written ? [RAILWAY_FILE] : []),
 		]),
 	].sort();
 	return {
@@ -280,11 +231,7 @@ export function addDeploy(
 		insertions: [...insertions, ...commands.flatMap((each) => each.insertions)],
 		byHand: [
 			...new Set(commands.flatMap((each) => each.byHand)),
-			...(stated === undefined
-				? []
-				: linesLacking(stated, railway, settings).map(
-						(line) => `add by hand to ${RAILWAY_FILE}: ${line}`,
-					)),
+			...stated.byHand,
 			...(changed.length === 0
 				? []
 				: [

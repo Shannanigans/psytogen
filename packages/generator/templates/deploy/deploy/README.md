@@ -14,7 +14,7 @@ Add what you want live first, since each part brings settings of its own, then d
 - `pnpm psytogen add files`, then `pnpm psytogen add backup`, for copies of the database.
 - `pnpm psytogen add gdpr`, where people must be able to have their data erased.
 
-After any part you add later, name its settings in the provider's own file. For Railway, `pnpm psytogen add deploy --target railway` again prints each line to add. Run `pnpm install` after it, and commit `pnpm-lock.yaml` with the rest.
+After any part you add later, its settings must be named in the provider's own file. In Railway's, the command that adds the part names each, or prints the lines to add by hand; one you write in `.env.example` yourself is named by `pnpm psytogen add deploy --target railway` again. Run `pnpm install` after it, and commit `pnpm-lock.yaml` with the rest.
 
 ## What to set
 

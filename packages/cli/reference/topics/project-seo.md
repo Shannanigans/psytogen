@@ -11,10 +11,11 @@ here.
   the module, from its service `entries` (`services/entries.ts`), answering
   nothing until the project fills it in from a read model; `seo.ts` holds the
   documents' text, the cache they are kept by (`CACHE`), the fixed pages
-  (`PAGES`) and each entry's path (`pathOf`), the project's to set. Each
-  service asks the module's rule `mayCrawl` (`rule.ts`, `rule(anyone)`)
-  first, and reads the site's origin through the gateway `origin`,
-  `SITE_ORIGIN`: under development, unset, the server's own address on
+  (`PAGES`) and each entry's path (`pathOf`), the project's to set: while
+  `PAGES` and `entries` are both empty, `/sitemap.xml` is 404. Each service asks
+  the module's rule `mayCrawl` (`rule.ts`, `rule(anyone)`) first, and reads the
+  site's origin through the gateway `origin`, `SITE_ORIGIN`, a `Config.String`
+  or a `Config.URL`: under development, unset, the server's own address on
   `PORT`; refused unset under test and production.
   `backend/src/modules/<Module>/purge.ts`'s `purgedAfter` purges an append's
   paths once it lands: wrap the worker's store with it when a real adapter is

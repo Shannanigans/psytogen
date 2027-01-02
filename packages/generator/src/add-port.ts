@@ -11,6 +11,7 @@ import { definerNameProblem } from "./add-service.js";
 import { ENV_FILE } from "./new-project.js";
 import { roleConstant } from "./roles.js";
 import { fit, importLines } from "./templates.js";
+import { type Variable, withVariables } from "./variables.js";
 import {
 	by,
 	checkAnchors,
@@ -18,10 +19,8 @@ import {
 	insertAtAnchor,
 	type PlannedInsertion,
 	readerOf,
-	type Variable,
 	type WriteResult,
 	wantedOf,
-	withVariables,
 	writeTree,
 } from "./write.js";
 

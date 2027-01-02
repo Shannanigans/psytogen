@@ -35,6 +35,7 @@ import {
 } from "./new-project.js";
 import { registrationFile } from "./registration.js";
 import { readTemplates, templateDirectory } from "./templates.js";
+import { type Variable, withVariables } from "./variables.js";
 import {
 	by,
 	checkAnchors,
@@ -43,10 +44,8 @@ import {
 	readerOf,
 	type Served,
 	shownOf,
-	type Variable,
 	type WriteResult,
 	wantedOf,
-	withVariables,
 	writeTree,
 } from "./write.js";
 

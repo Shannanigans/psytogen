@@ -2,6 +2,7 @@ import { adapter, refuse } from "@psytogen/flow";
 import { Effect } from "effect";
 import { type Deploy, deployPort } from "../../../ports/deploy.ts";
 import {
+	askedOnTerminal,
 	liveOnTerminal,
 	onTerminal,
 	printedBy,
@@ -51,7 +52,11 @@ export const railway = adapter(
 			}),
 		prepare: () =>
 			Effect.gen(function* () {
-				yield* onTerminal("railway", ["config", "apply"]);
+				yield* askedOnTerminal(
+					"railway",
+					["config", "apply"],
+					"read what railway config plan prints, then run railway config apply --yes and, where the server has no domain, railway domain --service server",
+				);
 				const domains = yield* answered(
 					["domain", "list", ...SERVER, "--json"],
 					(json) =>

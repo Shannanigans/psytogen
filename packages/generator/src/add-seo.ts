@@ -172,6 +172,7 @@ export function addSeo(root: string, options: AddSeoOptions): AddSeoResult {
 	}
 	const surfaces = `${directory}/surfaces.ts`;
 	const routes = `${directory}/routes.ts`;
+	const documents = `${directory}/seo.ts`;
 	for (const [name] of ROUTES) {
 		const bindingOf = (identifier: string, file: string) => {
 			const found = declaredSurface(reader, file, identifier);
@@ -328,6 +329,14 @@ export function addSeo(root: string, options: AddSeoOptions): AddSeoResult {
 		),
 	);
 	const result = writeTree(root, files);
+	const byHand = [
+		...samples.byHand,
+		...(result.written.includes(documents)
+			? [
+					`by hand: list the site's fixed pages in PAGES of ${documents}, and its entries in ${directory}/services/entries.ts: /sitemap.xml answers 404 while both are empty`,
+				]
+			: []),
+	];
 	return {
 		...result,
 		insertions: insertions.map((insertion) => ({
@@ -342,6 +351,6 @@ export function addSeo(root: string, options: AddSeoOptions): AddSeoResult {
 							insertion.key,
 						),
 		})),
-		...(samples.byHand.length > 0 ? { byHand: samples.byHand } : {}),
+		...(byHand.length > 0 ? { byHand } : {}),
 	};
 }

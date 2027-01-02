@@ -17,7 +17,8 @@ add port:
   adapters/<name>/development/index.ts and its contract test;
   gateways/<name>.ts, the binding and the gateway <name>. Inserts
   <MODULE>_<NAME> at env.ts's
-  // psytogen:config and names it in .env.example. A file already there is
+  // psytogen:config and names it in .env.example and, after add deploy
+  --target railway, in .railway/railway.ts. A file already there is
   skipped, never changed. Refused and printed as add module. Takes no option
   exit 0 written, or every file already there; 2 refused, one line on stderr
 ```
@@ -46,7 +47,9 @@ code (`@psytogen/flow`'s `port`, `adapter` and `bind`, the reader's unit
   read at each call; unset, `development` under `NODE_ENV=development`, and a
   call dies anywhere else. That, or a name no adapter holds, dies in one line
   naming the port and its adapters, never the value; each adapter is made
-  once, when first chosen, and one whose making throws is made again.
+  once, when first chosen, and one whose making throws is made again. In a
+  project deployed on Railway it is named in `.railway/railway.ts` too
+  ([add deploy](add-deploy.md)), its value yours to set there.
 
 The map draws the port in its module (`ports`): its interface's file and
 members, its contract, each adapter with the packages its file imports and
