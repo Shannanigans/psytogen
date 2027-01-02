@@ -1,12 +1,33 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: no element is matched by both of two such rules */
+/* Typed, so each is in px where atan2 reads it: Safari 17 reads the number of a vw or an svh as if it were px. */
+@property --tall {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --wide {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
 .hero {
 	--tall: max(
 		572px,
 		calc(100svh - var(--notice) - var(--nav) - var(--bar) - var(--below))
 	);
-	--map: min(var(--tall), calc((100vw - 560px) / 1.045));
+	--wide: 100vw;
+	--zoom: 1;
+	--map: min(var(--tall), 2900px, calc((100vw - 560px * var(--zoom)) / 1.045));
+	--column: calc(1084px * var(--zoom));
+	--whole: min(var(--tall), max(var(--map), var(--column)));
+	--spare: calc(100% - var(--map) * 1.045 - 914px * var(--zoom));
+	--still: 48px;
+	--inset: clamp(0px, var(--spare) - var(--still), var(--spare) / 2);
 	position: relative;
-	height: var(--tall);
+	height: var(--whole);
+	margin-bottom: calc(var(--tall) - var(--whole));
 	overflow: hidden;
 	font-size: 13px;
 	line-height: 1.55;
@@ -36,8 +57,8 @@
 
 .map-box {
 	position: absolute;
-	left: 0;
-	top: calc((var(--tall) - var(--map)) / 2);
+	left: var(--inset);
+	top: calc((var(--whole) - var(--map)) / 2);
 	height: var(--map);
 	width: calc(var(--map) * 1374 / 1311);
 	user-select: none;
@@ -492,13 +513,17 @@
 
 .beside {
 	position: absolute;
-	top: 24px;
-	bottom: 28px;
-	left: calc(var(--map) * 1.045 + 30px);
-	right: 24px;
-	max-width: 860px;
+	top: calc(24px * var(--zoom));
+	bottom: calc(28px * var(--zoom));
+	left: calc(var(--inset) + var(--map) * 1.045 + 30px * var(--zoom));
+	right: calc(24px * var(--zoom));
+	max-width: calc(860px * var(--zoom));
 	display: flex;
 	flex-direction: column;
+}
+
+.beside > * {
+	zoom: var(--zoom);
 }
 
 .hud {
@@ -881,8 +906,56 @@
 }
 
 @media (min-width: 1101px) and (min-height: 1200px) {
+	.map-box {
+		top: 0;
+	}
+
 	.hud {
 		--row: 40px;
+		flex: 0 1 308px;
+		margin-bottom: 24px;
+	}
+
+	.hud .does + dl {
+		--row: 28px;
+	}
+}
+
+/* tan(atan2(a, b)) is a / b without its unit, which zoom takes. */
+@supports (zoom: tan(atan2(1svh, 1px))) {
+	@media (min-width: 1920px) and (min-height: 1200px) and (
+			max-aspect-ratio: 1499 / 1000
+		) {
+		.hero {
+			--zoom: clamp(1, tan(atan2(var(--wide), 1920px)), 2.25);
+		}
+	}
+
+	/* The first screen as it is at 1920 by 1080, its map 924px high, made larger as one. */
+	@media (min-height: 1200px) and (min-aspect-ratio: 1499 / 1000) {
+		.hero {
+			--zoom: clamp(
+				1,
+				min(
+					tan(atan2(var(--tall), 924px)),
+					tan(atan2(var(--wide) - 16px, 1620px))
+				),
+				2.25
+			);
+			--map: calc(924px * var(--zoom));
+			--column: var(--map);
+			--still: 0px;
+		}
+
+		.hud {
+			--row: 25px;
+			flex: 1;
+			margin-bottom: 8px;
+		}
+
+		.hud .does + dl {
+			--row: 21px;
+		}
 	}
 }
 
@@ -940,6 +1013,7 @@
 
 	.hero {
 		height: auto;
+		margin-bottom: 0;
 		display: flex;
 		flex-direction: column;
 		padding-bottom: 28px;
